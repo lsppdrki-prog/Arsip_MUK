@@ -873,8 +873,14 @@
         const STORAGE_KEY_MUK = 'lsp_rki_arsip_berkas_muk_v1';
         const SESSION_KEY_MUK_AUTH = 'lsp_rki_arsip_muk_auth_session_v1';
         const JADWAL_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbynAEXprD9A4bOnbVtbgPeBX7HWbI2tQpNDRDLBosIY8w8TkRrmkd_GaSwbKX5cPA/exec';
-        // GANTI URL DI BAWAH INI DENGAN URL WEB APP (/exec) DARI DEPLOYMENT Code_Arsip_MUK.gs ANDA
-        const LOCKED_MUK_GAS_URL = 'https://script.google.com/macros/s/AKfycbzVcNB55wLV_CUD1vej4hBiJrNO9UD7VugjPxcHFk_pLR0S-4UiU9tVfi0c3pDny9i6Xg/exec';
+        const LOCKED_MUK_GAS_URL = 'https://script.google.com/macros/s/AKfycbwM8oJKRW29sYNTGc73mQTwhcS3eLIyZX22V0AvpZU9/dev';
+
+        function hasValidMukGasUrl(url) {
+            const cleaned = String(url || '').trim();
+            if (!cleaned) return false;
+            if (cleaned.includes('GANTI_DENGAN_ID_DEPLOYMENT')) return false;
+            return /^https:\/\/script\.google\.com\/macros\/s\/[a-zA-Z0-9_-]+\/(exec|dev)/i.test(cleaned);
+        }
 
         const MUK_BROADCAST = (typeof BroadcastChannel !== 'undefined')
             ? new BroadcastChannel('lsp_rki_arsip_muk_channel')
@@ -1144,9 +1150,12 @@
                 }
 
                 // Kunci permanen URL Web App Arsip MUK di semua perangkat
-                if (LOCKED_MUK_GAS_URL && !LOCKED_MUK_GAS_URL.includes('GANTI_DENGAN_ID_DEPLOYMENT')) {
+                if (hasValidMukGasUrl(LOCKED_MUK_GAS_URL)) {
                     appState.storageConfig.mode = 'gas';
-                    appState.storageConfig.gasUrl = LOCKED_MUK_GAS_URL;
+                    appState.storageConfig.gasUrl = LOCKED_MUK_GAS_URL.trim();
+                } else if (!hasValidMukGasUrl(appState.storageConfig.gasUrl)) {
+                    appState.storageConfig.mode = 'local';
+                    appState.storageConfig.gasUrl = '';
                 }
             } catch (e) {
                 appState.records = SAMPLE_RECORDS.map(computeDerivedFields);
@@ -1157,13 +1166,17 @@
             appState.records = appState.records.map(computeDerivedFields);
             saveLocalOnly();
 
-            if (appState.storageConfig.mode === 'gas' && appState.storageConfig.gasUrl) {
+            if (appState.storageConfig.mode === 'gas' && hasValidMukGasUrl(appState.storageConfig.gasUrl)) {
                 await pushToGoogleAppsScript(!silent);
             }
         }
 
         function fetchJsonp(url, extraParams = {}) {
             return new Promise((resolve, reject) => {
+                if (!hasValidMukGasUrl(url)) {
+                    reject(new Error('URL Web App Google Apps Script belum dikonfigurasi'));
+                    return;
+                }
                 const cbName = 'mukJsonpCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
                 const script = document.createElement('script');
                 let finished = false;
@@ -1177,7 +1190,7 @@
                     if (finished) return;
                     finished = true;
                     cleanup();
-                    reject(new Error('Timeout JSONP'));
+                    reject(new Error('Waktu habis saat menghubungi Google Apps Script (cek koneksi / VPN / izin akses Anyone)'));
                 }, 10000);
 
                 window[cbName] = (res) => {
@@ -1193,7 +1206,7 @@
                     finished = true;
                     clearTimeout(timer);
                     cleanup();
-                    reject(new Error('Gagal memuat script JSONP'));
+                    reject(new Error('Koneksi script diblokir atau URL Web App tidak dapat diakses'));
                 };
 
                 const q = new URLSearchParams({ ...extraParams, callback: cbName, _: String(Date.now()) });
@@ -1205,7 +1218,7 @@
 
         async function pushToGoogleAppsScript(showFeedback = false) {
             const url = (appState.storageConfig.gasUrl || '').trim();
-            if (!url) return false;
+            if (!hasValidMukGasUrl(url)) return false;
 
             const payload = JSON.stringify({
                 updatedAt: Date.now(),
@@ -1244,7 +1257,13 @@
 
         async function pullFromGoogleAppsScript(showFeedback = false) {
             const url = (appState.storageConfig.gasUrl || '').trim();
-            if (!url) return false;
+            if (!hasValidMukGasUrl(url)) {
+                updateStorageIndicator(true, 'URL Apps Script belum diisi • Mode Lokal aktif');
+                if (showFeedback) {
+                    showToast('URL Web App Arsip MUK belum diisi. Data tetap tersimpan di mode lokal.', 'info');
+                }
+                return false;
+            }
 
             const icon = document.getElementById('sync-btn-icon');
             if (icon) icon.classList.add('fa-spin');
@@ -1272,8 +1291,12 @@
                     if (showFeedback) showToast('Sinkronisasi Google Sheets berhasil.', 'success');
                     return true;
                 }
+                if (data && data.error && showFeedback) {
+                    showToast('Respon Apps Script: ' + data.error, 'error');
+                }
             } catch (err) {
-                if (showFeedback) showToast('Gagal menarik data dari Apps Script: ' + err.message, 'error');
+                updateStorageIndicator(true, 'Gagal sinkron • Mode Lokal aktif');
+                if (showFeedback) showToast('Sinkronisasi tertunda (' + err.message + '). Data lokal tetap aman.', 'error');
             } finally {
                 if (icon) icon.classList.remove('fa-spin');
             }
@@ -1281,7 +1304,7 @@
         }
 
         async function syncStorageNow(showFeedback = true) {
-            if (appState.storageConfig.mode === 'gas' && appState.storageConfig.gasUrl) {
+            if (appState.storageConfig.mode === 'gas' && hasValidMukGasUrl(appState.storageConfig.gasUrl)) {
                 await pullFromGoogleAppsScript(showFeedback);
             } else {
                 loadAppData();
@@ -1312,7 +1335,7 @@
         function startMukAutoSyncLoop() {
             if (mukAutoSyncTimer) clearInterval(mukAutoSyncTimer);
             mukAutoSyncTimer = setInterval(() => {
-                if (appState.storageConfig.mode === 'gas' && appState.storageConfig.gasUrl) {
+                if (appState.storageConfig.mode === 'gas' && hasValidMukGasUrl(appState.storageConfig.gasUrl)) {
                     pullFromGoogleAppsScript(false);
                 }
             }, 8000);
@@ -2561,19 +2584,19 @@
         }
 
         function saveStorageSettings() {
-            const mode = document.getElementById('setting-storage-mode')?.value || 'gas';
-            const isLocked = LOCKED_MUK_GAS_URL && !LOCKED_MUK_GAS_URL.includes('GANTI_DENGAN_ID_DEPLOYMENT');
+            const mode = document.getElementById('setting-storage-mode')?.value || 'local';
+            const isLocked = hasValidMukGasUrl(LOCKED_MUK_GAS_URL);
             const gasUrl = isLocked
-                ? LOCKED_MUK_GAS_URL
+                ? LOCKED_MUK_GAS_URL.trim()
                 : (document.getElementById('setting-gas-url')?.value || '').trim();
             const errBox = document.getElementById('gas-error-alert');
             const okBox = document.getElementById('gas-success-alert');
             errBox?.classList.add('hidden');
             okBox?.classList.add('hidden');
 
-            if (mode === 'gas' && !gasUrl) {
+            if (mode === 'gas' && !hasValidMukGasUrl(gasUrl)) {
                 if (errBox) {
-                    errBox.textContent = 'Harap isi konstanta LOCKED_MUK_GAS_URL di dalam file arsip_muk.html dengan URL Web App (/exec) Anda.';
+                    errBox.textContent = 'Harap isi konstanta LOCKED_MUK_GAS_URL di dalam file arsip_muk.html dengan URL Web App (/exec) yang valid.';
                     errBox.classList.remove('hidden');
                 }
                 return;
@@ -2591,18 +2614,18 @@
         }
 
         async function testAndSyncGoogleAppsScript() {
-            const isLocked = LOCKED_MUK_GAS_URL && !LOCKED_MUK_GAS_URL.includes('GANTI_DENGAN_ID_DEPLOYMENT');
+            const isLocked = hasValidMukGasUrl(LOCKED_MUK_GAS_URL);
             const gasUrl = isLocked
-                ? LOCKED_MUK_GAS_URL
+                ? LOCKED_MUK_GAS_URL.trim()
                 : (document.getElementById('setting-gas-url')?.value || '').trim();
             const errBox = document.getElementById('gas-error-alert');
             const okBox = document.getElementById('gas-success-alert');
             errBox?.classList.add('hidden');
             okBox?.classList.add('hidden');
 
-            if (!gasUrl) {
+            if (!hasValidMukGasUrl(gasUrl)) {
                 if (errBox) {
-                    errBox.textContent = 'URL Web App Google Apps Script belum diisi pada LOCKED_MUK_GAS_URL.';
+                    errBox.textContent = 'URL Web App Google Apps Script belum valid pada LOCKED_MUK_GAS_URL.';
                     errBox.classList.remove('hidden');
                 }
                 return;
@@ -2683,7 +2706,7 @@
             startMukAutoSyncLoop();
             fetchJadwalReferenceFromAppsScript(false);
 
-            if (appState.storageConfig.mode === 'gas' && appState.storageConfig.gasUrl) {
+            if (appState.storageConfig.mode === 'gas' && hasValidMukGasUrl(appState.storageConfig.gasUrl)) {
                 pullFromGoogleAppsScript(false);
             }
         });
