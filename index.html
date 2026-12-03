@@ -369,37 +369,95 @@
                     </div>
                 </div>
 
-                <!-- Baris Pencarian & Filter Multi-Kriteria -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-3">
-                    <div class="lg:col-span-4 relative">
-                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8] text-xs"></i>
-                        <input type="text" id="filter-search" oninput="renderRegisterTable()" placeholder="Cari TUK, Asesor, ID Berkas, atau PIC..." class="w-full min-h-[38px] bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl pl-9 pr-3 py-1.5 text-xs sm:text-sm focus:outline-none focus:border-[#4F46E5]">
+                <!-- Bilah Quick Filter Prioritas & Pengurutan Dinamis -->
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-[#EEF2FF]/60 border border-[#C7D2FE] rounded-xl px-3.5 py-2.5">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="text-[11px] font-extrabold text-[#3730A3] mr-1">
+                            <i class="fa-solid fa-bolt mr-1"></i>Tampilan Cepat:
+                        </span>
+                        <button type="button" id="quick-tab-priority" onclick="setQuickViewPreset('priority')" class="px-3 py-1 rounded-lg bg-[#4F46E5] text-[#FFFFFF] text-xs font-extrabold cursor-pointer transition">
+                            Prioritas (Kurang & Belum Dikirim di Atas)
+                        </button>
+                        <button type="button" id="quick-tab-action_needed" onclick="setQuickViewPreset('action_needed')" class="px-3 py-1 rounded-lg bg-[#FFFFFF] hover:bg-[#FEF2F2] text-[#DC2626] border border-[#FECACA] text-xs font-extrabold cursor-pointer transition">
+                            Hanya Berkas Kurang & Belum Dikirim
+                        </button>
+                        <button type="button" id="quick-tab-chrono" onclick="setQuickViewPreset('chrono')" class="px-3 py-1 rounded-lg bg-[#FFFFFF] hover:bg-[#F8FAFC] text-[#475569] border border-[#CBD5E1] text-xs font-bold cursor-pointer transition">
+                            Urut Nomor Register
+                        </button>
                     </div>
-                    <div class="lg:col-span-3">
+                    <span id="priority-summary-pill" class="text-[11px] font-extrabold text-[#DC2626] bg-[#FEF2F2] border border-[#FECACA] px-2.5 py-1 rounded-lg">
+                        0 Perlu Tindak Lanjut
+                    </span>
+                </div>
+
+                <!-- Bilah Tombol Periode Waktu UJK -->
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-3.5 py-2.5">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="text-[11px] font-extrabold text-[#475569] mr-1">
+                            <i class="fa-regular fa-calendar-days text-[#4F46E5] mr-1"></i>Periode Uji:
+                        </span>
+                        <button type="button" id="period-btn-all" onclick="setMukPeriodPreset('all')" class="px-3 py-1 rounded-lg bg-[#4F46E5] text-[#FFFFFF] text-xs font-extrabold cursor-pointer transition">
+                            Semua Periode
+                        </button>
+                        <button type="button" id="period-btn-today" onclick="setMukPeriodPreset('today')" class="px-3 py-1 rounded-lg bg-[#FFFFFF] hover:bg-[#EEF2FF] text-[#475569] border border-[#CBD5E1] text-xs font-bold cursor-pointer transition">
+                            Hari Ini
+                        </button>
+                        <button type="button" id="period-btn-7days" onclick="setMukPeriodPreset('7days')" class="px-3 py-1 rounded-lg bg-[#FFFFFF] hover:bg-[#EEF2FF] text-[#475569] border border-[#CBD5E1] text-xs font-bold cursor-pointer transition">
+                            7 Hari Terakhir
+                        </button>
+                        <button type="button" id="period-btn-this_month" onclick="setMukPeriodPreset('this_month')" class="px-3 py-1 rounded-lg bg-[#FFFFFF] hover:bg-[#EEF2FF] text-[#475569] border border-[#CBD5E1] text-xs font-bold cursor-pointer transition">
+                            Bulan Ini
+                        </button>
+                        <button type="button" id="period-btn-last_month" onclick="setMukPeriodPreset('last_month')" class="px-3 py-1 rounded-lg bg-[#FFFFFF] hover:bg-[#EEF2FF] text-[#475569] border border-[#CBD5E1] text-xs font-bold cursor-pointer transition">
+                            Bulan Lalu
+                        </button>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                        <span class="text-[11px] font-bold text-[#64748B]">Rentang:</span>
+                        <input type="date" id="filter-period-from" onchange="handlePeriodRangeInput()" title="Tanggal Mulai Periode" class="min-h-[34px] bg-[#FFFFFF] border border-[#CBD5E1] rounded-lg px-2.5 py-1 text-xs font-bold text-[#0F172A]">
+                        <span class="text-[#64748B] font-bold">s/d</span>
+                        <input type="date" id="filter-period-to" onchange="handlePeriodRangeInput()" title="Tanggal Akhir Periode" class="min-h-[34px] bg-[#FFFFFF] border border-[#CBD5E1] rounded-lg px-2.5 py-1 text-xs font-bold text-[#0F172A]">
+                    </div>
+                </div>
+
+                <!-- Baris Pencarian & Filter Multi-Kriteria (Tanggal, TUK, Status, Kelengkapan) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-3">
+                    <div class="lg:col-span-3 relative">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8] text-xs"></i>
+                        <input type="text" id="filter-search" oninput="renderRegisterTable()" placeholder="Cari Asesor, ID, atau PIC..." class="w-full min-h-[38px] bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl pl-9 pr-3 py-1.5 text-xs font-semibold focus:outline-none focus:border-[#4F46E5]">
+                    </div>
+                    <div class="lg:col-span-2">
+                        <select id="filter-tuk" onchange="renderRegisterTable()" title="Filter Berdasarkan Nama TUK" class="w-full min-h-[38px] bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-3 py-1.5 text-xs font-bold text-[#0F172A] cursor-pointer">
+                            <option value="all">Semua TUK</option>
+                        </select>
+                    </div>
+                    <div class="lg:col-span-2">
+                        <input type="date" id="filter-exact-date" onchange="renderRegisterTable()" title="Filter Tanggal Uji Spesifik" class="w-full min-h-[38px] bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-2.5 py-1.5 text-xs font-bold text-[#0F172A]">
+                    </div>
+                    <div class="lg:col-span-2">
+                        <input type="month" id="filter-month-year" onchange="renderRegisterTable()" title="Filter Bulan & Tahun Uji" class="w-full min-h-[38px] bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-2.5 py-1.5 text-xs font-bold text-[#0F172A]">
+                    </div>
+                    <div class="lg:col-span-2">
                         <select id="filter-status" onchange="renderRegisterTable()" class="w-full min-h-[38px] bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-3 py-1.5 text-xs font-bold text-[#0F172A] cursor-pointer">
                             <option value="all">Semua Status Arsip</option>
-                            <option value="Belum Datang">Belum Datang</option>
+                            <option value="action_needed">Berkas Kurang & Belum Dikirim</option>
+                            <option value="Belum Datang">Belum Dikirim Asesor (Belum Datang)</option>
                             <option value="Berkas Kurang">Berkas Kurang</option>
                             <option value="Siap Diarsipkan">Siap Diarsipkan</option>
                             <option value="Sudah Terarsip">Sudah Terarsip</option>
                         </select>
                     </div>
-                    <div class="lg:col-span-2">
-                        <input type="month" id="filter-month-year" onchange="renderRegisterTable()" title="Filter Bulan & Tahun Uji" class="w-full min-h-[38px] bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-3 py-1.5 text-xs font-bold text-[#0F172A]">
-                    </div>
-                    <div class="lg:col-span-2">
-                        <select id="filter-checklist" onchange="renderRegisterTable()" class="w-full min-h-[38px] bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-3 py-1.5 text-xs font-bold text-[#0F172A] cursor-pointer">
-                            <option value="all">Semua Kelengkapan</option>
-                            <option value="complete">Lengkap (4/4 Item)</option>
-                            <option value="incomplete">Ada Item Kurang</option>
-                            <option value="missing_ktp">Kurang KTP</option>
-                            <option value="missing_foto">Kurang Foto</option>
-                            <option value="missing_sk">Kurang SK</option>
-                            <option value="missing_serlok">Kurang Serlok</option>
+                    <div class="lg:col-span-1 flex gap-1.5">
+                        <select id="filter-checklist" onchange="renderRegisterTable()" title="Filter Kelengkapan" class="hidden">
+                            <option value="all">Semua</option>
+                            <option value="complete">Lengkap</option>
+                            <option value="incomplete">Kurang</option>
+                            <option value="missing_ktp">KTP</option>
+                            <option value="missing_foto">Foto</option>
+                            <option value="missing_sk">SK</option>
+                            <option value="missing_serlok">Serlok</option>
                         </select>
-                    </div>
-                    <div class="lg:col-span-1">
-                        <button type="button" onclick="resetTableFilters()" title="Reset Filter" class="w-full min-h-[38px] rounded-xl bg-[#FFFFFF] hover:bg-[#F1F5F9] border border-[#CBD5E1] text-xs font-bold text-[#475569] cursor-pointer">
+                        <button type="button" onclick="resetTableFilters()" title="Reset Semua Filter" class="w-full min-h-[38px] rounded-xl bg-[#FFFFFF] hover:bg-[#F1F5F9] border border-[#CBD5E1] text-xs font-extrabold text-[#475569] cursor-pointer">
                             Reset
                         </button>
                     </div>
@@ -873,7 +931,7 @@
         const STORAGE_KEY_MUK = 'lsp_rki_arsip_berkas_muk_v1';
         const SESSION_KEY_MUK_AUTH = 'lsp_rki_arsip_muk_auth_session_v1';
         const JADWAL_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbynAEXprD9A4bOnbVtbgPeBX7HWbI2tQpNDRDLBosIY8w8TkRrmkd_GaSwbKX5cPA/exec';
-        const LOCKED_MUK_GAS_URL = 'https://script.google.com/macros/s/AKfycbwM8oJKRW29sYNTGc73mQTwhcS3eLIyZX22V0AvpZU9/dev';
+        const LOCKED_MUK_GAS_URL = 'https://script.google.com/macros/s/AKfycbwsRxn-HxRo8gDE4310u6yiUS--_xPcDkhU9Q_Y2pBsRUsHGzFlDzFNfTZ-H1oA7kc74A/exec';
 
         function hasValidMukGasUrl(url) {
             const cleaned = String(url || '').trim();
@@ -1046,139 +1104,70 @@
         let selectedIds = new Set();
         let currentBarcodeModalIds = [];
         let mukAutoSyncTimer = null;
+        let currentSortPreset = 'priority'; // 'priority' | 'action_needed' | 'chrono'
+        let currentPeriodPreset = 'all'; // 'all' | 'today' | '7days' | 'this_month' | 'last_month' | 'custom'
 
-        function computeDerivedFields(raw) {
-            const hk = Math.max(0, parseInt(raw.housekeeper, 10) || 0);
-            const ct = Math.max(0, parseInt(raw.caretaker, 10) || 0);
-            const bs = Math.max(0, parseInt(raw.babysitter, 10) || 0);
-            const totalAsesi = hk + ct + bs;
+        function getIsoOffsetDate(offsetDays = 0) {
+            const d = new Date();
+            d.setDate(d.getDate() + offsetDays);
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
 
-            const kel = {
-                ktp: Boolean(raw.kelengkapan && raw.kelengkapan.ktp),
-                foto: Boolean(raw.kelengkapan && raw.kelengkapan.foto),
-                sk: Boolean(raw.kelengkapan && raw.kelengkapan.sk),
-                serlok: Boolean(raw.kelengkapan && raw.kelengkapan.serlok)
-            };
+        function setMukPeriodPreset(preset) {
+            currentPeriodPreset = preset;
+            const fromEl = document.getElementById('filter-period-from');
+            const toEl = document.getElementById('filter-period-to');
+            const todayIso = getIsoOffsetDate(0);
 
-            const tglDatang = String(raw.tgl_datang || '').trim();
-            const tglArsip = String(raw.tgl_arsip || '').trim();
-            const allFourComplete = kel.ktp && kel.foto && kel.sk && kel.serlok;
-
-            let statusArsip = 'Belum Datang';
-            if (tglArsip) {
-                statusArsip = 'Sudah Terarsip';
-            } else if (!tglDatang) {
-                statusArsip = 'Belum Datang';
-            } else if (allFourComplete) {
-                statusArsip = 'Siap Diarsipkan';
-            } else {
-                statusArsip = 'Berkas Kurang';
+            if (preset === 'all') {
+                if (fromEl) fromEl.value = '';
+                if (toEl) toEl.value = '';
+            } else if (preset === 'today') {
+                if (fromEl) fromEl.value = todayIso;
+                if (toEl) toEl.value = todayIso;
+            } else if (preset === '7days') {
+                if (fromEl) fromEl.value = getIsoOffsetDate(-7);
+                if (toEl) toEl.value = todayIso;
+            } else if (preset === 'this_month') {
+                const now = new Date();
+                const firstDay = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
+                if (fromEl) fromEl.value = firstDay;
+                if (toEl) toEl.value = todayIso;
+            } else if (preset === 'last_month') {
+                const now = new Date();
+                const firstPrev = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+                const lastPrev = new Date(now.getFullYear(), now.getMonth(), 0);
+                if (fromEl) fromEl.value = `${firstPrev.getFullYear()}-${String(firstPrev.getMonth() + 1).padStart(2, '0')}-01`;
+                if (toEl) toEl.value = `${lastPrev.getFullYear()}-${String(lastPrev.getMonth() + 1).padStart(2, '0')}-${String(lastPrev.getDate()).padStart(2, '0')}`;
             }
 
-            let lamaProsesHari = '-';
-            if (tglDatang) {
-                const start = new Date(tglDatang + 'T00:00:00');
-                const endStr = tglArsip || new Date().toISOString().slice(0, 10);
-                const end = new Date(endStr + 'T00:00:00');
-                if (!isNaN(start.getTime()) && !isNaN(end.getTime())) {
-                    lamaProsesHari = Math.max(0, Math.round((end - start) / 86400000));
+            ['all', 'today', '7days', 'this_month', 'last_month'].forEach((key) => {
+                const btn = document.getElementById('period-btn-' + key);
+                if (!btn) return;
+                btn.className = key === preset
+                    ? 'px-3 py-1 rounded-lg bg-[#4F46E5] text-[#FFFFFF] text-xs font-extrabold cursor-pointer transition'
+                    : 'px-3 py-1 rounded-lg bg-[#FFFFFF] hover:bg-[#EEF2FF] text-[#475569] border border-[#CBD5E1] text-xs font-bold cursor-pointer transition';
+            });
+
+            renderRegisterTable();
+        }
+
+        function handlePeriodRangeInput() {
+            currentPeriodPreset = 'custom';
+            ['all', 'today', '7days', 'this_month', 'last_month'].forEach((key) => {
+                const btn = document.getElementById('period-btn-' + key);
+                if (btn) {
+                    btn.className = 'px-3 py-1 rounded-lg bg-[#FFFFFF] hover:bg-[#EEF2FF] text-[#475569] border border-[#CBD5E1] text-xs font-bold cursor-pointer transition';
                 }
-            }
-
-            const noUrut = Math.max(1, parseInt(raw.no_urut, 10) || 1);
-            const tglUji = String(raw.tanggal_uji || new Date().toISOString().slice(0, 10)).trim();
-
-            return {
-                id_berkas: String(raw.id_berkas || generateIdBerkas(tglUji, noUrut)).trim(),
-                no_urut: noUrut,
-                tanggal_uji: tglUji,
-                tuk: String(raw.tuk || '').trim(),
-                asesor: String(raw.asesor || '').trim(),
-                housekeeper: hk,
-                caretaker: ct,
-                babysitter: bs,
-                total_asesi: totalAsesi,
-                kelengkapan: kel,
-                catatan_kurang: String(raw.catatan_kurang || '').trim(),
-                tgl_datang: tglDatang,
-                tgl_arsip: tglArsip,
-                penanggung_jawab: String(raw.penanggung_jawab || '').trim(),
-                status_arsip: statusArsip,
-                lama_proses_hari: lamaProsesHari
-            };
+            });
+            renderRegisterTable();
         }
 
-        function generateIdBerkas(tanggalUji, noUrut) {
-            const compactDate = (tanggalUji || new Date().toISOString().slice(0, 10)).replace(/-/g, '');
-            const seq = String(Math.max(1, parseInt(noUrut, 10) || 1)).padStart(3, '0');
-            return `MUK-${compactDate}-${seq}`;
-        }
-
-        /* =====================================================================
-           2. STORAGE ADAPTER (LOCALSTORAGE + GOOGLE APPS SCRIPT CLOUD)
-        ===================================================================== */
-        function saveLocalOnly() {
-            try {
-                localStorage.setItem(STORAGE_KEY_MUK, JSON.stringify(appState));
-                if (MUK_BROADCAST) {
-                    MUK_BROADCAST.postMessage({ type: 'MUK_UPDATED', updatedAt: Date.now() });
-                }
-            } catch (e) {
-                console.warn('Gagal simpan localStorage MUK:', e);
-            }
-        }
-
-        function loadAppData() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY_MUK);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    if (Array.isArray(parsed.records)) {
-                        appState.records = parsed.records.map(computeDerivedFields);
-                    }
-                    if (Array.isArray(parsed.masterPics) && parsed.masterPics.length > 0) {
-                        appState.masterPics = parsed.masterPics;
-                    }
-                    if (parsed.auth && parsed.auth.username && parsed.auth.password) {
-                        appState.auth = parsed.auth;
-                    }
-                    if (parsed.storageConfig) {
-                        appState.storageConfig = { ...appState.storageConfig, ...parsed.storageConfig };
-                    }
-                } else {
-                    appState.records = SAMPLE_RECORDS.map(computeDerivedFields);
-                }
-
-                // Kunci permanen URL Web App Arsip MUK di semua perangkat
-                if (hasValidMukGasUrl(LOCKED_MUK_GAS_URL)) {
-                    appState.storageConfig.mode = 'gas';
-                    appState.storageConfig.gasUrl = LOCKED_MUK_GAS_URL.trim();
-                } else if (!hasValidMukGasUrl(appState.storageConfig.gasUrl)) {
-                    appState.storageConfig.mode = 'local';
-                    appState.storageConfig.gasUrl = '';
-                }
-            } catch (e) {
-                appState.records = SAMPLE_RECORDS.map(computeDerivedFields);
-            }
-        }
-
-        async function persistData(silent = false) {
-            appState.records = appState.records.map(computeDerivedFields);
-            saveLocalOnly();
-
-            if (appState.storageConfig.mode === 'gas' && hasValidMukGasUrl(appState.storageConfig.gasUrl)) {
-                await pushToGoogleAppsScript(!silent);
-            }
-        }
-
-        function fetchJsonp(url, extraParams = {}) {
+        function fetchMukJsonp(url, queryParams = '') {
             return new Promise((resolve, reject) => {
-                if (!hasValidMukGasUrl(url)) {
-                    reject(new Error('URL Web App Google Apps Script belum dikonfigurasi'));
-                    return;
-                }
-                const cbName = 'mukJsonpCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+                const cbName = 'mukGasCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
                 const script = document.createElement('script');
+                script.async = true;
                 let finished = false;
 
                 const cleanup = () => {
@@ -1190,8 +1179,8 @@
                     if (finished) return;
                     finished = true;
                     cleanup();
-                    reject(new Error('Waktu habis saat menghubungi Google Apps Script (cek koneksi / VPN / izin akses Anyone)'));
-                }, 10000);
+                    reject(new Error('Timeout koneksi ke Google Apps Script (pastikan akses Web App "Anyone")'));
+                }, 12000);
 
                 window[cbName] = (res) => {
                     if (finished) return;
@@ -1206,394 +1195,498 @@
                     finished = true;
                     clearTimeout(timer);
                     cleanup();
-                    reject(new Error('Koneksi script diblokir atau URL Web App tidak dapat diakses'));
+                    reject(new Error('Web App Apps Script belum di-deploy dengan akses "Anyone" atau URL salah'));
                 };
 
-                const q = new URLSearchParams({ ...extraParams, callback: cbName, _: String(Date.now()) });
                 const sep = url.includes('?') ? '&' : '?';
-                script.src = `${url}${sep}${q.toString()}`;
+                script.src = `${url}${sep}${queryParams ? queryParams + '&' : ''}callback=${cbName}&_=${Date.now()}`;
                 document.head.appendChild(script);
             });
         }
 
-        async function pushToGoogleAppsScript(showFeedback = false) {
-            const url = (appState.storageConfig.gasUrl || '').trim();
-            if (!hasValidMukGasUrl(url)) return false;
-
-            const payload = JSON.stringify({
-                updatedAt: Date.now(),
-                records: appState.records.map(computeDerivedFields)
-            });
-
-            try {
-                const resp = await fetch(url, {
-                    method: 'POST',
-                    redirect: 'follow',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: payload
-                });
-                const res = await resp.json();
-                if (res && res.ok) {
-                    updateStorageIndicator(false, 'Tersinkron ke Google Sheets');
-                    if (showFeedback) showToast('Data berhasil dikirim ke Google Sheets.', 'success');
-                    return true;
-                }
-            } catch (err) {
-                try {
-                    await fetch(url, {
-                        method: 'POST',
-                        mode: 'no-cors',
-                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                        body: payload
-                    });
-                    updateStorageIndicator(false, 'Terkirim ke Google Sheets');
-                    return true;
-                } catch (e2) {
-                    console.warn('Gagal push ke Apps Script:', e2);
-                }
-            }
-            return false;
-        }
-
         async function pullFromGoogleAppsScript(showFeedback = false) {
-            const url = (appState.storageConfig.gasUrl || '').trim();
-            if (!hasValidMukGasUrl(url)) {
-                updateStorageIndicator(true, 'URL Apps Script belum diisi • Mode Lokal aktif');
-                if (showFeedback) {
-                    showToast('URL Web App Arsip MUK belum diisi. Data tetap tersimpan di mode lokal.', 'info');
-                }
-                return false;
-            }
+            const gasUrl = (appState.storageConfig?.gasUrl || '').trim();
+            if (!hasValidMukGasUrl(gasUrl)) return false;
 
             const icon = document.getElementById('sync-btn-icon');
             if (icon) icon.classList.add('fa-spin');
 
             try {
                 let data = null;
+                let lastErrMsg = '';
                 try {
-                    const sep = url.includes('?') ? '&' : '?';
-                    const resp = await fetch(`${url}${sep}_=${Date.now()}`, { redirect: 'follow' });
-                    if (!resp.ok) throw new Error('HTTP ' + resp.status);
-                    data = await resp.json();
-                } catch (e) {
-                    data = await fetchJsonp(url);
+                    const sep = gasUrl.includes('?') ? '&' : '?';
+                    const resp = await fetch(`${gasUrl}${sep}action=get_muk&_=${Date.now()}`, {
+                        method: 'GET',
+                        redirect: 'follow',
+                        cache: 'no-store'
+                    });
+                    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+                    const text = await resp.text();
+                    data = JSON.parse(text);
+                } catch (fetchErr) {
+                    lastErrMsg = fetchErr && fetchErr.message ? fetchErr.message : '';
+                    data = await fetchMukJsonp(gasUrl, 'action=get_muk');
                 }
 
-                if (data && data.ok && Array.isArray(data.records)) {
+                if (data && data.ok === false) {
+                    throw new Error(data.error || 'Apps Script mengembalikan error');
+                }
+
+                if (data && Array.isArray(data.records)) {
                     if (data.records.length > 0) {
                         appState.records = data.records.map(computeDerivedFields);
                         saveLocalOnly();
                         refreshAllViews();
-                    } else if (appState.records.length > 0) {
-                        await pushToGoogleAppsScript(false);
                     }
-                    updateStorageIndicator(false, 'Terhubung • ' + new Date().toLocaleTimeString('id-ID'));
-                    if (showFeedback) showToast('Sinkronisasi Google Sheets berhasil.', 'success');
+                    updateStorageIndicator(false, true);
+                    if (showFeedback) {
+                        showToast(`Sinkronisasi Google Sheets berhasil (${data.records.length} berkas).`, 'success');
+                    }
                     return true;
                 }
-                if (data && data.error && showFeedback) {
-                    showToast('Respon Apps Script: ' + data.error, 'error');
-                }
+                throw new Error(lastErrMsg || 'Format respons tidak dikenali');
             } catch (err) {
-                updateStorageIndicator(true, 'Gagal sinkron • Mode Lokal aktif');
-                if (showFeedback) showToast('Sinkronisasi tertunda (' + err.message + '). Data lokal tetap aman.', 'error');
+                updateStorageIndicator(false, false);
+                if (showFeedback) {
+                    showToast('Koneksi Apps Script tertunda: ' + err.message + '. Data tetap tersimpan aman secara lokal.', 'error');
+                }
+                return false;
             } finally {
                 if (icon) icon.classList.remove('fa-spin');
             }
-            return false;
+        }
+// ... existing code ... -->
+        function getFilteredRecords() {
+            const q = (document.getElementById('filter-search')?.value || '').trim().toLowerCase();
+            const tukFilter = document.getElementById('filter-tuk')?.value || 'all';
+            const exactDateFilter = document.getElementById('filter-exact-date')?.value || '';
+            const periodFrom = document.getElementById('filter-period-from')?.value || '';
+            const periodTo = document.getElementById('filter-period-to')?.value || '';
+            const statusFilter = document.getElementById('filter-status')?.value || 'all';
+            const monthFilter = document.getElementById('filter-month-year')?.value || '';
+            const checkFilter = document.getElementById('filter-checklist')?.value || 'all';
+
+            return appState.records
+                .map(computeDerivedFields)
+                .filter((r) => {
+                    if (tukFilter !== 'all' && r.tuk !== tukFilter) return false;
+                    if (exactDateFilter && r.tanggal_uji !== exactDateFilter) return false;
+                    if (periodFrom && r.tanggal_uji < periodFrom) return false;
+                    if (periodTo && r.tanggal_uji > periodTo) return false;
+                    if (statusFilter === 'action_needed') {
+                        if (r.status_arsip !== 'Berkas Kurang' && r.status_arsip !== 'Belum Datang') return false;
+                    } else if (statusFilter !== 'all' && r.status_arsip !== statusFilter) {
+                        return false;
+                    }
+                    if (monthFilter && !r.tanggal_uji.startsWith(monthFilter)) return false;
+                    if (checkFilter === 'complete' && !r.is_complete) return false;
+                    if (checkFilter === 'incomplete' && r.is_complete) return false;
+                    if (checkFilter === 'missing_ktp' && r.kelengkapan.ktp) return false;
+                    if (checkFilter === 'missing_foto' && r.kelengkapan.foto) return false;
+                    if (checkFilter === 'missing_sk' && r.kelengkapan.sk) return false;
+                    if (checkFilter === 'missing_serlok' && r.kelengkapan.serlok) return false;
+                    if (!q) return true;
+                    const hay = [
+                        r.id_berkas,
+                        r.tuk,
+                        r.asesor,
+                        r.penanggung_jawab,
+                        r.status_arsip,
+                        r.catatan_kurang
+                    ].join(' ').toLowerCase();
+                    return hay.includes(q);
+                });
         }
 
-        async function syncStorageNow(showFeedback = true) {
-            if (appState.storageConfig.mode === 'gas' && hasValidMukGasUrl(appState.storageConfig.gasUrl)) {
-                await pullFromGoogleAppsScript(showFeedback);
+        function resetTableFilters() {
+            document.getElementById('filter-search').value = '';
+            const tukSel = document.getElementById('filter-tuk');
+            if (tukSel) tukSel.value = 'all';
+            const exactDate = document.getElementById('filter-exact-date');
+            if (exactDate) exactDate.value = '';
+            const periodFrom = document.getElementById('filter-period-from');
+            if (periodFrom) periodFrom.value = '';
+            const periodTo = document.getElementById('filter-period-to');
+            if (periodTo) periodTo.value = '';
+            document.getElementById('filter-status').value = 'all';
+            document.getElementById('filter-month-year').value = '';
+            document.getElementById('filter-checklist').value = 'all';
+            setMukPeriodPreset('all');
+            setQuickViewPreset('priority');
+        }
+
+        /* =====================================================================
+           2. PERHITUNGAN STATUS, PENYIMPANAN & SINKRONISASI CLOUD
+        ===================================================================== */
+        function computeDerivedFields(raw) {
+            const r = { ...raw };
+            r.no_urut = Number(r.no_urut) || 1;
+            r.housekeeper = Number(r.housekeeper) || 0;
+            r.caretaker = Number(r.caretaker) || 0;
+            r.babysitter = Number(r.babysitter) || 0;
+            r.total_asesi = r.housekeeper + r.caretaker + r.babysitter;
+
+            const kel = r.kelengkapan || {};
+            r.kelengkapan = {
+                ktp: Boolean(kel.ktp),
+                foto: Boolean(kel.foto),
+                sk: Boolean(kel.sk),
+                serlok: Boolean(kel.serlok)
+            };
+            r.is_complete = r.kelengkapan.ktp && r.kelengkapan.foto && r.kelengkapan.sk && r.kelengkapan.serlok;
+
+            if (r.tgl_arsip) {
+                r.status_arsip = 'Sudah Terarsip';
+            } else if (!r.tgl_datang) {
+                r.status_arsip = 'Belum Datang';
+            } else if (r.is_complete) {
+                r.status_arsip = 'Siap Diarsipkan';
             } else {
-                loadAppData();
-                refreshAllViews();
-                if (showFeedback) showToast('Data lokal diperbarui.', 'info');
+                r.status_arsip = 'Berkas Kurang';
+            }
+
+            if (r.tgl_datang) {
+                const start = new Date(r.tgl_datang + 'T00:00:00');
+                const end = r.tgl_arsip ? new Date(r.tgl_arsip + 'T00:00:00') : new Date();
+                if (!isNaN(start.getTime()) && !isNaN(end.getTime())) {
+                    const diffDays = Math.max(0, Math.round((end - start) / 86400000));
+                    r.lama_proses_hari = diffDays;
+                } else {
+                    r.lama_proses_hari = '-';
+                }
+            } else {
+                r.lama_proses_hari = '-';
+            }
+
+            return r;
+        }
+
+        function generateIdBerkas(tglUji, noUrut) {
+            const cleanDate = (tglUji || getIsoOffsetDate(0)).replace(/-/g, '');
+            const seq = String(Number(noUrut) || 1).padStart(3, '0');
+            return `MUK-${cleanDate}-${seq}`;
+        }
+
+        function saveLocalOnly() {
+            try {
+                localStorage.setItem(STORAGE_KEY_MUK, JSON.stringify(appState));
+                if (MUK_BROADCAST) {
+                    MUK_BROADCAST.postMessage({ type: 'MUK_UPDATED', updatedAt: Date.now() });
+                }
+            } catch (err) {
+                console.warn('Gagal menyimpan data lokal:', err);
             }
         }
 
-        function updateStorageIndicator(isLocal, subText = '') {
+        async function persistData() {
+            saveLocalOnly();
+            if (appState.storageConfig?.mode === 'gas' && hasValidMukGasUrl(appState.storageConfig?.gasUrl)) {
+                await pushToGoogleAppsScript(false);
+            }
+        }
+
+        function loadAppData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_MUK);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed.records) && parsed.records.length > 0) {
+                        appState.records = parsed.records.map(computeDerivedFields);
+                    } else {
+                        appState.records = SAMPLE_RECORDS.map(computeDerivedFields);
+                    }
+                    if (Array.isArray(parsed.masterPics) && parsed.masterPics.length > 0) {
+                        appState.masterPics = parsed.masterPics;
+                    }
+                    if (parsed.auth) {
+                        appState.auth = { ...appState.auth, ...parsed.auth };
+                    }
+                    if (parsed.storageConfig) {
+                        appState.storageConfig = { ...appState.storageConfig, ...parsed.storageConfig };
+                    }
+                } else {
+                    appState.records = SAMPLE_RECORDS.map(computeDerivedFields);
+                }
+            } catch (e) {
+                appState.records = SAMPLE_RECORDS.map(computeDerivedFields);
+            }
+
+            if (hasValidMukGasUrl(LOCKED_MUK_GAS_URL)) {
+                appState.storageConfig.mode = 'gas';
+                appState.storageConfig.gasUrl = LOCKED_MUK_GAS_URL;
+            }
+        }
+
+        async function pushToGoogleAppsScript(showFeedback = false) {
+            const gasUrl = (appState.storageConfig?.gasUrl || '').trim();
+            if (!hasValidMukGasUrl(gasUrl)) return false;
+
+            try {
+                const payload = {
+                    updatedAt: Date.now(),
+                    records: appState.records.map(computeDerivedFields)
+                };
+                await fetch(gasUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+                updateStorageIndicator(false, true);
+                if (showFeedback) {
+                    showToast('Data register berhasil dikirim ke Google Sheets.', 'success');
+                }
+                return true;
+            } catch (err) {
+                updateStorageIndicator(false, false);
+                if (showFeedback) {
+                    showToast('Gagal mengirim ke Apps Script: ' + err.message, 'error');
+                }
+                return false;
+            }
+        }
+
+        async function syncStorageNow(showFeedback = false) {
+            if (appState.storageConfig?.mode === 'gas' && hasValidMukGasUrl(appState.storageConfig?.gasUrl)) {
+                await pullFromGoogleAppsScript(showFeedback);
+            } else {
+                refreshAllViews();
+                if (showFeedback) showToast('Data lokal berhasil dimuat ulang.', 'info');
+            }
+        }
+
+        function updateStorageIndicator(isSyncing = false, isConnected = true) {
             const dot = document.getElementById('storage-status-dot');
-            const lbl = document.getElementById('storage-status-label');
+            const label = document.getElementById('storage-status-label');
             const sub = document.getElementById('storage-status-sub');
             const badge = document.getElementById('settings-conn-badge');
 
-            if (isLocal || appState.storageConfig.mode !== 'gas') {
-                if (dot) dot.className = 'w-2 h-2 rounded-full bg-[#38BDF8]';
-                if (lbl) lbl.textContent = 'Mode Lokal (localStorage)';
-                if (sub) sub.textContent = subText || 'Tersimpan otomatis di browser';
-                if (badge) badge.textContent = 'Mode Lokal Aktif';
+            if (appState.storageConfig?.mode === 'gas' && hasValidMukGasUrl(appState.storageConfig?.gasUrl)) {
+                if (dot) dot.className = isConnected ? 'w-2 h-2 rounded-full bg-[#34D399]' : 'w-2 h-2 rounded-full bg-[#FBBF24]';
+                if (label) {
+                    label.className = isConnected ? 'text-[#34D399]' : 'text-[#FBBF24]';
+                    label.textContent = isSyncing ? 'Menyinkronkan...' : (isConnected ? 'Cloud Google Sheets Aktif' : 'Mode Offline / Siaga');
+                }
+                if (sub) sub.textContent = 'Tab: Data_Berkas_MUK';
+                if (badge) {
+                    badge.textContent = isConnected ? 'Google Apps Script Terhubung' : 'Siaga (Lokal Tersimpan)';
+                    badge.className = 'px-3 py-1 rounded-full bg-[#ECFDF5] text-[#059669] text-xs font-extrabold';
+                }
             } else {
-                if (dot) dot.className = 'w-2 h-2 rounded-full bg-[#34D399] animate-pulse';
-                if (lbl) lbl.textContent = 'Google Apps Script Aktif';
-                if (sub) sub.textContent = subText || 'Auto-sync setiap 8 detik';
-                if (badge) badge.textContent = 'Cloud Sheets Aktif';
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-[#38BDF8]';
+                if (label) {
+                    label.className = 'text-[#38BDF8]';
+                    label.textContent = 'Mode Lokal (localStorage)';
+                }
+                if (sub) sub.textContent = 'Tersimpan otomatis di browser';
+                if (badge) {
+                    badge.textContent = 'Mode Lokal Aktif';
+                    badge.className = 'px-3 py-1 rounded-full bg-[#F1F5F9] text-[#475569] text-xs font-extrabold';
+                }
             }
+        }
+
+        function handleStorageModeChange() {
+            const mode = document.getElementById('setting-storage-mode')?.value || 'gas';
+            appState.storageConfig.mode = mode;
+            saveLocalOnly();
+            updateStorageIndicator(false, true);
+        }
+
+        function saveStorageSettings() {
+            const mode = document.getElementById('setting-storage-mode')?.value || 'gas';
+            appState.storageConfig.mode = mode;
+            if (hasValidMukGasUrl(LOCKED_MUK_GAS_URL)) {
+                appState.storageConfig.gasUrl = LOCKED_MUK_GAS_URL;
+            }
+            saveLocalOnly();
+            updateStorageIndicator(false, true);
+            showToast('Pengaturan penyimpanan berhasil disimpan.', 'success');
+        }
+
+        async function testAndSyncGoogleAppsScript() {
+            const ok = await pullFromGoogleAppsScript(true);
+            const errEl = document.getElementById('gas-error-alert');
+            const okEl = document.getElementById('gas-success-alert');
+            if (ok) {
+                errEl?.classList.add('hidden');
+                if (okEl) {
+                    okEl.textContent = 'Koneksi ke Google Apps Script berhasil dan data telah disinkronkan.';
+                    okEl.classList.remove('hidden');
+                }
+            } else {
+                okEl?.classList.add('hidden');
+                if (errEl) {
+                    errEl.textContent = 'Belum dapat menarik data dari Apps Script. Pastikan kode Code_Arsip_MUK.gs sudah di-deploy sebagai Web App dengan akses "Anyone".';
+                    errEl.classList.remove('hidden');
+                }
+            }
+        }
+
+        function copyAutoSyncMukUrl() {
+            const url = window.location.href.split('?')[0];
+            const temp = document.createElement('input');
+            temp.value = url;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast('Link aplikasi Arsip MUK berhasil disalin.', 'success');
+        }
+
+        function resetDemoSampleData() {
+            appState.records = SAMPLE_RECORDS.map(computeDerivedFields);
+            persistData();
+            refreshAllViews();
+            showToast('Data contoh register berhasil dimuat ulang.', 'info');
         }
 
         function startMukAutoSyncLoop() {
             if (mukAutoSyncTimer) clearInterval(mukAutoSyncTimer);
             mukAutoSyncTimer = setInterval(() => {
-                if (appState.storageConfig.mode === 'gas' && hasValidMukGasUrl(appState.storageConfig.gasUrl)) {
+                if (appState.storageConfig?.mode === 'gas' && hasValidMukGasUrl(appState.storageConfig?.gasUrl)) {
                     pullFromGoogleAppsScript(false);
                 }
-            }, 8000);
-        }
-
-        function copyAutoSyncMukUrl() {
-            const gasUrl = (appState.storageConfig.gasUrl || document.getElementById('setting-gas-url')?.value || '').trim();
-            if (!gasUrl) {
-                showToast('Isi URL Web App Google Apps Script terlebih dahulu.', 'error');
-                return;
-            }
-            const base = window.location.href.split('?')[0];
-            const link = `${base}?gas=${encodeURIComponent(gasUrl)}`;
-            const tmp = document.createElement('input');
-            tmp.value = link;
-            document.body.appendChild(tmp);
-            tmp.select();
-            document.execCommand('copy');
-            tmp.remove();
-            showToast('Link otomatis terhubung berhasil disalin.', 'success');
+            }, 10000);
         }
 
         /* =====================================================================
-           3. INTEGRASI DATA NAMA TUK & ASESOR DARI APPS SCRIPT JADWAL
+           3. INTEGRASI TARIK DATA JADWAL UJK & MASTER TUK / ASESOR
         ===================================================================== */
         async function fetchJadwalReferenceFromAppsScript(showFeedback = false) {
-            const icon = document.getElementById('jadwal-pull-icon');
-            if (icon) icon.classList.add('fa-spin');
+            if (!hasValidMukGasUrl(JADWAL_APPS_SCRIPT_URL)) return [];
             try {
-                let data = null;
-                try {
-                    const sep = JADWAL_APPS_SCRIPT_URL.includes('?') ? '&' : '?';
-                    const resp = await fetch(`${JADWAL_APPS_SCRIPT_URL}${sep}action=get_state&_=${Date.now()}`, { redirect: 'follow' });
-                    if (!resp.ok) throw new Error('HTTP ' + resp.status);
-                    data = await resp.json();
-                } catch (e) {
-                    data = await fetchJsonp(JADWAL_APPS_SCRIPT_URL, { action: 'get_state' });
-                }
-
-                if (data) {
+                const sep = JADWAL_APPS_SCRIPT_URL.includes('?') ? '&' : '?';
+                const resp = await fetch(`${JADWAL_APPS_SCRIPT_URL}${sep}action=get_state&_=${Date.now()}`, {
+                    method: 'GET',
+                    redirect: 'follow',
+                    cache: 'no-store'
+                });
+                const data = await resp.json();
+                const schedules = Array.isArray(data?.schedules) ? data.schedules : [];
+                if (schedules.length > 0) {
+                    jadwalRefCache.schedules = schedules;
                     const tukSet = new Set(jadwalRefCache.tuks);
                     const asrSet = new Set(jadwalRefCache.asesors);
-
-                    if (Array.isArray(data.masterTuks)) {
-                        data.masterTuks.forEach((t) => { if (t && t.name) tukSet.add(String(t.name).trim()); });
-                    }
-                    if (Array.isArray(data.masterAssessors)) {
-                        data.masterAssessors.forEach((a) => { if (a && a.name) asrSet.add(String(a.name).trim()); });
-                    }
-                    if (Array.isArray(data.schedules)) {
-                        jadwalRefCache.schedules = data.schedules;
-                        data.schedules.forEach((s) => {
-                            if (s && s.tuk) tukSet.add(String(s.tuk).trim());
-                            if (s && Array.isArray(s.assessors)) {
-                                s.assessors.forEach((n) => { if (n) asrSet.add(String(n).trim()); });
-                            }
-                        });
-                    }
-
-                    jadwalRefCache.tuks = Array.from(tukSet).sort((a, b) => a.localeCompare(b, 'id', { sensitivity: 'base' }));
-                    jadwalRefCache.asesors = Array.from(asrSet).sort((a, b) => a.localeCompare(b, 'id', { sensitivity: 'base' }));
-                    populateTukAndAsesorFromJadwal();
-
-                    if (showFeedback) {
-                        showToast(`Berhasil memuat ${jadwalRefCache.tuks.length} TUK & ${jadwalRefCache.schedules.length} Jadwal UJK.`, 'success');
-                    }
-                }
-            } catch (err) {
-                if (showFeedback) showToast('Gagal menarik referensi TUK dari Jadwal: ' + err.message, 'error');
-            } finally {
-                if (icon) icon.classList.remove('fa-spin');
-            }
-        }
-
-        async function importFromJadwalAppsScript(showFeedback = true) {
-            await fetchJadwalReferenceFromAppsScript(false);
-            const selectedDate = (document.getElementById('jadwal-pull-date')?.value || '').trim();
-            const allSchedules = jadwalRefCache.schedules || [];
-            const schedules = selectedDate
-                ? allSchedules.filter((s) => s && String(s.date || '').trim() === selectedDate)
-                : allSchedules;
-
-            if (schedules.length === 0) {
-                if (showFeedback) {
-                    const msg = selectedDate
-                        ? `Tidak ditemukan jadwal UJK pada tanggal ${selectedDate}.`
-                        : 'Belum ada jadwal UJK baru di Google Apps Script.';
-                    showToast(msg, 'info');
-                }
-                return;
-            }
-
-            let added = 0;
-            let nextNo = appState.records.reduce((m, r) => Math.max(m, parseInt(r.no_urut, 10) || 0), 0) + 1;
-
-            schedules.forEach((s) => {
-                if (!s || !s.tuk || !s.date) return;
-                const exists = appState.records.some((r) =>
-                    r.tanggal_uji === s.date && r.tuk.toLowerCase() === String(s.tuk).trim().toLowerCase()
-                );
-                if (exists) return;
-
-                let hk = 0, ct = 0, bs = 0;
-                if (Array.isArray(s.schemes)) {
-                    s.schemes.forEach((sc) => {
-                        const nm = String(sc.name || '').toLowerCase();
-                        const jml = parseInt(sc.asesi, 10) || 0;
-                        if (nm.includes('housekeeper')) hk += jml;
-                        else if (nm.includes('caretaker')) ct += jml;
-                        else if (nm.includes('babysitter')) bs += jml;
+                    schedules.forEach((s) => {
+                        if (s.tuk) tukSet.add(String(s.tuk).trim());
+                        if (Array.isArray(s.assessors)) {
+                            s.assessors.forEach((a) => { if (a) asrSet.add(String(a).trim()); });
+                        }
                     });
+                    jadwalRefCache.tuks = Array.from(tukSet).sort((a, b) => a.localeCompare(b, 'id'));
+                    jadwalRefCache.asesors = Array.from(asrSet).sort((a, b) => a.localeCompare(b, 'id'));
+                    populateTukAndAsesorFromJadwal();
                 }
-
-                const asesorStr = Array.isArray(s.assessors) && s.assessors.length > 0
-                    ? s.assessors.join(', ')
-                    : '-';
-
-                appState.records.push(computeDerivedFields({
-                    id_berkas: generateIdBerkas(s.date, nextNo),
-                    no_urut: nextNo,
-                    tanggal_uji: s.date,
-                    tuk: s.tuk,
-                    asesor: asesorStr,
-                    housekeeper: hk,
-                    caretaker: ct,
-                    babysitter: bs,
-                    kelengkapan: { ktp: false, foto: false, sk: false, serlok: false },
-                    catatan_kurang: '',
-                    tgl_datang: '',
-                    tgl_arsip: '',
-                    penanggung_jawab: (appState.masterPics && appState.masterPics[0]) || 'Winda Lestari'
-                }));
-                nextNo++;
-                added++;
-            });
-
-            if (added > 0) {
-                await persistData(false);
-                refreshAllViews();
                 if (showFeedback) {
-                    const labelTgl = selectedDate ? ` tanggal ${selectedDate}` : '';
-                    showToast(`${added} jadwal UJK${labelTgl} berhasil ditarik ke Register Berkas MUK.`, 'success');
+                    showToast(`Referensi TUK & Asesor diperbarui (${schedules.length} jadwal).`, 'success');
                 }
-            } else if (showFeedback) {
-                const labelTgl = selectedDate ? ` pada tanggal ${selectedDate}` : '';
-                showToast(`Semua jadwal UJK${labelTgl} sudah masuk ke dalam Register Berkas MUK.`, 'info');
+                return schedules;
+            } catch (err) {
+                if (showFeedback) {
+                    showToast('Gagal memuat referensi jadwal: ' + err.message, 'error');
+                }
+                return [];
             }
         }
 
         function populateTukAndAsesorFromJadwal() {
             const tukSel = document.getElementById('select-tuk-from-jadwal');
-            const tukDl = document.getElementById('datalist-tuk');
             if (tukSel) {
-                const schedOpts = (jadwalRefCache.schedules || []).map((s, i) =>
-                    `<option value="SCHED:${i}">[Jadwal ${escapeHtml(s.date)}] ${escapeHtml(s.tuk)}</option>`
-                ).join('');
-                const masterOpts = (jadwalRefCache.tuks || []).map((t) =>
-                    `<option value="TUK:${escapeHtml(t)}">${escapeHtml(t)}</option>`
-                ).join('');
-                tukSel.innerHTML = `<option value="">-- Pilih Cepat TUK / Jadwal UJK --</option>${schedOpts}${masterOpts}`;
+                const opts = jadwalRefCache.tuks.map((t) => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+                tukSel.innerHTML = `<option value="">-- Pilih Cepat TUK / Jadwal UJK --</option>${opts}`;
             }
-            if (tukDl) {
-                tukDl.innerHTML = (jadwalRefCache.tuks || []).map((t) => `<option value="${escapeHtml(t)}">`).join('');
-            }
-
             const asrSel = document.getElementById('select-asesor-from-jadwal');
-            const asrDl = document.getElementById('datalist-asesor');
             if (asrSel) {
-                asrSel.innerHTML = `<option value="">-- Pilih Cepat Asesor Kompetensi --</option>` +
-                    (jadwalRefCache.asesors || []).map((a) => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('');
-            }
-            if (asrDl) {
-                asrDl.innerHTML = (jadwalRefCache.asesors || []).map((a) => `<option value="${escapeHtml(a)}">`).join('');
+                const opts = jadwalRefCache.asesors.map((a) => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('');
+                asrSel.innerHTML = `<option value="">-- Pilih Cepat Asesor Kompetensi --</option>${opts}`;
             }
         }
 
         function handleTukDropdownSelect() {
-            const val = document.getElementById('select-tuk-from-jadwal')?.value || '';
-            if (!val) return;
-            if (val.startsWith('SCHED:')) {
-                const idx = parseInt(val.slice(6), 10);
-                const s = jadwalRefCache.schedules[idx];
-                if (s) {
-                    document.getElementById('field-tuk').value = s.tuk || '';
-                    if (s.date) document.getElementById('field-tanggal-uji').value = s.date;
-                    if (Array.isArray(s.assessors) && s.assessors.length > 0) {
-                        document.getElementById('field-asesor').value = s.assessors.join(', ');
-                    }
-                    let hk = 0, ct = 0, bs = 0;
-                    if (Array.isArray(s.schemes)) {
-                        s.schemes.forEach((sc) => {
-                            const nm = String(sc.name || '').toLowerCase();
-                            const jml = parseInt(sc.asesi, 10) || 0;
-                            if (nm.includes('housekeeper')) hk += jml;
-                            else if (nm.includes('caretaker')) ct += jml;
-                            else if (nm.includes('babysitter')) bs += jml;
-                        });
-                    }
-                    document.getElementById('field-hk').value = hk;
-                    document.getElementById('field-ct').value = ct;
-                    document.getElementById('field-bs').value = bs;
-                    updateFormLivePreview();
-                }
-            } else if (val.startsWith('TUK:')) {
-                document.getElementById('field-tuk').value = val.slice(4);
-            }
+            const sel = document.getElementById('select-tuk-from-jadwal');
+            const inp = document.getElementById('field-tuk');
+            if (sel && inp && sel.value) inp.value = sel.value;
         }
 
         function handleAsesorDropdownSelect() {
-            const val = document.getElementById('select-asesor-from-jadwal')?.value || '';
-            if (val) {
-                document.getElementById('field-asesor').value = val;
+            const sel = document.getElementById('select-asesor-from-jadwal');
+            const inp = document.getElementById('field-asesor');
+            if (sel && inp && sel.value) inp.value = sel.value;
+        }
+
+        async function importFromJadwalAppsScript(showFeedback = true) {
+            const icon = document.getElementById('jadwal-pull-icon');
+            if (icon) icon.classList.add('fa-spin');
+            try {
+                const schedules = await fetchJadwalReferenceFromAppsScript(false);
+                const filterDate = (document.getElementById('jadwal-pull-date')?.value || '').trim();
+                const filtered = filterDate
+                    ? schedules.filter((s) => String(s.date || '').trim() === filterDate)
+                    : schedules;
+
+                if (filtered.length === 0) {
+                    if (showFeedback) {
+                        showToast(filterDate ? `Tidak ada jadwal UJK pada tanggal ${filterDate}.` : 'Belum ada data jadwal UJK baru.', 'info');
+                    }
+                    return;
+                }
+
+                let maxNo = appState.records.reduce((m, r) => Math.max(m, Number(r.no_urut) || 0), 0);
+                let addedCount = 0;
+
+                filtered.forEach((s) => {
+                    const tgl = String(s.date || '').trim();
+                    const tuk = String(s.tuk || '').trim();
+                    const asesor = Array.isArray(s.assessors) ? s.assessors.join(', ') : '';
+                    const exists = appState.records.some((r) => r.tanggal_uji === tgl && r.tuk.toLowerCase() === tuk.toLowerCase());
+                    if (exists || !tgl || !tuk) return;
+
+                    let hk = 0, ct = 0, bs = 0;
+                    if (Array.isArray(s.schemes)) {
+                        s.schemes.forEach((sc) => {
+                            const n = String(sc.name || '').toLowerCase();
+                            const j = Number(sc.asesi) || 0;
+                            if (n.includes('housekeeper')) hk += j;
+                            else if (n.includes('caretaker')) ct += j;
+                            else if (n.includes('babysitter')) bs += j;
+                        });
+                    }
+
+                    maxNo += 1;
+                    appState.records.push(computeDerivedFields({
+                        id_berkas: generateIdBerkas(tgl, maxNo),
+                        no_urut: maxNo,
+                        tanggal_uji: tgl,
+                        tuk,
+                        asesor,
+                        housekeeper: hk,
+                        caretaker: ct,
+                        babysitter: bs,
+                        kelengkapan: { ktp: false, foto: false, sk: false, serlok: false },
+                        catatan_kurang: '',
+                        tgl_datang: '',
+                        tgl_arsip: '',
+                        penanggung_jawab: appState.masterPics[0] || 'Winda Lestari'
+                    }));
+                    addedCount++;
+                });
+
+                if (addedCount > 0) {
+                    await persistData();
+                    refreshAllViews();
+                    if (showFeedback) showToast(`Berhasil menarik ${addedCount} jadwal UJK ke register MUK.`, 'success');
+                } else if (showFeedback) {
+                    showToast('Semua jadwal pada tanggal tersebut sudah terdaftar.', 'info');
+                }
+            } finally {
+                if (icon) icon.classList.remove('fa-spin');
             }
         }
 
-        function toggleRowSelection(idBerkas, isChecked) {
-            if (isChecked) selectedIds.add(idBerkas);
-            else selectedIds.delete(idBerkas);
-            updateSelectedBarcodeCounter();
-        }
-
-        function toggleSelectAllRows(checked) {
-            getFilteredRecords().forEach((r) => {
-                if (checked) selectedIds.add(r.id_berkas);
-                else selectedIds.delete(r.id_berkas);
-            });
-            renderRegisterTable();
-        }
-
-        function updateSelectedBarcodeCounter() {
-            const el = document.getElementById('selected-barcode-count');
-            if (el) el.textContent = selectedIds.size;
-        }
-
-        async function quickMarkArchived(idBerkas) {
-            const idx = appState.records.findIndex((r) => r.id_berkas === idBerkas);
-            if (idx < 0) return;
-            const today = new Date().toISOString().slice(0, 10);
-            const rec = appState.records[idx];
-            rec.tgl_datang = rec.tgl_datang || today;
-            rec.tgl_arsip = today;
-            rec.penanggung_jawab = rec.penanggung_jawab || (appState.masterPics && appState.masterPics[0]) || 'Winda Lestari';
-            appState.records[idx] = computeDerivedFields(rec);
-            await persistData(false);
-            refreshAllViews();
-            showToast(`Berkas ${idBerkas} ditandai Sudah Terarsip (${today}).`, 'success');
-        }
-
-        async function deleteRecord(idBerkas) {
-            appState.records = appState.records.filter((r) => r.id_berkas !== idBerkas);
-            selectedIds.delete(idBerkas);
-            await persistData(false);
-            refreshAllViews();
-            showToast(`Data berkas ${idBerkas} dihapus.`, 'info');
-        }
-
         /* =====================================================================
-           4. RENDER TABEL REGISTER BERKAS MUK, KARTU STATUS & FILTER
+           4. RENDER TABEL, KARTU HP, STATUS & QUICK VIEW PRIORITAS
         ===================================================================== */
         function escapeHtml(str) {
             return String(str ?? '')
@@ -1603,73 +1696,59 @@
                 .replace(/"/g, '&quot;');
         }
 
+        function setQuickViewPreset(preset) {
+            currentSortPreset = preset;
+            ['priority', 'action_needed', 'chrono'].forEach((key) => {
+                const btn = document.getElementById('quick-tab-' + key);
+                if (!btn) return;
+                if (key === preset) {
+                    btn.className = 'px-3 py-1 rounded-lg bg-[#4F46E5] text-[#FFFFFF] text-xs font-extrabold cursor-pointer transition';
+                } else if (key === 'action_needed') {
+                    btn.className = 'px-3 py-1 rounded-lg bg-[#FFFFFF] hover:bg-[#FEF2F2] text-[#DC2626] border border-[#FECACA] text-xs font-extrabold cursor-pointer transition';
+                } else {
+                    btn.className = 'px-3 py-1 rounded-lg bg-[#FFFFFF] hover:bg-[#F8FAFC] text-[#475569] border border-[#CBD5E1] text-xs font-bold cursor-pointer transition';
+                }
+            });
+            renderRegisterTable();
+        }
+
+        function getPriorityWeight(status) {
+            if (status === 'Berkas Kurang') return 1;
+            if (status === 'Belum Datang') return 2;
+            if (status === 'Siap Diarsipkan') return 3;
+            return 4;
+        }
+
         function renderChecklistPills(kel) {
             const items = [
-                { key: 'ktp', label: 'KTP' },
-                { key: 'foto', label: 'Foto' },
-                { key: 'sk', label: 'SK' },
-                { key: 'serlok', label: 'Serlok' }
+                { key: 'ktp', label: 'KTP', ok: kel.ktp },
+                { key: 'foto', label: 'Foto', ok: kel.foto },
+                { key: 'sk', label: 'SK', ok: kel.sk },
+                { key: 'serlok', label: 'Serlok', ok: kel.serlok }
             ];
-            return items.map((it) => {
-                const ok = Boolean(kel && kel[it.key]);
-                return ok
-                    ? `<span class="px-2 py-0.5 rounded bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0] font-bold text-[10px]">✓ ${it.label}</span>`
-                    : `<span class="px-2 py-0.5 rounded bg-[#FEF2F2] text-[#DC2626] border border-[#FECACA] font-bold text-[10px]">✕ ${it.label}</span>`;
-            }).join('');
+            return `<div class="flex flex-wrap gap-1">${items.map((it) =>
+                it.ok
+                    ? `<span class="px-2 py-0.5 rounded-md bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0] text-[10px] font-extrabold">✓ ${it.label}</span>`
+                    : `<span class="px-2 py-0.5 rounded-md bg-[#FEF2F2] text-[#DC2626] border border-[#FECACA] text-[10px] font-extrabold">✗ ${it.label}</span>`
+            ).join('')}</div>`;
         }
 
         function getStatusBadgeHtml(status) {
             if (status === 'Sudah Terarsip') {
-                return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0] font-extrabold text-[11px]"><i class="fa-solid fa-circle-check"></i> Sudah Terarsip</span>`;
+                return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0] text-[11px] font-extrabold"><i class="fa-solid fa-circle-check"></i> Sudah Terarsip</span>`;
             }
             if (status === 'Siap Diarsipkan') {
-                return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FFFBEB] text-[#D97706] border border-[#FDE68A] font-extrabold text-[11px]"><i class="fa-solid fa-inbox"></i> Siap Diarsipkan</span>`;
+                return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FFFBEB] text-[#D97706] border border-[#FDE68A] text-[11px] font-extrabold"><i class="fa-solid fa-inbox"></i> Siap Diarsipkan</span>`;
             }
             if (status === 'Berkas Kurang') {
-                return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FEF2F2] text-[#DC2626] border border-[#FECACA] font-extrabold text-[11px]"><i class="fa-solid fa-triangle-exclamation"></i> Berkas Kurang</span>`;
+                return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FEF2F2] text-[#DC2626] border border-[#FECACA] text-[11px] font-extrabold"><i class="fa-solid fa-triangle-exclamation"></i> Berkas Kurang</span>`;
             }
-            return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#F1F5F9] text-[#475569] border border-[#CBD5E1] font-extrabold text-[11px]"><i class="fa-regular fa-clock"></i> Belum Datang</span>`;
-        }
-
-        function getFilteredRecords() {
-            const q = (document.getElementById('filter-search')?.value || '').trim().toLowerCase();
-            const statusFilter = document.getElementById('filter-status')?.value || 'all';
-            const monthFilter = document.getElementById('filter-month-year')?.value || '';
-            const checkFilter = document.getElementById('filter-checklist')?.value || 'all';
-
-            return appState.records
-                .map(computeDerivedFields)
-                .filter((r) => {
-                    if (statusFilter !== 'all' && r.status_arsip !== statusFilter) return false;
-                    if (monthFilter && !r.tanggal_uji.startsWith(monthFilter)) return false;
-
-                    const isComplete = r.kelengkapan.ktp && r.kelengkapan.foto && r.kelengkapan.sk && r.kelengkapan.serlok;
-                    if (checkFilter === 'complete' && !isComplete) return false;
-                    if (checkFilter === 'incomplete' && isComplete) return false;
-                    if (checkFilter === 'missing_ktp' && r.kelengkapan.ktp) return false;
-                    if (checkFilter === 'missing_foto' && r.kelengkapan.foto) return false;
-                    if (checkFilter === 'missing_sk' && r.kelengkapan.sk) return false;
-                    if (checkFilter === 'missing_serlok' && r.kelengkapan.serlok) return false;
-
-                    if (!q) return true;
-                    const hay = [r.id_berkas, r.tuk, r.asesor, r.penanggung_jawab, r.tanggal_uji].join(' ').toLowerCase();
-                    return hay.includes(q);
-                })
-                .sort((a, b) => a.no_urut - b.no_urut);
+            return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#F1F5F9] text-[#475569] border border-[#CBD5E1] text-[11px] font-extrabold"><i class="fa-regular fa-clock"></i> Belum Dikirim Asesor</span>`;
         }
 
         function setStatusFilter(statusVal) {
             const sel = document.getElementById('filter-status');
             if (sel) sel.value = statusVal;
-            switchTab('register');
-            renderRegisterTable();
-        }
-
-        function resetTableFilters() {
-            document.getElementById('filter-search').value = '';
-            document.getElementById('filter-status').value = 'all';
-            document.getElementById('filter-month-year').value = '';
-            document.getElementById('filter-checklist').value = 'all';
             renderRegisterTable();
         }
 
@@ -1685,327 +1764,344 @@
                 else if (r.status_arsip === 'Sudah Terarsip') sudahArsip++;
             });
 
-            document.getElementById('stat-total-berkas').textContent = all.length;
-            document.getElementById('stat-total-asesi-sub').textContent = `${totalAsesi} Total Asesi`;
-            document.getElementById('stat-belum-datang').textContent = belumDatang;
-            document.getElementById('stat-berkas-kurang').textContent = berkasKurang;
-            document.getElementById('stat-siap-arsip').textContent = siapArsip;
-            document.getElementById('stat-sudah-arsip').textContent = sudahArsip;
+            const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+            setTxt('stat-total-berkas', all.length);
+            setTxt('stat-total-asesi-sub', `${totalAsesi} Total Asesi`);
+            setTxt('stat-belum-datang', belumDatang);
+            setTxt('stat-berkas-kurang', berkasKurang);
+            setTxt('stat-siap-arsip', siapArsip);
+            setTxt('stat-sudah-arsip', sudahArsip);
+
+            const priorityPill = document.getElementById('priority-summary-pill');
+            if (priorityPill) {
+                priorityPill.textContent = `${berkasKurang} Berkas Kurang • ${belumDatang} Belum Dikirim Asesor`;
+            }
+        }
+
+        function populateTukFilterDropdown() {
+            const tukSel = document.getElementById('filter-tuk');
+            if (!tukSel) return;
+            const currentVal = tukSel.value || 'all';
+            const counts = {};
+            appState.records.forEach((r) => {
+                if (r.tuk) counts[r.tuk] = (counts[r.tuk] || 0) + 1;
+            });
+            const tukNames = Object.keys(counts).sort((a, b) => a.localeCompare(b, 'id'));
+            tukSel.innerHTML = `<option value="all">Semua TUK (${tukNames.length})</option>` +
+                tukNames.map((name) => `<option value="${escapeHtml(name)}">${escapeHtml(name)} (${counts[name]})</option>`).join('');
+            if (currentVal === 'all' || counts[currentVal]) {
+                tukSel.value = currentVal;
+            }
         }
 
         function renderRegisterTable() {
-            const tbody = document.getElementById('register-tbody');
-            const mobileCards = document.getElementById('register-mobile-cards');
-            const badge = document.getElementById('table-count-badge');
-            if (!tbody) return;
+            populateTukFilterDropdown();
+            let list = getFilteredRecords();
 
-            const list = getFilteredRecords();
-            if (badge) badge.textContent = `${list.length} Berkas`;
-
-            if (list.length === 0) {
-                tbody.innerHTML = `
-                    <tr>
-                        <td colspan="8" class="py-12 px-4 text-center text-xs sm:text-sm text-[#64748B]">
-                            Tidak ada data berkas MUK yang sesuai dengan filter saat ini.
-                        </td>
-                    </tr>`;
-                if (mobileCards) {
-                    mobileCards.innerHTML = `
-                        <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-8 text-center text-xs text-[#64748B]">
-                            Tidak ada data berkas MUK yang sesuai dengan filter saat ini.
-                        </div>`;
-                }
-                updateSelectedBarcodeCounter();
-                return;
+            if (currentSortPreset === 'action_needed') {
+                list = list.filter((r) => r.status_arsip === 'Berkas Kurang' || r.status_arsip === 'Belum Datang');
             }
 
-            tbody.innerHTML = list.map((r) => {
-                const checked = selectedIds.has(r.id_berkas) ? 'checked' : '';
-                const isIncomplete = !(r.kelengkapan.ktp && r.kelengkapan.foto && r.kelengkapan.sk && r.kelengkapan.serlok);
-                const missingNoteHtml = (isIncomplete && r.catatan_kurang)
-                    ? `<div class="mt-1.5 px-2 py-1 rounded bg-[#FEF2F2] border border-[#FECACA] text-[10px] font-bold text-[#DC2626]"><i class="fa-solid fa-circle-exclamation mr-1"></i>${escapeHtml(r.catatan_kurang)}</div>`
-                    : '';
+            list.sort((a, b) => {
+                if (currentSortPreset === 'priority' || currentSortPreset === 'action_needed') {
+                    const wa = getPriorityWeight(a.status_arsip);
+                    const wb = getPriorityWeight(b.status_arsip);
+                    if (wa !== wb) return wa - wb;
+                }
+                return (a.no_urut || 0) - (b.no_urut || 0);
+            });
 
-                return `
-                    <tr class="hover:bg-[#F8FAFC] transition">
-                        <td class="py-3.5 px-3 text-center align-top">
-                            <input type="checkbox" ${checked} onchange="toggleRowSelection('${escapeHtml(r.id_berkas)}', this.checked)" class="w-4 h-4 rounded accent-[#4F46E5] cursor-pointer mt-1">
-                        </td>
-                        <td class="py-3.5 px-3 align-top">
-                            <div class="font-mono text-xs font-black text-[#4F46E5]">#${r.no_urut} • ${escapeHtml(r.id_berkas)}</div>
-                            <div class="text-[11px] font-semibold text-[#475569] mt-0.5">Uji: ${escapeHtml(r.tanggal_uji)}</div>
-                        </td>
-                        <td class="py-3.5 px-3 align-top">
-                            <div class="font-extrabold text-[#0F172A] leading-snug">${escapeHtml(r.tuk)}</div>
-                            <div class="text-[11px] text-[#64748B] font-semibold mt-0.5 leading-snug">Asesor: ${escapeHtml(r.asesor)}</div>
-                        </td>
-                        <td class="py-3.5 px-3 align-top">
-                            <div class="flex flex-wrap gap-1.5">
-                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE] font-bold text-[11px]">Housekeeper <strong>${r.housekeeper}</strong></span>
-                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border bg-[#ECFDF5] text-[#047857] border-[#A7F3D0] font-bold text-[11px]">Caretaker 1 <strong>${r.caretaker}</strong></span>
-                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border bg-[#FFF1F2] text-[#BE123C] border-[#FECDD3] font-bold text-[11px]">Babysitter 1 <strong>${r.babysitter}</strong></span>
-                            </div>
-                            <div class="mt-1.5 font-mono text-[11px] font-black text-[#0F172A]">Total: ${r.total_asesi} Asesi</div>
-                        </td>
-                        <td class="py-3.5 px-3 align-top">
-                            <div class="flex flex-wrap gap-1">${renderChecklistPills(r.kelengkapan)}</div>
-                            ${missingNoteHtml}
-                        </td>
-                        <td class="py-3.5 px-3 align-top text-[11px] leading-relaxed">
-                            <div><span class="text-[#64748B]">Datang:</span> <strong>${escapeHtml(r.tgl_datang || '-')}</strong></div>
-                            <div><span class="text-[#64748B]">Arsip:</span> <strong>${escapeHtml(r.tgl_arsip || '-')}</strong></div>
-                            <div class="mt-0.5 font-mono text-[10px] font-bold text-[#4F46E5]">Lama: ${r.lama_proses_hari === '-' ? '-' : r.lama_proses_hari + ' hari'}</div>
-                        </td>
-                        <td class="py-3.5 px-3 align-top">
-                            <div>${getStatusBadgeHtml(r.status_arsip)}</div>
-                            <div class="mt-1.5 text-[11px] font-bold text-[#475569] leading-snug">PIC: <span class="px-1.5 py-0.5 rounded bg-[#F1F5F9] font-mono text-[#0F172A]">${escapeHtml(r.penanggung_jawab || '-')}</span></div>
-                        </td>
-                        <td class="py-3.5 px-4 text-right align-top">
-                            <div class="flex flex-col items-end gap-1.5">
-                                <div class="inline-flex items-center justify-end gap-1.5">
-                                    ${r.status_arsip !== 'Sudah Terarsip' ? `
-                                    <button type="button" onclick="quickMarkArchived('${escapeHtml(r.id_berkas)}')" title="Tandai Selesai Arsip Hari Ini" class="h-8 px-2.5 rounded-lg bg-[#059669] hover:bg-[#047857] text-[#FFFFFF] text-[11px] font-extrabold inline-flex items-center gap-1 cursor-pointer transition">
-                                        <i class="fa-solid fa-check"></i><span>Arsipkan</span>
-                                    </button>` : ''}
-                                    <button type="button" onclick="sendMukWhatsAppNotice('${escapeHtml(r.id_berkas)}')" title="Kirim Info Kelengkapan / Pengingat ke WhatsApp" aria-label="Kirim WhatsApp" class="w-8 h-8 rounded-lg bg-[#16A34A] hover:bg-[#15803D] text-[#FFFFFF] text-sm inline-flex items-center justify-center cursor-pointer transition">
-                                        <i class="fa-brands fa-whatsapp"></i>
-                                    </button>
-                                </div>
-                                <div class="inline-flex items-center justify-end gap-1.5">
-                                    <button type="button" onclick="printChecklistKelengkapan('${escapeHtml(r.id_berkas)}')" title="Print Ceklis Kelengkapan Berkas Ini" class="h-8 px-2 rounded-lg bg-[#EEF2FF] hover:bg-[#E0E7FF] text-[#4F46E5] border border-[#C7D2FE] text-[11px] font-extrabold inline-flex items-center gap-1 cursor-pointer transition">
-                                        <i class="fa-solid fa-list-check"></i><span>Ceklis</span>
-                                    </button>
-                                    <button type="button" onclick="openSingleBarcodePreview('${escapeHtml(r.id_berkas)}')" title="Label Barcode" class="h-8 px-2 rounded-lg bg-[#FFFBEB] hover:bg-[#FEF3C7] text-[#D97706] border border-[#FDE68A] text-[11px] font-extrabold inline-flex items-center gap-1 cursor-pointer transition">
-                                        <i class="fa-solid fa-barcode"></i><span>Label</span>
-                                    </button>
-                                </div>
-                                <div class="inline-flex items-center justify-end gap-1.5">
-                                    <button type="button" onclick="openFormModal('${escapeHtml(r.id_berkas)}')" title="Edit Data" class="w-8 h-8 rounded-lg bg-[#F8FAFC] hover:bg-[#EEF2FF] text-[#4F46E5] border border-[#E2E8F0] inline-flex items-center justify-center cursor-pointer transition">
-                                        <i class="fa-solid fa-pen-to-square text-xs"></i>
-                                    </button>
-                                    <button type="button" onclick="deleteRecord('${escapeHtml(r.id_berkas)}')" title="Hapus" class="w-8 h-8 rounded-lg bg-[#FEF2F2] hover:bg-[#FEE2E2] text-[#DC2626] border border-[#FECACA] inline-flex items-center justify-center cursor-pointer transition">
-                                        <i class="fa-solid fa-trash-can text-xs"></i>
-                                    </button>
-                                </div>
-                            </div>
-                        </td>
-                    </tr>`;
-            }).join('');
+            const countBadge = document.getElementById('table-count-badge');
+            if (countBadge) countBadge.textContent = `${list.length} Berkas`;
+
+            const tbody = document.getElementById('register-tbody');
+            const mobileCards = document.getElementById('register-mobile-cards');
+
+            if (tbody) {
+                if (list.length === 0) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="8" class="py-12 px-4 text-center text-xs text-[#64748B]">
+                                Tidak ada data berkas MUK yang sesuai dengan filter saat ini.
+                            </td>
+                        </tr>`;
+                } else {
+                    tbody.innerHTML = list.map((r) => {
+                        const checked = selectedIds.has(r.id_berkas) ? 'checked' : '';
+                        const rowBg = r.status_arsip === 'Berkas Kurang'
+                            ? 'bg-[#FEF2F2]/65 hover:bg-[#FEF2F2]'
+                            : (r.status_arsip === 'Belum Datang' ? 'bg-[#FFFBEB]/55 hover:bg-[#FFFBEB]' : 'hover:bg-[#F8FAFC]');
+                        const priorityTag = r.status_arsip === 'Berkas Kurang'
+                            ? `<span class="inline-block mt-1 px-2 py-0.5 rounded bg-[#DC2626] text-[#FFFFFF] text-[9px] font-black uppercase">Prioritas - Lengkapi</span>`
+                            : (r.status_arsip === 'Belum Datang'
+                                ? `<span class="inline-block mt-1 px-2 py-0.5 rounded bg-[#D97706] text-[#FFFFFF] text-[9px] font-black uppercase">Menunggu Asesor</span>`
+                                : '');
+
+                        return `
+                            <tr class="${rowBg} transition">
+                                <td class="py-3.5 px-3 text-center align-top">
+                                    <input type="checkbox" ${checked} onchange="toggleRowSelection('${escapeHtml(r.id_berkas)}', this.checked)" class="w-4 h-4 rounded accent-[#4F46E5] cursor-pointer mt-1">
+                                </td>
+                                <td class="py-3.5 px-3 align-top">
+                                    <div class="font-mono font-extrabold text-[#4F46E5]">#${r.no_urut} • ${escapeHtml(r.id_berkas)}</div>
+                                    <div class="text-[11px] font-semibold text-[#64748B] mt-0.5">Uji: ${escapeHtml(r.tanggal_uji)}</div>
+                                    ${priorityTag}
+                                </td>
+                                <td class="py-3.5 px-3 align-top">
+                                    <div class="font-extrabold text-[#0F172A]">${escapeHtml(r.tuk)}</div>
+                                    <div class="text-[11px] text-[#64748B] mt-0.5">Asesor: ${escapeHtml(r.asesor || '-')}</div>
+                                </td>
+                                <td class="py-3.5 px-3 align-top space-y-1">
+                                    <div class="flex flex-wrap gap-1">
+                                        <span class="px-2 py-0.5 rounded-md bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE] text-[10px] font-extrabold">Housekeeper ${r.housekeeper}</span>
+                                        <span class="px-2 py-0.5 rounded-md bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0] text-[10px] font-extrabold">Caretaker 1 ${r.caretaker}</span>
+                                        <span class="px-2 py-0.5 rounded-md bg-[#FFF1F2] text-[#BE123C] border border-[#FECDD3] text-[10px] font-extrabold">Babysitter 1 ${r.babysitter}</span>
+                                    </div>
+                                    <div class="font-mono text-[11px] font-extrabold text-[#0F172A]">Total: ${r.total_asesi} Asesi</div>
+                                </td>
+                                <td class="py-3.5 px-3 align-top space-y-1.5">
+                                    ${renderChecklistPills(r.kelengkapan)}
+                                    ${r.catatan_kurang ? `<div class="rounded-lg bg-[#FEF2F2] border border-[#FECACA] px-2 py-1 text-[10px] font-bold text-[#DC2626]"><i class="fa-solid fa-circle-exclamation mr-1"></i>${escapeHtml(r.catatan_kurang)}</div>` : ''}
+                                </td>
+                                <td class="py-3.5 px-3 align-top text-[11px] space-y-0.5">
+                                    <div>Datang: <strong>${escapeHtml(r.tgl_datang || '-')}</strong></div>
+                                    <div>Arsip: <strong>${escapeHtml(r.tgl_arsip || '-')}</strong></div>
+                                    <div class="text-[#4F46E5] font-bold">Lama: ${r.lama_proses_hari === '-' ? '-' : r.lama_proses_hari + ' hari'}</div>
+                                </td>
+                                <td class="py-3.5 px-3 align-top space-y-1.5">
+                                    ${getStatusBadgeHtml(r.status_arsip)}
+                                    <div class="text-[11px] text-[#64748B]">PIC: <span class="px-1.5 py-0.5 rounded bg-[#F1F5F9] font-mono font-bold text-[#0F172A]">${escapeHtml(r.penanggung_jawab || '-')}</span></div>
+                                </td>
+                                <td class="py-3.5 px-4 text-right align-top">
+                                    <div class="inline-flex flex-wrap justify-end gap-1.5">
+                                        ${r.status_arsip !== 'Sudah Terarsip' ? `<button type="button" onclick="quickMarkArchived('${escapeHtml(r.id_berkas)}')" title="Tandai Selesai Arsip Hari Ini" class="px-2.5 py-1.5 rounded-lg bg-[#059669] hover:bg-[#047857] text-[#FFFFFF] text-[11px] font-extrabold cursor-pointer"><i class="fa-solid fa-check mr-1"></i>Arsipkan</button>` : ''}
+                                        <button type="button" onclick="sendMukWhatsAppNotice('${escapeHtml(r.id_berkas)}')" title="Kirim Pemberitahuan WhatsApp" aria-label="Kirim WhatsApp" class="w-8 h-8 rounded-lg bg-[#16A34A] hover:bg-[#15803D] text-[#FFFFFF] flex items-center justify-center cursor-pointer">
+                                            <i class="fa-brands fa-whatsapp text-sm"></i>
+                                        </button>
+                                        <button type="button" onclick="printSingleChecklist('${escapeHtml(r.id_berkas)}')" title="Print Ceklis Kelengkapan" class="px-2.5 py-1.5 rounded-lg bg-[#EEF2FF] hover:bg-[#E0E7FF] text-[#4F46E5] border border-[#C7D2FE] text-[11px] font-extrabold cursor-pointer">
+                                            <i class="fa-solid fa-list-check mr-1"></i>Ceklis
+                                        </button>
+                                        <button type="button" onclick="openSingleBarcodePreview('${escapeHtml(r.id_berkas)}')" title="Cetak Label Barcode" class="px-2.5 py-1.5 rounded-lg bg-[#FFFBEB] hover:bg-[#FEF3C7] text-[#D97706] border border-[#FDE68A] text-[11px] font-extrabold cursor-pointer">
+                                            <i class="fa-solid fa-barcode mr-1"></i>Label
+                                        </button>
+                                        <button type="button" onclick="openFormModal('${escapeHtml(r.id_berkas)}')" title="Edit Data Berkas" class="w-8 h-8 rounded-lg bg-[#F8FAFC] hover:bg-[#EEF2FF] text-[#4F46E5] border border-[#CBD5E1] flex items-center justify-center cursor-pointer">
+                                            <i class="fa-solid fa-pen-to-square text-xs"></i>
+                                        </button>
+                                        <button type="button" onclick="deleteRecord('${escapeHtml(r.id_berkas)}')" title="Hapus Berkas" class="w-8 h-8 rounded-lg bg-[#FEF2F2] hover:bg-[#FEE2E2] text-[#DC2626] border border-[#FECACA] flex items-center justify-center cursor-pointer">
+                                            <i class="fa-solid fa-trash-can text-xs"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>`;
+                    }).join('');
+                }
+            }
 
             if (mobileCards) {
-                mobileCards.innerHTML = list.map((r) => {
-                    const checked = selectedIds.has(r.id_berkas) ? 'checked' : '';
-                    const isIncomplete = !(r.kelengkapan.ktp && r.kelengkapan.foto && r.kelengkapan.sk && r.kelengkapan.serlok);
-                    const missingNoteHtml = (isIncomplete && r.catatan_kurang)
-                        ? `<div class="px-3 py-2 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[11px] font-bold text-[#DC2626]"><i class="fa-solid fa-circle-exclamation mr-1"></i>${escapeHtml(r.catatan_kurang)}</div>`
-                        : '';
-
-                    return `
-                        <div class="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-4 shadow-2xs space-y-3">
-                            <div class="flex items-start justify-between gap-2">
-                                <div class="flex items-start gap-2.5 min-w-0">
-                                    <input type="checkbox" ${checked} onchange="toggleRowSelection('${escapeHtml(r.id_berkas)}', this.checked)" class="w-5 h-5 rounded accent-[#4F46E5] mt-0.5 shrink-0">
-                                    <div class="min-w-0">
-                                        <div class="font-mono text-xs font-black text-[#4F46E5]">#${r.no_urut} • ${escapeHtml(r.id_berkas)}</div>
-                                        <div class="text-sm font-black text-[#0F172A] truncate mt-0.5">${escapeHtml(r.tuk)}</div>
-                                        <div class="text-xs font-semibold text-[#64748B]">Uji: ${escapeHtml(r.tanggal_uji)} • Asesor: ${escapeHtml(r.asesor)}</div>
-                                    </div>
-                                </div>
-                                <div class="shrink-0">${getStatusBadgeHtml(r.status_arsip)}</div>
+                mobileCards.innerHTML = list.map((r) => `
+                    <div class="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-4 space-y-2.5 shadow-2xs">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <div class="font-mono text-xs font-black text-[#4F46E5]">#${r.no_urut} • ${escapeHtml(r.id_berkas)}</div>
+                                <div class="text-sm font-black text-[#0F172A]">${escapeHtml(r.tuk)}</div>
+                                <div class="text-xs text-[#64748B]">Uji: ${escapeHtml(r.tanggal_uji)} • Asesor: ${escapeHtml(r.asesor || '-')}</div>
                             </div>
-
-                            <div class="flex flex-wrap gap-1.5">
-                                <span class="px-2.5 py-1 rounded-lg border bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE] font-bold text-[11px]">Housekeeper ${r.housekeeper}</span>
-                                <span class="px-2.5 py-1 rounded-lg border bg-[#ECFDF5] text-[#047857] border-[#A7F3D0] font-bold text-[11px]">Caretaker 1 ${r.caretaker}</span>
-                                <span class="px-2.5 py-1 rounded-lg border bg-[#FFF1F2] text-[#BE123C] border-[#FECDD3] font-bold text-[11px]">Babysitter 1 ${r.babysitter}</span>
-                                <span class="px-2.5 py-1 rounded-lg bg-[#F1F5F9] text-[#0F172A] font-mono font-black text-[11px]">Total: ${r.total_asesi}</span>
-                            </div>
-
-                            <div class="flex flex-wrap gap-1.5">${renderChecklistPills(r.kelengkapan)}</div>
-                            ${missingNoteHtml}
-
-                            <div class="flex items-center justify-between text-[11px] bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-3 py-2">
-                                <span>Datang: <strong>${escapeHtml(r.tgl_datang || '-')}</strong> • Arsip: <strong>${escapeHtml(r.tgl_arsip || '-')}</strong></span>
-                                <span class="font-extrabold text-[#4F46E5]">PIC: ${escapeHtml(r.penanggung_jawab || '-')}</span>
-                            </div>
-
-                            <div class="grid grid-cols-5 gap-1.5 pt-1">
-                                ${r.status_arsip !== 'Sudah Terarsip' ? `
-                                <button type="button" onclick="quickMarkArchived('${escapeHtml(r.id_berkas)}')" class="min-h-[42px] rounded-xl bg-[#059669] active:bg-[#047857] text-[#FFFFFF] text-[11px] font-extrabold flex items-center justify-center gap-1 cursor-pointer">
-                                    <i class="fa-solid fa-check"></i><span>Arsip</span>
-                                </button>` : `
-                                <button type="button" onclick="printChecklistKelengkapan('${escapeHtml(r.id_berkas)}')" class="min-h-[42px] rounded-xl bg-[#EEF2FF] active:bg-[#E0E7FF] text-[#4F46E5] border border-[#C7D2FE] text-[11px] font-extrabold flex items-center justify-center gap-1 cursor-pointer">
-                                    <i class="fa-solid fa-list-check"></i><span>Ceklis</span>
-                                </button>`}
-                                <button type="button" onclick="sendMukWhatsAppNotice('${escapeHtml(r.id_berkas)}')" title="Kirim WhatsApp" aria-label="Kirim WhatsApp" class="min-h-[42px] rounded-xl bg-[#16A34A] active:bg-[#15803D] text-[#FFFFFF] text-base flex items-center justify-center cursor-pointer">
-                                    <i class="fa-brands fa-whatsapp"></i>
-                                </button>
-                                <button type="button" onclick="openSingleBarcodePreview('${escapeHtml(r.id_berkas)}')" class="min-h-[42px] rounded-xl bg-[#FFFBEB] active:bg-[#FEF3C7] text-[#D97706] border border-[#FDE68A] text-[11px] font-extrabold flex items-center justify-center gap-1 cursor-pointer">
-                                    <i class="fa-solid fa-barcode"></i><span>Label</span>
-                                </button>
-                                <button type="button" onclick="openFormModal('${escapeHtml(r.id_berkas)}')" class="min-h-[42px] rounded-xl bg-[#F8FAFC] active:bg-[#EEF2FF] text-[#4F46E5] border border-[#CBD5E1] text-[11px] font-extrabold flex items-center justify-center gap-1 cursor-pointer">
-                                    <i class="fa-solid fa-pen"></i><span>Edit</span>
-                                </button>
-                                <button type="button" onclick="deleteRecord('${escapeHtml(r.id_berkas)}')" class="min-h-[42px] rounded-xl bg-[#FEF2F2] active:bg-[#FEE2E2] text-[#DC2626] border border-[#FECACA] text-[11px] font-extrabold flex items-center justify-center gap-1 cursor-pointer">
-                                    <i class="fa-solid fa-trash"></i><span>Hapus</span>
-                                </button>
-                            </div>
-                        </div>`;
-                }).join('');
+                            ${getStatusBadgeHtml(r.status_arsip)}
+                        </div>
+                        ${renderChecklistPills(r.kelengkapan)}
+                        <div class="grid grid-cols-3 gap-1.5 pt-1">
+                            ${r.status_arsip !== 'Sudah Terarsip' ? `<button type="button" onclick="quickMarkArchived('${escapeHtml(r.id_berkas)}')" class="min-h-[40px] rounded-xl bg-[#059669] text-[#FFFFFF] text-xs font-extrabold cursor-pointer">Arsipkan</button>` : ''}
+                            <button type="button" onclick="sendMukWhatsAppNotice('${escapeHtml(r.id_berkas)}')" aria-label="WhatsApp" class="min-h-[40px] rounded-xl bg-[#16A34A] text-[#FFFFFF] text-base flex items-center justify-center cursor-pointer"><i class="fa-brands fa-whatsapp"></i></button>
+                            <button type="button" onclick="openFormModal('${escapeHtml(r.id_berkas)}')" class="min-h-[40px] rounded-xl bg-[#EEF2FF] text-[#4F46E5] text-xs font-extrabold cursor-pointer">Edit</button>
+                        </div>
+                    </div>`).join('');
             }
 
             updateSelectedBarcodeCounter();
         }
 
-        function sendMukWhatsAppNotice(idBerkas) {
-            const r = appState.records.map(computeDerivedFields).find((item) => item.id_berkas === idBerkas);
-            if (!r) return;
+        function toggleRowSelection(id, checked) {
+            if (checked) selectedIds.add(id);
+            else selectedIds.delete(id);
+            updateSelectedBarcodeCounter();
+        }
 
-            const statusEmoji = r.status_arsip === 'Sudah Terarsip'
-                ? '✅'
-                : (r.status_arsip === 'Siap Diarsipkan' ? '📥' : (r.status_arsip === 'Berkas Kurang' ? '⚠️' : '⏳'));
+        function toggleSelectAllRows(checked) {
+            const visible = getFilteredRecords();
+            visible.forEach((r) => {
+                if (checked) selectedIds.add(r.id_berkas);
+                else selectedIds.delete(r.id_berkas);
+            });
+            renderRegisterTable();
+        }
 
+        function updateSelectedBarcodeCounter() {
+            const el = document.getElementById('selected-barcode-count');
+            if (el) el.textContent = selectedIds.size;
+        }
+
+        async function quickMarkArchived(id) {
+            const idx = appState.records.findIndex((r) => r.id_berkas === id);
+            if (idx < 0) return;
+            const today = getIsoOffsetDate(0);
+            const rec = { ...appState.records[idx] };
+            if (!rec.tgl_datang) rec.tgl_datang = today;
+            rec.tgl_arsip = today;
+            rec.kelengkapan = { ktp: true, foto: true, sk: true, serlok: true };
+            rec.catatan_kurang = '';
+            appState.records[idx] = computeDerivedFields(rec);
+            await persistData();
+            refreshAllViews();
+            showToast(`Berkas ${id} ditandai Selesai Arsip.`, 'success');
+        }
+
+        async function deleteRecord(id) {
+            appState.records = appState.records.filter((r) => r.id_berkas !== id);
+            selectedIds.delete(id);
+            await persistData();
+            refreshAllViews();
+            showToast(`Berkas ${id} berhasil dihapus.`, 'info');
+        }
+
+        function sendMukWhatsAppNotice(id) {
+            const raw = appState.records.find((x) => x.id_berkas === id);
+            if (!raw) return;
+            const r = computeDerivedFields(raw);
             const checkLine = (ok, label) => `${ok ? '✅' : '❌'} ${label}`;
-            const headerNote = r.status_arsip === 'Belum Datang'
-                ? 'Mohon konfirmasi pengiriman berkas fisik MUK ke bagian Arsip LSP RKI.'
-                : (r.status_arsip === 'Berkas Kurang'
-                    ? 'Terdapat item kelengkapan berkas MUK yang belum lengkap, mohon segera dilengkapi:'
-                    : 'Berkas MUK telah diterima dengan kelengkapan sebagai berikut:');
-
-            const lines = [
-                `*PEMBERITAHUAN ARSIP BERKAS MUK*`,
-                `*LSP Pekerja Domestik Ratu Kompetensi Indonesia*`,
-                `----------------------------------------`,
-                `• *ID Berkas:* ${r.id_berkas}`,
-                `• *Nama TUK:* ${r.tuk}`,
-                `• *Tanggal UJK:* ${r.tanggal_uji}`,
-                `• *Asesor:* ${r.asesor}`,
-                `• *Skema:* Housekeeper (${r.housekeeper}), Caretaker 1 (${r.caretaker}), Babysitter 1 (${r.babysitter}) — Total *${r.total_asesi} Asesi*`,
-                `• *Status Berkas:* ${statusEmoji} *${r.status_arsip}*`,
-                ``,
-                headerNote,
-                checkLine(r.kelengkapan.ktp, 'KTP'),
-                checkLine(r.kelengkapan.foto, 'Pas Foto'),
-                checkLine(r.kelengkapan.sk, 'SK / Surat Tugas'),
-                checkLine(r.kelengkapan.serlok, 'Serlok / Dokumentasi Lokasi')
-            ];
-
-            if (r.catatan_kurang) {
-                lines.push(``, `*Catatan Kekurangan:* ${r.catatan_kurang}`);
+            let statusNote = '';
+            if (r.status_arsip === 'Belum Datang') {
+                statusNote = 'Status: *BELUM DIKIRIM ASESOR / TUK*. Mohon segera mengirimkan fisik berkas MUK beserta 4 kelengkapan wajib (KTP, Foto, SK, Serlok).';
+            } else if (r.status_arsip === 'Berkas Kurang') {
+                statusNote = `Status: *BERKAS KURANG*. Mohon melengkapi item yang masih tanda silang.${r.catatan_kurang ? '\nCatatan: ' + r.catatan_kurang : ''}`;
+            } else {
+                statusNote = `Status: *${r.status_arsip.toUpperCase()}*. Terima kasih, seluruh kelengkapan berkas MUK telah diterima.`;
             }
-            lines.push(``, `PIC Arsip: *${r.penanggung_jawab || 'Admin Arsip MUK'}*`);
 
-            const waUrl = `https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`;
-            window.open(waUrl, '_blank');
+            const msg = [
+                '*PEMANTAUAN ARSIP BERKAS MUK*',
+                '*LSP Pekerja Domestik Ratu Kompetensi Indonesia*',
+                '----------------------------------------',
+                `• ID Berkas: *${r.id_berkas}*`,
+                `• TUK: *${r.tuk}*`,
+                `• Tanggal Uji: ${r.tanggal_uji}`,
+                `• Asesor: ${r.asesor || '-'}`,
+                `• Total Asesi: ${r.total_asesi} Orang`,
+                '',
+                '*Checklist Kelengkapan (4 Wajib):*',
+                `${checkLine(r.kelengkapan.ktp, 'KTP')} | ${checkLine(r.kelengkapan.foto, 'Foto')} | ${checkLine(r.kelengkapan.sk, 'SK')} | ${checkLine(r.kelengkapan.serlok, 'Serlok')}`,
+                '',
+                statusNote
+            ].join('\n');
+
+            window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
         }
 
         /* =====================================================================
-           5. FORM TAMBAH / EDIT BERKAS MUK & MASTER PIC
+           5. FORM TAMBAH / EDIT BERKAS MUK & BARCODE SCANNER
         ===================================================================== */
-        function renderMasterPicList() {
-            const list = [...(appState.masterPics || [])].sort((a, b) => a.localeCompare(b, 'id', { sensitivity: 'base' }));
-            const badge = document.getElementById('master-pic-count-badge');
-            if (badge) badge.textContent = `${list.length} PIC Terdaftar`;
-
-            const container = document.getElementById('master-pic-list');
-            if (container) {
-                container.innerHTML = list.map((name, idx) => `
-                    <div class="flex items-center justify-between gap-2 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-3.5 py-2.5">
-                        <div class="flex items-center gap-2.5 min-w-0">
-                            <span class="w-7 h-7 rounded-lg bg-[#EEF2FF] text-[#4F46E5] font-mono text-xs font-black flex items-center justify-center shrink-0">${idx + 1}</span>
-                            <span class="text-xs font-extrabold text-[#0F172A] truncate">${escapeHtml(name)}</span>
-                        </div>
-                        <button type="button" onclick="deleteMasterPic('${escapeHtml(name)}')" title="Hapus PIC" class="w-7 h-7 rounded-lg bg-[#FEF2F2] hover:bg-[#FEE2E2] text-[#DC2626] text-xs flex items-center justify-center cursor-pointer shrink-0">
-                            <i class="fa-solid fa-trash-can"></i>
-                        </button>
-                    </div>`).join('');
-            }
-
-            const picSelect = document.getElementById('select-pic-master');
-            if (picSelect) {
-                picSelect.innerHTML = `<option value="">-- Pilih Master PIC (${list.length}) --</option>` +
-                    list.map((n) => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
-            }
-
-            const picDatalist = document.getElementById('datalist-pic');
-            if (picDatalist) {
-                picDatalist.innerHTML = list.map((n) => `<option value="${escapeHtml(n)}">`).join('');
-            }
-        }
-
-        function addMasterPic(e) {
+        function handleBarcodeScanKey(e) {
+            if (e.key !== 'Enter') return;
             e.preventDefault();
-            const input = document.getElementById('new-master-pic-name');
-            const name = (input?.value || '').trim();
-            if (!name) return;
-
-            if (!appState.masterPics.some((p) => p.toLowerCase() === name.toLowerCase())) {
-                appState.masterPics.push(name);
-                saveLocalOnly();
-                renderMasterPicList();
-                showToast(`Master PIC "${name}" berhasil ditambahkan.`, 'success');
+            const q = (e.target.value || '').trim().toLowerCase();
+            if (!q) return;
+            const found = appState.records.find((r) => r.id_berkas.toLowerCase() === q || r.id_berkas.toLowerCase().includes(q));
+            if (found) {
+                openFormModal(found.id_berkas);
+                e.target.value = '';
             } else {
-                showToast(`Nama PIC "${name}" sudah terdaftar.`, 'info');
+                const filterInput = document.getElementById('filter-search');
+                if (filterInput) filterInput.value = e.target.value;
+                renderRegisterTable();
             }
-            if (input) input.value = '';
         }
 
-        function deleteMasterPic(name) {
-            appState.masterPics = (appState.masterPics || []).filter((p) => p !== name);
-            saveLocalOnly();
-            renderMasterPicList();
-            showToast(`Master PIC "${name}" dihapus.`, 'info');
+        function checkAllRequiredItems() {
+            ['chk-ktp', 'chk-foto', 'chk-sk', 'chk-serlok'].forEach((id) => {
+                const el = document.getElementById(id);
+                if (el) el.checked = true;
+            });
+            updateFormLivePreview();
         }
 
         function handlePicDropdownSelect() {
             const sel = document.getElementById('select-pic-master');
             const inp = document.getElementById('field-pic');
-            if (sel && inp && sel.value) {
-                inp.value = sel.value;
-            }
+            if (sel && inp && sel.value) inp.value = sel.value;
         }
 
-        function openFormModal(editIdBerkas = '') {
+        function updateFormLivePreview() {
+            const origId = document.getElementById('edit-record-original-id')?.value || '';
+            const noUrut = Number(document.getElementById('field-no-urut')?.value) || 1;
+            const tglUji = document.getElementById('field-tanggal-uji')?.value || getIsoOffsetDate(0);
+            if (!origId) {
+                const idEl = document.getElementById('field-id-berkas');
+                if (idEl) idEl.value = generateIdBerkas(tglUji, noUrut);
+            }
+
+            const hk = Number(document.getElementById('field-hk')?.value) || 0;
+            const ct = Number(document.getElementById('field-ct')?.value) || 0;
+            const bs = Number(document.getElementById('field-bs')?.value) || 0;
+            const totalEl = document.getElementById('preview-total-asesi');
+            if (totalEl) totalEl.textContent = hk + ct + bs;
+
+            const ktp = Boolean(document.getElementById('chk-ktp')?.checked);
+            const foto = Boolean(document.getElementById('chk-foto')?.checked);
+            const sk = Boolean(document.getElementById('chk-sk')?.checked);
+            const serlok = Boolean(document.getElementById('chk-serlok')?.checked);
+            const tglDatang = document.getElementById('field-tgl-datang')?.value || '';
+            const tglArsip = document.getElementById('field-tgl-arsip')?.value || '';
+
+            const preview = computeDerivedFields({
+                no_urut: noUrut,
+                tanggal_uji: tglUji,
+                housekeeper: hk,
+                caretaker: ct,
+                babysitter: bs,
+                kelengkapan: { ktp, foto, sk, serlok },
+                tgl_datang: tglDatang,
+                tgl_arsip: tglArsip
+            });
+            const badge = document.getElementById('preview-status-badge');
+            if (badge) badge.textContent = preview.status_arsip;
+        }
+
+        function openFormModal(editId = '') {
             populateTukAndAsesorFromJadwal();
-            renderMasterPicList();
+            renderMasterPicsUI();
+
             const modal = document.getElementById('form-modal');
             const titleEl = document.getElementById('form-modal-title');
-            const origInput = document.getElementById('edit-record-original-id');
-            if (!modal) return;
+            const origEl = document.getElementById('edit-record-original-id');
 
-            const tukDrop = document.getElementById('select-tuk-from-jadwal');
-            if (tukDrop) tukDrop.value = '';
-
-            if (editIdBerkas) {
-                const found = appState.records.map(computeDerivedFields).find((r) => r.id_berkas === editIdBerkas);
-                if (found) {
-                    if (titleEl) titleEl.textContent = `Edit Berkas MUK (${found.id_berkas})`;
-                    if (origInput) origInput.value = found.id_berkas;
-                    document.getElementById('field-no-urut').value = found.no_urut;
-                    document.getElementById('field-tanggal-uji').value = found.tanggal_uji;
-                    document.getElementById('field-tuk').value = found.tuk;
-                    document.getElementById('field-asesor').value = found.asesor;
-                    document.getElementById('field-hk').value = found.housekeeper;
-                    document.getElementById('field-ct').value = found.caretaker;
-                    document.getElementById('field-bs').value = found.babysitter;
-                    document.getElementById('chk-ktp').checked = found.kelengkapan.ktp;
-                    document.getElementById('chk-foto').checked = found.kelengkapan.foto;
-                    document.getElementById('chk-sk').checked = found.kelengkapan.sk;
-                    document.getElementById('chk-serlok').checked = found.kelengkapan.serlok;
-                    document.getElementById('field-catatan-kurang').value = found.catatan_kurang;
-                    document.getElementById('field-tgl-datang').value = found.tgl_datang;
-                    document.getElementById('field-tgl-arsip').value = found.tgl_arsip;
-                    document.getElementById('field-pic').value = found.penanggung_jawab;
-                    const picSel = document.getElementById('select-pic-master');
-                    if (picSel) picSel.value = found.penanggung_jawab || '';
-                }
+            if (editId) {
+                const found = appState.records.find((r) => r.id_berkas === editId);
+                if (!found) return;
+                if (titleEl) titleEl.textContent = `Edit Berkas ${found.id_berkas}`;
+                if (origEl) origEl.value = found.id_berkas;
+                document.getElementById('field-id-berkas').value = found.id_berkas;
+                document.getElementById('field-no-urut').value = found.no_urut;
+                document.getElementById('field-tanggal-uji').value = found.tanggal_uji;
+                document.getElementById('field-tuk').value = found.tuk;
+                document.getElementById('field-asesor').value = found.asesor || '';
+                document.getElementById('field-hk').value = found.housekeeper || 0;
+                document.getElementById('field-ct').value = found.caretaker || 0;
+                document.getElementById('field-bs').value = found.babysitter || 0;
+                document.getElementById('chk-ktp').checked = Boolean(found.kelengkapan?.ktp);
+                document.getElementById('chk-foto').checked = Boolean(found.kelengkapan?.foto);
+                document.getElementById('chk-sk').checked = Boolean(found.kelengkapan?.sk);
+                document.getElementById('chk-serlok').checked = Boolean(found.kelengkapan?.serlok);
+                document.getElementById('field-catatan-kurang').value = found.catatan_kurang || '';
+                document.getElementById('field-tgl-datang').value = found.tgl_datang || '';
+                document.getElementById('field-tgl-arsip').value = found.tgl_arsip || '';
+                document.getElementById('field-pic').value = found.penanggung_jawab || '';
             } else {
-                const nextNo = appState.records.reduce((m, r) => Math.max(m, parseInt(r.no_urut, 10) || 0), 0) + 1;
-                const defaultPic = (appState.masterPics && appState.masterPics[0]) || 'Winda Lestari';
+                const nextNo = appState.records.reduce((m, r) => Math.max(m, Number(r.no_urut) || 0), 0) + 1;
+                const today = getIsoOffsetDate(0);
                 if (titleEl) titleEl.textContent = 'Catat Berkas MUK Baru';
-                if (origInput) origInput.value = '';
+                if (origEl) origEl.value = '';
+                document.getElementById('field-id-berkas').value = generateIdBerkas(today, nextNo);
                 document.getElementById('field-no-urut').value = nextNo;
-                document.getElementById('field-tanggal-uji').value = new Date().toISOString().slice(0, 10);
+                document.getElementById('field-tanggal-uji').value = today;
                 document.getElementById('field-tuk').value = '';
                 document.getElementById('field-asesor').value = '';
                 document.getElementById('field-hk').value = 0;
@@ -2018,183 +2114,115 @@
                 document.getElementById('field-catatan-kurang').value = '';
                 document.getElementById('field-tgl-datang').value = '';
                 document.getElementById('field-tgl-arsip').value = '';
-                document.getElementById('field-pic').value = defaultPic;
-                const picSel = document.getElementById('select-pic-master');
-                if (picSel) picSel.value = defaultPic;
+                document.getElementById('field-pic').value = appState.masterPics[0] || 'Winda Lestari';
             }
 
             updateFormLivePreview();
-            modal.classList.remove('hidden');
+            modal?.classList.remove('hidden');
         }
 
         function closeFormModal() {
             document.getElementById('form-modal')?.classList.add('hidden');
         }
 
-        function checkAllRequiredItems() {
-            document.getElementById('chk-ktp').checked = true;
-            document.getElementById('chk-foto').checked = true;
-            document.getElementById('chk-sk').checked = true;
-            document.getElementById('chk-serlok').checked = true;
-            updateFormLivePreview();
-        }
-
-        function collectFormDraft() {
-            const origId = document.getElementById('edit-record-original-id')?.value || '';
-            const noUrut = parseInt(document.getElementById('field-no-urut')?.value, 10) || 1;
-            const tglUji = document.getElementById('field-tanggal-uji')?.value || '';
-            return computeDerivedFields({
-                id_berkas: origId || generateIdBerkas(tglUji, noUrut),
-                no_urut: noUrut,
-                tanggal_uji: tglUji,
-                tuk: document.getElementById('field-tuk')?.value || '',
-                asesor: document.getElementById('field-asesor')?.value || '',
-                housekeeper: document.getElementById('field-hk')?.value || 0,
-                caretaker: document.getElementById('field-ct')?.value || 0,
-                babysitter: document.getElementById('field-bs')?.value || 0,
-                kelengkapan: {
-                    ktp: document.getElementById('chk-ktp')?.checked,
-                    foto: document.getElementById('chk-foto')?.checked,
-                    sk: document.getElementById('chk-sk')?.checked,
-                    serlok: document.getElementById('chk-serlok')?.checked
-                },
-                catatan_kurang: document.getElementById('field-catatan-kurang')?.value || '',
-                tgl_datang: document.getElementById('field-tgl-datang')?.value || '',
-                tgl_arsip: document.getElementById('field-tgl-arsip')?.value || '',
-                penanggung_jawab: document.getElementById('field-pic')?.value || ''
-            });
-        }
-
-        function updateFormLivePreview() {
-            const draft = collectFormDraft();
-            document.getElementById('field-id-berkas').value = draft.id_berkas;
-            document.getElementById('preview-total-asesi').textContent = draft.total_asesi;
-            document.getElementById('preview-status-badge').textContent = draft.status_arsip;
-
-            const isComplete = draft.kelengkapan.ktp && draft.kelengkapan.foto && draft.kelengkapan.sk && draft.kelengkapan.serlok;
-            const noteWrap = document.getElementById('catatan-kurang-wrapper');
-            if (noteWrap) {
-                noteWrap.style.opacity = isComplete ? '0.6' : '1';
-            }
-        }
-
         async function saveBerkasForm(e) {
             e.preventDefault();
             const origId = document.getElementById('edit-record-original-id')?.value || '';
-            const rec = collectFormDraft();
-
-            if (!rec.tuk || !rec.asesor || !rec.tanggal_uji) {
-                showToast('Tanggal Uji, TUK, dan Asesor wajib diisi.', 'error');
-                return;
-            }
+            const idBerkas = document.getElementById('field-id-berkas')?.value || '';
+            const rec = computeDerivedFields({
+                id_berkas: idBerkas,
+                no_urut: Number(document.getElementById('field-no-urut')?.value) || 1,
+                tanggal_uji: document.getElementById('field-tanggal-uji')?.value || '',
+                tuk: (document.getElementById('field-tuk')?.value || '').trim(),
+                asesor: (document.getElementById('field-asesor')?.value || '').trim(),
+                housekeeper: Number(document.getElementById('field-hk')?.value) || 0,
+                caretaker: Number(document.getElementById('field-ct')?.value) || 0,
+                babysitter: Number(document.getElementById('field-bs')?.value) || 0,
+                kelengkapan: {
+                    ktp: Boolean(document.getElementById('chk-ktp')?.checked),
+                    foto: Boolean(document.getElementById('chk-foto')?.checked),
+                    sk: Boolean(document.getElementById('chk-sk')?.checked),
+                    serlok: Boolean(document.getElementById('chk-serlok')?.checked)
+                },
+                catatan_kurang: (document.getElementById('field-catatan-kurang')?.value || '').trim(),
+                tgl_datang: document.getElementById('field-tgl-datang')?.value || '',
+                tgl_arsip: document.getElementById('field-tgl-arsip')?.value || '',
+                penanggung_jawab: (document.getElementById('field-pic')?.value || '').trim()
+            });
 
             if (origId) {
                 const idx = appState.records.findIndex((r) => r.id_berkas === origId);
                 if (idx >= 0) appState.records[idx] = rec;
                 else appState.records.push(rec);
             } else {
-                const dupIdx = appState.records.findIndex((r) => r.id_berkas === rec.id_berkas);
-                if (dupIdx >= 0) {
-                    rec.id_berkas = `${rec.id_berkas}-${String(Date.now()).slice(-2)}`;
-                }
                 appState.records.push(rec);
             }
 
-            await persistData(false);
+            await persistData();
             refreshAllViews();
             closeFormModal();
-            showToast(`Berkas ${rec.id_berkas} berhasil disimpan (${rec.status_arsip}).`, 'success');
+            showToast(`Berkas ${rec.id_berkas} berhasil disimpan.`, 'success');
         }
 
         /* =====================================================================
-           6. GENERATOR & CETAK LABEL BARCODE BERKAS FISIK + SCAN CEPAT
+           6. CETAK LABEL BARCODE & CEKLIS KELENGKAPAN ARSIP
         ===================================================================== */
-        function buildLabelCardHtml(r, index) {
-            const kelText = [
-                r.kelengkapan.ktp ? 'KTP:✓' : 'KTP:✕',
-                r.kelengkapan.foto ? 'Foto:✓' : 'Foto:✕',
-                r.kelengkapan.sk ? 'SK:✓' : 'SK:✕',
-                r.kelengkapan.serlok ? 'Serlok:✓' : 'Serlok:✕'
-            ].join(' | ');
-
-            return `
-                <div class="sticker-label-card bg-[#FFFFFF] border-2 border-[#0F172A] rounded-2xl p-4 space-y-2.5 text-[#0F172A]">
-                    <div class="flex items-center justify-between border-b border-[#CBD5E1] pb-2">
-                        <div>
-                            <div class="text-[10px] font-black uppercase tracking-wider text-[#4F46E5]">ARSIP BERKAS MUK • LSP RKI</div>
-                            <div class="font-mono text-sm font-black">${escapeHtml(r.id_berkas)}</div>
-                        </div>
-                        <div id="qr-slot-${index}" class="w-12 h-12 flex items-center justify-center"></div>
-                    </div>
-
-                    <div class="flex justify-center py-1 bg-[#FFFFFF]">
-                        <svg id="barcode-svg-${index}" class="max-w-full h-14"></svg>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] border-t border-[#E2E8F0] pt-2">
-                        <div><span class="text-[#64748B]">Tgl Uji:</span> <strong>${escapeHtml(r.tanggal_uji)}</strong></div>
-                        <div><span class="text-[#64748B]">PIC:</span> <strong>${escapeHtml(r.penanggung_jawab || '-')}</strong></div>
-                        <div class="col-span-2"><span class="text-[#64748B]">TUK:</span> <strong>${escapeHtml(r.tuk)}</strong></div>
-                        <div class="col-span-2"><span class="text-[#64748B]">Asesor:</span> <strong>${escapeHtml(r.asesor)}</strong></div>
-                        <div class="col-span-2"><span class="text-[#64748B]">Skema:</span> <strong>Housekeeper ${r.housekeeper} | Caretaker 1 ${r.caretaker} | Babysitter 1 ${r.babysitter} (Total: ${r.total_asesi} Asesi)</strong></div>
-                        <div class="col-span-2 font-mono text-[10px]"><span class="text-[#64748B]">Kelengkapan:</span> <strong>${kelText}</strong></div>
-                        <div><span class="text-[#64748B]">Tgl Arsip:</span> <strong>${escapeHtml(r.tgl_arsip || 'Belum Arsip')}</strong></div>
-                        <div><span class="text-[#64748B]">Status:</span> <strong>${escapeHtml(r.status_arsip)}</strong></div>
-                    </div>
-                </div>`;
-        }
-
-        function renderBarcodeGridInto(containerEl, records) {
-            containerEl.innerHTML = records.map((r, i) => buildLabelCardHtml(r, i)).join('');
-            records.forEach((r, i) => {
-                if (typeof JsBarcode !== 'undefined') {
-                    try {
-                        JsBarcode(`#barcode-svg-${i}`, r.id_berkas, {
-                            format: 'CODE128',
-                            width: 1.7,
-                            height: 44,
-                            displayValue: true,
-                            fontSize: 11,
-                            margin: 2
-                        });
-                    } catch (e) {
-                        console.warn('JsBarcode error:', e);
-                    }
-                }
-                const qrEl = document.getElementById(`qr-slot-${i}`);
-                if (qrEl && typeof QRCode !== 'undefined') {
-                    new QRCode(qrEl, {
-                        text: `${r.id_berkas}|${r.tuk}|${r.asesor}|Total:${r.total_asesi}`,
-                        width: 46,
-                        height: 46
-                    });
-                }
-            });
-        }
-
-        function openSingleBarcodePreview(idBerkas) {
-            const found = appState.records.map(computeDerivedFields).find((r) => r.id_berkas === idBerkas);
-            if (!found) return;
-            currentBarcodeModalIds = [found.id_berkas];
-            const grid = document.getElementById('barcode-preview-grid');
-            renderBarcodeGridInto(grid, [found]);
-            document.getElementById('barcode-modal')?.classList.remove('hidden');
+        function openSingleBarcodePreview(id) {
+            openBarcodePreviewModal([id]);
         }
 
         function openBulkBarcodePreview() {
-            const allMapped = appState.records.map(computeDerivedFields);
-            const chosen = selectedIds.size > 0
-                ? allMapped.filter((r) => selectedIds.has(r.id_berkas))
-                : getFilteredRecords();
-
-            if (chosen.length === 0) {
-                showToast('Tidak ada berkas yang dipilih untuk dicetak labelnya.', 'error');
+            const ids = selectedIds.size > 0
+                ? Array.from(selectedIds)
+                : getFilteredRecords().map((r) => r.id_berkas);
+            if (ids.length === 0) {
+                showToast('Tidak ada berkas untuk dicetak labelnya.', 'info');
                 return;
             }
-            currentBarcodeModalIds = chosen.map((r) => r.id_berkas);
+            openBarcodePreviewModal(ids);
+        }
+
+        function openBarcodePreviewModal(ids) {
+            currentBarcodeModalIds = ids;
             const grid = document.getElementById('barcode-preview-grid');
-            renderBarcodeGridInto(grid, chosen);
+            if (!grid) return;
+
+            const records = ids
+                .map((id) => appState.records.find((r) => r.id_berkas === id))
+                .filter(Boolean)
+                .map(computeDerivedFields);
+
+            grid.innerHTML = records.map((r, idx) => `
+                <div class="sticker-label-card border-2 border-[#0F172A] rounded-2xl p-4 bg-[#FFFFFF] space-y-2">
+                    <div class="flex items-center justify-between border-b border-[#CBD5E1] pb-1.5">
+                        <span class="text-[10px] font-black uppercase tracking-wider">LSP RATU KOMPETENSI INDONESIA</span>
+                        <span class="font-mono text-xs font-black">#${r.no_urut}</span>
+                    </div>
+                    <div class="text-sm font-black text-[#0F172A]">${escapeHtml(r.tuk)}</div>
+                    <div class="text-xs text-[#334155]">Tgl Uji: <strong>${escapeHtml(r.tanggal_uji)}</strong> • Asesor: <strong>${escapeHtml(r.asesor || '-')}</strong></div>
+                    <div class="text-[11px] font-bold">Housekeeper: ${r.housekeeper} | Caretaker 1: ${r.caretaker} | Babysitter 1: ${r.babysitter} (Total: ${r.total_asesi})</div>
+                    <div class="pt-1 flex flex-col items-center">
+                        <svg id="barcode-svg-${idx}" class="max-w-full"></svg>
+                    </div>
+                </div>`).join('');
+
             document.getElementById('barcode-modal')?.classList.remove('hidden');
+
+            if (typeof JsBarcode !== 'undefined') {
+                records.forEach((r, idx) => {
+                    try {
+                        JsBarcode(`#barcode-svg-${idx}`, r.id_berkas, {
+                            format: 'CODE128',
+                            width: 1.6,
+                            height: 44,
+                            displayValue: true,
+                            fontSize: 12
+                        });
+                    } catch (err) {
+                        console.warn('JsBarcode error:', err);
+                    }
+                });
+            }
         }
 
         function closeBarcodeModal() {
@@ -2202,232 +2230,55 @@
         }
 
         function printBarcodeLabelsNow() {
-            const allMapped = appState.records.map(computeDerivedFields);
-            const recordsToPrint = allMapped.filter((r) => currentBarcodeModalIds.includes(r.id_berkas));
-            if (recordsToPrint.length === 0) return;
-
+            const grid = document.getElementById('barcode-preview-grid');
             const printArea = document.getElementById('print-mount-area');
-            printArea.innerHTML = `<div id="print-label-grid" style="display:grid; grid-template-columns: repeat(2, 1fr); gap: 12px;"></div>`;
-            const grid = document.getElementById('print-label-grid');
-            renderBarcodeGridInto(grid, recordsToPrint);
+            if (!grid || !printArea) return;
+            printArea.innerHTML = `<div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:12px;">${grid.innerHTML}</div>`;
+            closeBarcodeModal();
             window.print();
         }
 
-        /**
-         * Mencetak Formulir Ceklis Kelengkapan Berkas Arsip MUK (satuan, terpilih, atau semua hasil filter).
-         */
-        function printChecklistKelengkapan(singleIdBerkas = '') {
-            const allMapped = appState.records.map(computeDerivedFields);
-            let targetList = [];
+        function printSingleChecklist(id) {
+            const found = appState.records.find((r) => r.id_berkas === id);
+            if (!found) return;
+            renderChecklistPrintDocument([computeDerivedFields(found)]);
+        }
 
-            if (singleIdBerkas) {
-                targetList = allMapped.filter((r) => r.id_berkas === singleIdBerkas);
-            } else if (selectedIds.size > 0) {
-                targetList = allMapped.filter((r) => selectedIds.has(r.id_berkas));
-            } else {
-                targetList = getFilteredRecords();
-            }
-
-            if (targetList.length === 0) {
-                showToast('Tidak ada data berkas untuk dicetak ceklis kelengkapannya.', 'error');
+        function printChecklistKelengkapan() {
+            const list = selectedIds.size > 0
+                ? appState.records.filter((r) => selectedIds.has(r.id_berkas)).map(computeDerivedFields)
+                : getFilteredRecords();
+            if (list.length === 0) {
+                showToast('Tidak ada data berkas untuk dicetak ceklisnya.', 'info');
                 return;
             }
+            renderChecklistPrintDocument(list);
+        }
 
-            const todayStr = new Date().toISOString().slice(0, 10);
-            const totalAsesi = targetList.reduce((acc, r) => acc + r.total_asesi, 0);
+        function renderChecklistPrintDocument(records) {
             const printArea = document.getElementById('print-mount-area');
+            if (!printArea) return;
 
-            const rowsHtml = targetList.map((r, idx) => {
-                const mark = (ok) => ok ? '&#9745; Ada' : '&#9744; Belum';
-                return `
-                    <tr>
-                        <td style="border:1px solid #000; padding:6px; text-align:center;">${idx + 1}</td>
-                        <td style="border:1px solid #000; padding:6px; font-family:monospace; font-weight:bold;">${escapeHtml(r.id_berkas)}<br><span style="font-weight:normal; font-size:9px;">Uji: ${escapeHtml(r.tanggal_uji)}</span></td>
-                        <td style="border:1px solid #000; padding:6px;"><strong>${escapeHtml(r.tuk)}</strong><br><span style="font-size:9px;">Asesor: ${escapeHtml(r.asesor)}</span></td>
-                        <td style="border:1px solid #000; padding:6px; font-size:9.5px;">Housekeeper: ${r.housekeeper}<br>Caretaker 1: ${r.caretaker}<br>Babysitter 1: ${r.babysitter}<br><strong>Total: ${r.total_asesi} Asesi</strong></td>
-                        <td style="border:1px solid #000; padding:6px; text-align:center; font-weight:bold;">${mark(r.kelengkapan.ktp)}</td>
-                        <td style="border:1px solid #000; padding:6px; text-align:center; font-weight:bold;">${mark(r.kelengkapan.foto)}</td>
-                        <td style="border:1px solid #000; padding:6px; text-align:center; font-weight:bold;">${mark(r.kelengkapan.sk)}</td>
-                        <td style="border:1px solid #000; padding:6px; text-align:center; font-weight:bold;">${mark(r.kelengkapan.serlok)}</td>
-                        <td style="border:1px solid #000; padding:6px; font-size:9.5px;">${escapeHtml(r.catatan_kurang || '-')}</td>
-                        <td style="border:1px solid #000; padding:6px; font-size:9.5px;"><strong>${escapeHtml(r.status_arsip)}</strong><br>Datang: ${escapeHtml(r.tgl_datang || '-')}<br>Arsip: ${escapeHtml(r.tgl_arsip || '-')}</td>
-                        <td style="border:1px solid #000; padding:6px; text-align:center; font-weight:bold;">${escapeHtml(r.penanggung_jawab || '-')}</td>
-                    </tr>`;
-            }).join('');
-
-            const uniquePics = Array.from(new Set(targetList.map((r) => r.penanggung_jawab).filter(Boolean))).join(' / ') || 'Winda Lestari / Hayu Aji Septiana';
-
-            printArea.innerHTML = `
-                <div style="font-family: Inter, Arial, sans-serif; color:#000;">
-                    <div style="text-align:center; border-bottom:2px solid #000; padding-bottom:8px; margin-bottom:12px;">
-                        <div style="font-size:15px; font-weight:900; letter-spacing:0.3px;">LSP PEKERJA DOMESTIK RATU KOMPETENSI INDONESIA</div>
-                        <div style="font-size:13px; font-weight:800; margin-top:2px;">FORMULIR CEKLIS KELENGKAPAN & SERAH TERIMA ARSIP BERKAS MUK</div>
-                        <div style="font-size:10.5px; margin-top:4px;">Tanggal Cetak: <strong>${escapeHtml(todayStr)}</strong> &bull; Jumlah Paket Berkas: <strong>${targetList.length} Berkas</strong> &bull; Total Asesi: <strong>${totalAsesi} Orang</strong></div>
-                    </div>
-
-                    <table style="width:100%; border-collapse:collapse; font-size:10px;">
-                        <thead>
-                            <tr style="background:#F1F5F9;">
-                                <th rowspan="2" style="border:1px solid #000; padding:6px; width:28px;">No</th>
-                                <th rowspan="2" style="border:1px solid #000; padding:6px; width:110px;">ID Berkas & Tgl Uji</th>
-                                <th rowspan="2" style="border:1px solid #000; padding:6px;">Nama TUK & Asesor</th>
-                                <th rowspan="2" style="border:1px solid #000; padding:6px; width:115px;">Skema & Asesi</th>
-                                <th colspan="4" style="border:1px solid #000; padding:5px; text-align:center;">Ceklis Kelengkapan Wajib</th>
-                                <th rowspan="2" style="border:1px solid #000; padding:6px;">Catatan Kekurangan</th>
-                                <th rowspan="2" style="border:1px solid #000; padding:6px; width:105px;">Status & Tanggal</th>
-                                <th rowspan="2" style="border:1px solid #000; padding:6px; width:85px;">PIC Arsip</th>
-                            </tr>
-                            <tr style="background:#F1F5F9;">
-                                <th style="border:1px solid #000; padding:4px; width:52px;">KTP</th>
-                                <th style="border:1px solid #000; padding:4px; width:52px;">Foto</th>
-                                <th style="border:1px solid #000; padding:4px; width:52px;">SK</th>
-                                <th style="border:1px solid #000; padding:4px; width:56px;">Serlok</th>
-                            </tr>
-                        </thead>
-                        <tbody>${rowsHtml}</tbody>
-                    </table>
-
-                    <div style="display:flex; justify-content:space-between; margin-top:24px; font-size:11px; padding:0 24px;">
-                        <div style="text-align:center;">
-                            <div>Petugas Arsip / PIC MUK,</div>
-                            <div style="height:54px;"></div>
-                            <div style="font-weight:bold; text-decoration:underline;">( ${escapeHtml(uniquePics)} )</div>
-                        </div>
-                        <div style="text-align:center;">
-                            <div>Mengetahui,</div>
-                            <div>Manajer Mutu / Kepala Bagian Sertifikasi</div>
-                            <div style="height:40px;"></div>
-                            <div style="font-weight:bold;">( ................................................ )</div>
-                        </div>
-                    </div>
-                </div>`;
-
-            window.print();
-        }
-
-        function handleBarcodeScanKey(e) {
-            if (e.key !== 'Enter') return;
-            e.preventDefault();
-            const code = (e.target.value || '').trim().toUpperCase();
-            if (!code) return;
-
-            const found = appState.records.map(computeDerivedFields).find((r) => r.id_berkas.toUpperCase() === code);
-            if (found) {
-                openFormModal(found.id_berkas);
-                showToast(`Berkas ditemukan: ${found.id_berkas} (${found.tuk})`, 'success');
-            } else {
-                document.getElementById('filter-search').value = code;
-                switchTab('register');
-                renderRegisterTable();
-                showToast(`Menampilkan hasil pencarian untuk "${code}"`, 'info');
-            }
-        }
-
-        /* =====================================================================
-           7. DASHBOARD REKAP BULANAN + CETAK & EXPORT CSV/JSON
-        ===================================================================== */
-        function renderMonthlyRecap() {
-            const picker = document.getElementById('rekap-month-picker');
-            if (!picker.value) {
-                const currentYm = new Date().toISOString().slice(0, 7);
-                const hasCurrent = appState.records.some((r) => String(r.tanggal_uji || '').startsWith(currentYm));
-                picker.value = hasCurrent
-                    ? currentYm
-                    : ((appState.records[0]?.tanggal_uji || currentYm).slice(0, 7));
-            }
-            const ym = picker.value;
-            const list = appState.records
-                .map(computeDerivedFields)
-                .filter((r) => r.tanggal_uji.startsWith(ym));
-
-            let totalAsesi = 0, hkSum = 0, ctSum = 0, bsSum = 0;
-            let sudahArsip = 0, belumArsip = 0;
-            const durations = [];
-            const byTuk = {};
-            const byAsesor = {};
-
-            list.forEach((r) => {
-                totalAsesi += r.total_asesi;
-                hkSum += r.housekeeper;
-                ctSum += r.caretaker;
-                bsSum += r.babysitter;
-
-                if (r.status_arsip === 'Sudah Terarsip') sudahArsip++;
-                else belumArsip++;
-
-                if (typeof r.lama_proses_hari === 'number') {
-                    durations.push(r.lama_proses_hari);
-                }
-
-                const tukKey = r.tuk || '-';
-                if (!byTuk[tukKey]) byTuk[tukKey] = { berkas: 0, asesi: 0, arsip: 0 };
-                byTuk[tukKey].berkas++;
-                byTuk[tukKey].asesi += r.total_asesi;
-                if (r.status_arsip === 'Sudah Terarsip') byTuk[tukKey].arsip++;
-
-                const asrKey = r.asesor || '-';
-                if (!byAsesor[asrKey]) byAsesor[asrKey] = { berkas: 0, asesi: 0, arsip: 0 };
-                byAsesor[asrKey].berkas++;
-                byAsesor[asrKey].asesi += r.total_asesi;
-                if (r.status_arsip === 'Sudah Terarsip') byAsesor[asrKey].arsip++;
-            });
-
-            const avgDays = durations.length > 0
-                ? (durations.reduce((a, b) => a + b, 0) / durations.length).toFixed(1) + ' Hari'
-                : '- Hari';
-
-            document.getElementById('rekap-total-paket').textContent = list.length;
-            document.getElementById('rekap-total-asesi').textContent = `${totalAsesi} Total Asesi`;
-            document.getElementById('rekap-skema-hk').textContent = hkSum;
-            document.getElementById('rekap-skema-ct').textContent = ctSum;
-            document.getElementById('rekap-skema-bs').textContent = bsSum;
-            document.getElementById('rekap-sudah-arsip').textContent = sudahArsip;
-            document.getElementById('rekap-belum-arsip').textContent = belumArsip;
-            document.getElementById('rekap-avg-days').textContent = avgDays;
-
-            const renderBreakdownRows = (mapObj) => {
-                const entries = Object.entries(mapObj);
-                if (entries.length === 0) {
-                    return `<tr><td colspan="4" class="py-6 px-3 text-center text-[#64748B]">Tidak ada data pada bulan ${escapeHtml(ym)}.</td></tr>`;
-                }
-                return entries.map(([name, val]) => `
-                    <tr>
-                        <td class="py-2.5 px-3 font-bold text-[#0F172A]">${escapeHtml(name)}</td>
-                        <td class="py-2.5 px-3 text-center font-mono">${val.berkas}</td>
-                        <td class="py-2.5 px-3 text-center font-mono font-bold text-[#4F46E5]">${val.asesi}</td>
-                        <td class="py-2.5 px-3 text-center font-mono text-[#059669] font-bold">${val.arsip}/${val.berkas}</td>
-                    </tr>`).join('');
-            };
-
-            document.getElementById('rekap-tuk-tbody').innerHTML = renderBreakdownRows(byTuk);
-            document.getElementById('rekap-asesor-tbody').innerHTML = renderBreakdownRows(byAsesor);
-        }
-
-        function printMonthlyRecap() {
-            renderMonthlyRecap();
-            const ym = document.getElementById('rekap-month-picker')?.value || '';
-            const list = appState.records.map(computeDerivedFields).filter((r) => r.tanggal_uji.startsWith(ym));
-            const printArea = document.getElementById('print-mount-area');
-
-            const rowsHtml = list.map((r, i) => `
+            const rowsHtml = records.map((r, i) => `
                 <tr>
                     <td style="border:1px solid #000; padding:5px; text-align:center;">${i + 1}</td>
-                    <td style="border:1px solid #000; padding:5px; font-family:monospace;">${escapeHtml(r.id_berkas)}</td>
+                    <td style="border:1px solid #000; padding:5px; font-family:monospace; font-weight:bold;">${escapeHtml(r.id_berkas)}</td>
                     <td style="border:1px solid #000; padding:5px;">${escapeHtml(r.tanggal_uji)}</td>
                     <td style="border:1px solid #000; padding:5px; font-weight:bold;">${escapeHtml(r.tuk)}</td>
-                    <td style="border:1px solid #000; padding:5px;">${escapeHtml(r.asesor)}</td>
-                    <td style="border:1px solid #000; padding:5px; text-align:center;">${r.housekeeper}</td>
-                    <td style="border:1px solid #000; padding:5px; text-align:center;">${r.caretaker}</td>
-                    <td style="border:1px solid #000; padding:5px; text-align:center;">${r.babysitter}</td>
-                    <td style="border:1px solid #000; padding:5px; text-align:center; font-weight:bold;">${r.total_asesi}</td>
-                    <td style="border:1px solid #000; padding:5px;">${escapeHtml(r.status_arsip)}</td>
-                    <td style="border:1px solid #000; padding:5px; text-align:center;">${escapeHtml(r.penanggung_jawab || '-')}</td>
+                    <td style="border:1px solid #000; padding:5px;">${escapeHtml(r.asesor || '-')}</td>
+                    <td style="border:1px solid #000; padding:5px; text-align:center;">${r.total_asesi}</td>
+                    <td style="border:1px solid #000; padding:5px; text-align:center;">${r.kelengkapan.ktp ? '✓' : '☐'}</td>
+                    <td style="border:1px solid #000; padding:5px; text-align:center;">${r.kelengkapan.foto ? '✓' : '☐'}</td>
+                    <td style="border:1px solid #000; padding:5px; text-align:center;">${r.kelengkapan.sk ? '✓' : '☐'}</td>
+                    <td style="border:1px solid #000; padding:5px; text-align:center;">${r.kelengkapan.serlok ? '✓' : '☐'}</td>
+                    <td style="border:1px solid #000; padding:5px;">${escapeHtml(r.catatan_kurang || r.status_arsip)}</td>
+                    <td style="border:1px solid #000; padding:5px;">${escapeHtml(r.penanggung_jawab || '-')}</td>
                 </tr>`).join('');
 
             printArea.innerHTML = `
                 <div style="text-align:center; margin-bottom:12px;">
                     <div style="font-size:15px; font-weight:900;">LSP PEKERJA DOMESTIK RATU KOMPETENSI INDONESIA</div>
-                    <div style="font-size:12px; font-weight:700;">REKAPITULASI BULANAN REGISTER ARSIP BERKAS MUK (${escapeHtml(ym)})</div>
+                    <div style="font-size:12px; font-weight:700;">FORMULIR CEKLIS KELENGKAPAN & SERAH TERIMA ARSIP BERKAS MUK</div>
                 </div>
                 <table style="width:100%; border-collapse:collapse; font-size:10px;">
                     <thead>
@@ -2435,13 +2286,14 @@
                             <th style="border:1px solid #000; padding:5px;">No</th>
                             <th style="border:1px solid #000; padding:5px;">ID Berkas</th>
                             <th style="border:1px solid #000; padding:5px;">Tgl Uji</th>
-                            <th style="border:1px solid #000; padding:5px;">TUK</th>
+                            <th style="border:1px solid #000; padding:5px;">Nama TUK</th>
                             <th style="border:1px solid #000; padding:5px;">Asesor</th>
-                            <th style="border:1px solid #000; padding:5px;">Housekeeper</th>
-                            <th style="border:1px solid #000; padding:5px;">Caretaker 1</th>
-                            <th style="border:1px solid #000; padding:5px;">Babysitter 1</th>
-                            <th style="border:1px solid #000; padding:5px;">Total</th>
-                            <th style="border:1px solid #000; padding:5px;">Status Arsip</th>
+                            <th style="border:1px solid #000; padding:5px;">Asesi</th>
+                            <th style="border:1px solid #000; padding:5px;">KTP</th>
+                            <th style="border:1px solid #000; padding:5px;">Foto</th>
+                            <th style="border:1px solid #000; padding:5px;">SK</th>
+                            <th style="border:1px solid #000; padding:5px;">Serlok</th>
+                            <th style="border:1px solid #000; padding:5px;">Keterangan / Status</th>
                             <th style="border:1px solid #000; padding:5px;">PIC</th>
                         </tr>
                     </thead>
@@ -2450,46 +2302,110 @@
             window.print();
         }
 
+        /* =====================================================================
+           7. REKAP BULANAN, EKSPOR / IMPOR & MASTER PIC
+        ===================================================================== */
+        function renderMonthlyRecap() {
+            const picker = document.getElementById('rekap-month-picker');
+            if (picker && !picker.value) {
+                const latestDate = appState.records[0]?.tanggal_uji || getIsoOffsetDate(0);
+                picker.value = latestDate.slice(0, 7);
+            }
+            const monthVal = picker?.value || getIsoOffsetDate(0).slice(0, 7);
+            const list = appState.records
+                .map(computeDerivedFields)
+                .filter((r) => (r.tanggal_uji || '').startsWith(monthVal));
+
+            let totalAsesi = 0, hk = 0, ct = 0, bs = 0, sudah = 0, belum = 0, daysSum = 0, daysCount = 0;
+            const byTuk = {};
+            const byAsesor = {};
+
+            list.forEach((r) => {
+                totalAsesi += r.total_asesi;
+                hk += r.housekeeper;
+                ct += r.caretaker;
+                bs += r.babysitter;
+                if (r.status_arsip === 'Sudah Terarsip') sudah++;
+                else belum++;
+                if (typeof r.lama_proses_hari === 'number') {
+                    daysSum += r.lama_proses_hari;
+                    daysCount++;
+                }
+
+                if (!byTuk[r.tuk]) byTuk[r.tuk] = { berkas: 0, asesi: 0, arsip: 0 };
+                byTuk[r.tuk].berkas++;
+                byTuk[r.tuk].asesi += r.total_asesi;
+                if (r.status_arsip === 'Sudah Terarsip') byTuk[r.tuk].arsip++;
+
+                const asrName = r.asesor || '-';
+                if (!byAsesor[asrName]) byAsesor[asrName] = { berkas: 0, asesi: 0, arsip: 0 };
+                byAsesor[asrName].berkas++;
+                byAsesor[asrName].asesi += r.total_asesi;
+                if (r.status_arsip === 'Sudah Terarsip') byAsesor[asrName].arsip++;
+            });
+
+            const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+            setTxt('rekap-total-paket', list.length);
+            setTxt('rekap-total-asesi', `${totalAsesi} Total Asesi`);
+            setTxt('rekap-skema-hk', hk);
+            setTxt('rekap-skema-ct', ct);
+            setTxt('rekap-skema-bs', bs);
+            setTxt('rekap-sudah-arsip', sudah);
+            setTxt('rekap-belum-arsip', belum);
+            setTxt('rekap-avg-days', daysCount > 0 ? `${(daysSum / daysCount).toFixed(1)} Hari` : '- Hari');
+
+            const tukBody = document.getElementById('rekap-tuk-tbody');
+            if (tukBody) {
+                tukBody.innerHTML = Object.entries(byTuk).map(([k, v]) => `
+                    <tr>
+                        <td class="py-2.5 px-3 font-bold">${escapeHtml(k)}</td>
+                        <td class="py-2.5 px-3 text-center font-mono">${v.berkas}</td>
+                        <td class="py-2.5 px-3 text-center font-mono">${v.asesi}</td>
+                        <td class="py-2.5 px-3 text-center font-mono font-bold text-[#059669]">${v.arsip}</td>
+                    </tr>`).join('');
+            }
+
+            const asrBody = document.getElementById('rekap-asesor-tbody');
+            if (asrBody) {
+                asrBody.innerHTML = Object.entries(byAsesor).map(([k, v]) => `
+                    <tr>
+                        <td class="py-2.5 px-3 font-bold">${escapeHtml(k)}</td>
+                        <td class="py-2.5 px-3 text-center font-mono">${v.berkas}</td>
+                        <td class="py-2.5 px-3 text-center font-mono">${v.asesi}</td>
+                        <td class="py-2.5 px-3 text-center font-mono font-bold text-[#059669]">${v.arsip}</td>
+                    </tr>`).join('');
+            }
+        }
+
+        function printMonthlyRecap() {
+            window.print();
+        }
+
         function exportMonthlyRecapCSV() {
-            const ym = document.getElementById('rekap-month-picker')?.value || '';
-            const list = appState.records.map(computeDerivedFields).filter((r) => r.tanggal_uji.startsWith(ym));
-            downloadRecordsAsCSV(list, `Rekap_Arsip_MUK_${ym || 'Semua'}.csv`);
+            exportToCSV();
         }
 
         function exportToCSV() {
-            downloadRecordsAsCSV(appState.records.map(computeDerivedFields), `Register_Berkas_MUK_${new Date().toISOString().slice(0, 10)}.csv`);
-        }
+            const headers = ['id_berkas', 'no_urut', 'tanggal_uji', 'tuk', 'asesor', 'housekeeper', 'caretaker', 'babysitter', 'total_asesi', 'ktp', 'foto', 'sk', 'serlok', 'catatan_kurang', 'tgl_datang', 'tgl_arsip', 'penanggung_jawab', 'status_arsip'];
+            const rows = appState.records.map(computeDerivedFields).map((r) => [
+                r.id_berkas, r.no_urut, r.tanggal_uji, r.tuk, r.asesor, r.housekeeper, r.caretaker, r.babysitter, r.total_asesi,
+                r.kelengkapan.ktp ? 1 : 0, r.kelengkapan.foto ? 1 : 0, r.kelengkapan.sk ? 1 : 0, r.kelengkapan.serlok ? 1 : 0,
+                r.catatan_kurang, r.tgl_datang, r.tgl_arsip, r.penanggung_jawab, r.status_arsip
+            ].map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
 
-        function downloadRecordsAsCSV(records, filename) {
-            const headers = ['id_berkas', 'no_urut', 'tanggal_uji', 'tuk', 'asesor', 'housekeeper', 'caretaker', 'babysitter', 'total_asesi', 'ktp', 'foto', 'sk', 'serlok', 'catatan_kurang', 'tgl_datang', 'tgl_arsip', 'penanggung_jawab', 'status_arsip', 'lama_proses_hari'];
-            const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-            const lines = [headers.join(',')];
-            records.forEach((r) => {
-                lines.push([
-                    r.id_berkas, r.no_urut, r.tanggal_uji, r.tuk, r.asesor,
-                    r.housekeeper, r.caretaker, r.babysitter, r.total_asesi,
-                    r.kelengkapan.ktp ? 1 : 0, r.kelengkapan.foto ? 1 : 0, r.kelengkapan.sk ? 1 : 0, r.kelengkapan.serlok ? 1 : 0,
-                    r.catatan_kurang, r.tgl_datang, r.tgl_arsip, r.penanggung_jawab, r.status_arsip, r.lama_proses_hari
-                ].map(esc).join(','));
-            });
-            triggerFileDownload(lines.join('\n'), filename, 'text/csv;charset=utf-8;');
+            const blob = new Blob([[headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `Register_Arsip_MUK_${getIsoOffsetDate(0)}.csv`;
+            a.click();
         }
 
         function exportToJSON() {
-            const json = JSON.stringify(appState.records.map(computeDerivedFields), null, 2);
-            triggerFileDownload(json, `Backup_Arsip_MUK_${new Date().toISOString().slice(0, 10)}.json`, 'application/json');
-        }
-
-        function triggerFileDownload(content, filename, mime) {
-            const blob = new Blob([content], { type: mime });
-            const url = URL.createObjectURL(blob);
+            const blob = new Blob([JSON.stringify(appState.records, null, 2)], { type: 'application/json' });
             const a = document.createElement('a');
-            a.href = url;
-            a.download = filename;
-            document.body.appendChild(a);
+            a.href = URL.createObjectURL(blob);
+            a.download = `Backup_Arsip_MUK_${getIsoOffsetDate(0)}.json`;
             a.click();
-            a.remove();
-            URL.revokeObjectURL(url);
         }
 
         function handleImportFile(event) {
@@ -2498,191 +2414,128 @@
             const reader = new FileReader();
             reader.onload = async (e) => {
                 try {
-                    const text = String(e.target?.result || '');
-                    let imported = [];
-                    if (file.name.toLowerCase().endsWith('.json')) {
-                        const parsed = JSON.parse(text);
-                        if (Array.isArray(parsed)) imported = parsed;
-                    } else {
-                        const rows = text.split(/\r?\n/).filter(Boolean);
-                        for (let i = 1; i < rows.length; i++) {
-                            const cols = rows[i].split(',').map((c) => c.replace(/^"|"$/g, '').replace(/""/g, '"'));
-                            if (cols.length >= 5) {
-                                imported.push({
-                                    id_berkas: cols[0],
-                                    no_urut: Number(cols[1]) || i,
-                                    tanggal_uji: cols[2],
-                                    tuk: cols[3],
-                                    asesor: cols[4],
-                                    housekeeper: Number(cols[5]) || 0,
-                                    caretaker: Number(cols[6]) || 0,
-                                    babysitter: Number(cols[7]) || 0,
-                                    kelengkapan: {
-                                        ktp: cols[9] === '1' || cols[9] === 'true',
-                                        foto: cols[10] === '1' || cols[10] === 'true',
-                                        sk: cols[11] === '1' || cols[11] === 'true',
-                                        serlok: cols[12] === '1' || cols[12] === 'true'
-                                    },
-                                    catatan_kurang: cols[13] || '',
-                                    tgl_datang: cols[14] || '',
-                                    tgl_arsip: cols[15] || '',
-                                    penanggung_jawab: cols[16] || ''
-                                });
-                            }
-                        }
-                    }
-                    if (imported.length > 0) {
-                        appState.records = imported.map(computeDerivedFields);
-                        await persistData(false);
+                    const parsed = JSON.parse(e.target.result);
+                    if (Array.isArray(parsed)) {
+                        appState.records = parsed.map(computeDerivedFields);
+                        await persistData();
                         refreshAllViews();
-                        showToast(`${imported.length} data berkas MUK berhasil diimpor.`, 'success');
+                        showToast(`Berhasil mengimpor ${appState.records.length} berkas.`, 'success');
                     }
                 } catch (err) {
-                    showToast('Gagal mengimpor file: ' + err.message, 'error');
+                    showToast('Format file import tidak valid: ' + err.message, 'error');
                 }
             };
             reader.readAsText(file);
         }
 
+        function renderMasterPicsUI() {
+            const pics = [...(appState.masterPics || DEFAULT_MASTER_PICS)].sort((a, b) => a.localeCompare(b, 'id'));
+            const badge = document.getElementById('master-pic-count-badge');
+            if (badge) badge.textContent = `${pics.length} PIC Terdaftar`;
+
+            const listEl = document.getElementById('master-pic-list');
+            if (listEl) {
+                listEl.innerHTML = pics.map((name) => `
+                    <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold text-[#0F172A]"><i class="fa-solid fa-user-check text-[#4F46E5] mr-1.5"></i>${escapeHtml(name)}</span>
+                        <button type="button" onclick="removeMasterPic('${escapeHtml(name)}')" class="text-xs text-[#DC2626] hover:underline cursor-pointer"><i class="fa-solid fa-trash"></i></button>
+                    </div>`).join('');
+            }
+
+            const sel = document.getElementById('select-pic-master');
+            if (sel) {
+                sel.innerHTML = `<option value="">-- Pilih Master PIC --</option>` +
+                    pics.map((name) => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');
+            }
+        }
+
+        function addMasterPic(e) {
+            e.preventDefault();
+            const inp = document.getElementById('new-master-pic-name');
+            const name = (inp?.value || '').trim();
+            if (!name) return;
+            if (!appState.masterPics.includes(name)) {
+                appState.masterPics.push(name);
+                saveLocalOnly();
+                renderMasterPicsUI();
+                showToast(`PIC "${name}" ditambahkan.`, 'success');
+            }
+            if (inp) inp.value = '';
+        }
+
+        function removeMasterPic(name) {
+            appState.masterPics = appState.masterPics.filter((p) => p !== name);
+            saveLocalOnly();
+            renderMasterPicsUI();
+        }
+
         /* =====================================================================
-           8. NAVIGASI TAB, PENGATURAN ADAPTER & NOTIFIKASI
+           8. NAVIGASI TAB, SIDEBAR MOBILE, TOAST & INISIALISASI
         ===================================================================== */
-        function switchTab(tab) {
+        function switchTab(tabName) {
             ['register', 'rekap', 'settings'].forEach((t) => {
                 const panel = document.getElementById('panel-' + t);
                 const nav = document.getElementById('nav-' + t);
                 const mnav = document.getElementById('mnav-' + t);
-                if (panel) panel.classList.toggle('hidden', t !== tab);
+                if (panel) panel.classList.toggle('hidden', t !== tabName);
                 if (nav) {
-                    nav.className = t === tab
+                    nav.className = t === tabName
                         ? 'w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold bg-[#4F46E5] text-[#FFFFFF] shadow-md transition cursor-pointer'
                         : 'w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-[#CBD5E1] hover:bg-[#24293B] hover:text-[#FFFFFF] transition cursor-pointer';
                 }
                 if (mnav) {
-                    mnav.className = t === tab
+                    mnav.className = t === tabName
                         ? 'flex flex-col items-center justify-center py-1.5 rounded-xl text-[#4F46E5] font-extrabold text-[10px] cursor-pointer'
                         : 'flex flex-col items-center justify-center py-1.5 rounded-xl text-[#64748B] font-bold text-[10px] cursor-pointer';
                 }
             });
-            if (tab === 'rekap') renderMonthlyRecap();
-            if (tab === 'settings') renderMasterPicList();
+
+            if (tabName === 'rekap') renderMonthlyRecap();
+            if (tabName === 'settings') renderMasterPicsUI();
             toggleMobileSidebar(false);
         }
 
-        function toggleMobileSidebar(forceState) {
-            const sb = document.getElementById('app-sidebar');
-            const bd = document.getElementById('sidebar-backdrop');
-            if (!sb || !bd) return;
-            const willOpen = typeof forceState === 'boolean' ? forceState : sb.classList.contains('-translate-x-full');
-            sb.classList.toggle('-translate-x-full', !willOpen);
-            bd.classList.toggle('hidden', !willOpen);
-        }
-
-        function handleStorageModeChange() {
-            const mode = document.getElementById('setting-storage-mode')?.value || 'local';
-            appState.storageConfig.mode = mode;
-        }
-
-        function saveStorageSettings() {
-            const mode = document.getElementById('setting-storage-mode')?.value || 'local';
-            const isLocked = hasValidMukGasUrl(LOCKED_MUK_GAS_URL);
-            const gasUrl = isLocked
-                ? LOCKED_MUK_GAS_URL.trim()
-                : (document.getElementById('setting-gas-url')?.value || '').trim();
-            const errBox = document.getElementById('gas-error-alert');
-            const okBox = document.getElementById('gas-success-alert');
-            errBox?.classList.add('hidden');
-            okBox?.classList.add('hidden');
-
-            if (mode === 'gas' && !hasValidMukGasUrl(gasUrl)) {
-                if (errBox) {
-                    errBox.textContent = 'Harap isi konstanta LOCKED_MUK_GAS_URL di dalam file arsip_muk.html dengan URL Web App (/exec) yang valid.';
-                    errBox.classList.remove('hidden');
-                }
-                return;
+        function toggleMobileSidebar(open) {
+            const sidebar = document.getElementById('app-sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            if (!sidebar || !backdrop) return;
+            if (open) {
+                sidebar.classList.remove('-translate-x-full');
+                backdrop.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                backdrop.classList.add('hidden');
             }
-
-            appState.storageConfig = { mode, gasUrl };
-            saveLocalOnly();
-            updateStorageIndicator(mode === 'local');
-            if (okBox) {
-                okBox.textContent = mode === 'gas'
-                    ? 'Pengaturan Mode Google Apps Script (Terkunci Permanen) berhasil disimpan.'
-                    : 'Pengaturan Mode Lokal (localStorage) berhasil disimpan.';
-                okBox.classList.remove('hidden');
-            }
-        }
-
-        async function testAndSyncGoogleAppsScript() {
-            const isLocked = hasValidMukGasUrl(LOCKED_MUK_GAS_URL);
-            const gasUrl = isLocked
-                ? LOCKED_MUK_GAS_URL.trim()
-                : (document.getElementById('setting-gas-url')?.value || '').trim();
-            const errBox = document.getElementById('gas-error-alert');
-            const okBox = document.getElementById('gas-success-alert');
-            errBox?.classList.add('hidden');
-            okBox?.classList.add('hidden');
-
-            if (!hasValidMukGasUrl(gasUrl)) {
-                if (errBox) {
-                    errBox.textContent = 'URL Web App Google Apps Script belum valid pada LOCKED_MUK_GAS_URL.';
-                    errBox.classList.remove('hidden');
-                }
-                return;
-            }
-
-            appState.storageConfig = { mode: 'gas', gasUrl };
-            document.getElementById('setting-storage-mode').value = 'gas';
-            document.getElementById('setting-gas-url').value = gasUrl;
-            saveLocalOnly();
-
-            const ok = await pullFromGoogleAppsScript(false);
-            if (ok) {
-                if (okBox) {
-                    okBox.textContent = 'Koneksi berhasil! Data telah tersinkron dengan tab Data_Berkas_MUK di Google Sheets.';
-                    okBox.classList.remove('hidden');
-                }
-            } else if (errBox) {
-                errBox.textContent = 'Gagal terhubung ke Google Apps Script. Pastikan Web App sudah di-deploy dengan akses "Anyone" (Siapa saja).';
-                errBox.classList.remove('hidden');
-            }
-        }
-
-        async function resetDemoSampleData() {
-            appState.records = SAMPLE_RECORDS.map(computeDerivedFields);
-            await persistData(false);
-            refreshAllViews();
-            showToast('Data contoh register MUK berhasil dimuat ulang.', 'success');
         }
 
         function refreshAllViews() {
             updateDashboardCards();
             renderRegisterTable();
             renderMonthlyRecap();
-            renderMasterPicList();
+            renderMasterPicsUI();
         }
 
-        function showToast(msg, type = 'info') {
-            const box = document.getElementById('toast-container');
-            if (!box) return;
-            const el = document.createElement('div');
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
             const colors = {
                 success: 'bg-[#059669] text-[#FFFFFF]',
                 error: 'bg-[#DC2626] text-[#FFFFFF]',
                 info: 'bg-[#1E293B] text-[#FFFFFF]'
             };
-            el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-xl text-xs font-extrabold flex items-center gap-2 transition-opacity ${colors[type] || colors.info}`;
-            el.innerHTML = `<i class="fa-solid fa-circle-info"></i><span>${escapeHtml(msg)}</span>`;
-            box.appendChild(el);
+            toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-xl text-xs font-extrabold flex items-center gap-2 transition-all ${colors[type] || colors.info}`;
+            toast.innerHTML = `<i class="fa-solid fa-circle-info"></i><span>${escapeHtml(message)}</span>`;
+            container.appendChild(toast);
             setTimeout(() => {
-                el.style.opacity = '0';
-                setTimeout(() => el.remove(), 300);
-            }, 3200);
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3400);
         }
 
         if (MUK_BROADCAST) {
-            MUK_BROADCAST.onmessage = (e) => {
-                if (e.data && e.data.type === 'MUK_UPDATED') {
+            MUK_BROADCAST.onmessage = (event) => {
+                if (event.data && event.data.type === 'MUK_UPDATED') {
                     loadAppData();
                     refreshAllViews();
                 }
@@ -2692,22 +2545,19 @@
         window.addEventListener('DOMContentLoaded', () => {
             loadAppData();
             checkMukAuthSession();
-            const userField = document.getElementById('muk-auth-new-user');
-            if (userField) userField.value = appState.auth?.username || 'arsipmuk';
-            document.getElementById('setting-storage-mode').value = appState.storageConfig.mode || 'local';
-            document.getElementById('setting-gas-url').value = appState.storageConfig.gasUrl || '';
-            const currentYm = new Date().toISOString().slice(0, 7);
-            const hasCurrent = appState.records.some((r) => String(r.tanggal_uji || '').startsWith(currentYm));
-            document.getElementById('rekap-month-picker').value = hasCurrent
-                ? currentYm
-                : ((appState.records[0]?.tanggal_uji || currentYm).slice(0, 7));
-            updateStorageIndicator(appState.storageConfig.mode === 'local');
+
+            const modeSel = document.getElementById('setting-storage-mode');
+            const urlInp = document.getElementById('setting-gas-url');
+            if (modeSel) modeSel.value = appState.storageConfig.mode || 'gas';
+            if (urlInp) urlInp.value = appState.storageConfig.gasUrl || LOCKED_MUK_GAS_URL;
+
+            updateStorageIndicator(false, true);
             refreshAllViews();
-            startMukAutoSyncLoop();
             fetchJadwalReferenceFromAppsScript(false);
 
             if (appState.storageConfig.mode === 'gas' && hasValidMukGasUrl(appState.storageConfig.gasUrl)) {
                 pullFromGoogleAppsScript(false);
+                startMukAutoSyncLoop();
             }
         });
     </script>
