@@ -1,0 +1,2875 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0F172A">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Arsip MUK">
+    <title>Sistem Pemantau Arsip Berkas MUK - LSP Ratu Kompetensi Indonesia</title>
+
+    <!-- Ikon Aplikasi & Manifest PWA Dinamis -->
+    <link id="app-favicon" rel="icon" href="archive_86332.ico">
+    <link id="app-apple-icon" rel="apple-touch-icon" href="archive_86332.ico">
+    <link id="pwa-manifest-link" rel="manifest" href="">
+
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace']
+                    }
+                }
+            }
+        };
+    </script>
+
+    <!-- JsBarcode (Code128) & QRCode.js -->
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <style>
+        html, body {
+            background-color: #F4F6FA;
+            color: #0F172A;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8;
+        }
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 10mm;
+            }
+            html, body {
+                background: #FFFFFF !important;
+                color: #000000 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                height: auto !important;
+                overflow: visible !important;
+            }
+            body > *:not(#print-mount-area) {
+                display: none !important;
+            }
+            #print-mount-area {
+                display: block !important;
+                visibility: visible !important;
+                position: static !important;
+                width: 100% !important;
+                background: #FFFFFF !important;
+                color: #000000 !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            #print-mount-area thead {
+                display: table-header-group !important;
+            }
+            #print-mount-area tr {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+            }
+            .sticker-label-card {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+                border: 1.5px solid #000000 !important;
+                background: #FFFFFF !important;
+                color: #000000 !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex font-sans antialiased text-[#0F172A] bg-[#F4F6FA]">
+
+    <!-- =====================================================================
+         LAYAR LOGIN ADMIN KHUSUS ARSIP BERKAS MUK
+    ====================================================================== -->
+    <div id="muk-login-screen" class="fixed inset-0 z-50 bg-[#0F172A]/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="w-full max-w-md bg-[#FFFFFF] border border-[#E2E8F0] rounded-3xl p-6 sm:p-8 shadow-2xl space-y-5 text-[#0F172A]">
+            <div class="text-center space-y-2">
+                <div class="w-16 h-16 rounded-2xl bg-[#FFF1F2] border border-[#FECDD3] flex items-center justify-center mx-auto shadow-sm overflow-hidden p-2">
+                    <img src="archive_86332.ico" alt="Ikon Arsip MUK" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" class="w-11 h-11 object-contain">
+                    <i class="fa-solid fa-folder-closed text-3xl text-[#E11D48] hidden"></i>
+                </div>
+                <span class="inline-block px-3 py-0.5 rounded-full bg-[#F1F5F9] text-[#475569] border border-[#E2E8F0] text-[10px] font-extrabold uppercase tracking-wider">
+                    PORTAL ADMIN ARSIP MUK
+                </span>
+                <h1 class="text-xl font-black text-[#0F172A]">
+                    Sistem Pemantau Arsip Berkas MUK
+                </h1>
+                <p class="text-xs text-[#64748B]">
+                    Masuk dengan akun Admin Arsip MUK (default: <strong>arsipmuk</strong> / <strong>123</strong>).
+                </p>
+            </div>
+
+            <form id="muk-login-form" onsubmit="handleMukLogin(event)" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-bold text-[#334155] mb-1">Username Admin MUK</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-user-shield absolute left-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8] text-xs"></i>
+                        <input type="text" id="muk-login-username" required autocomplete="username" placeholder="Masukkan username (arsipmuk)" class="w-full min-h-[46px] bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl pl-9 pr-3 py-2 text-sm text-[#0F172A] focus:outline-none focus:border-[#E11D48] focus:bg-[#FFFFFF]">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-[#334155] mb-1">Kata Sandi / PIN</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8] text-xs"></i>
+                        <input type="password" id="muk-login-password" required autocomplete="current-password" placeholder="Masukkan kata sandi (123)" class="w-full min-h-[46px] bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl pl-9 pr-10 py-2 text-sm text-[#0F172A] focus:outline-none focus:border-[#E11D48] focus:bg-[#FFFFFF]">
+                        <button type="button" onclick="toggleMukLoginPassword()" aria-label="Tampilkan Kata Sandi" class="absolute right-3 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#0F172A] cursor-pointer">
+                            <i id="muk-login-eye-icon" class="fa-regular fa-eye text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="muk-login-error-box" class="hidden rounded-xl bg-[#FEF2F2] border border-[#FECACA] px-3 py-2 text-xs font-bold text-[#DC2626]">
+                    Username atau kata sandi Admin MUK tidak sesuai.
+                </div>
+
+                <button type="submit" class="w-full min-h-[48px] rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-[#FFFFFF] font-extrabold text-sm shadow-md transition cursor-pointer">
+                    <i class="fa-solid fa-right-to-bracket mr-1.5"></i> Masuk ke Arsip Berkas MUK
+                </button>
+            </form>
+
+            <div class="pt-3 border-t border-[#E2E8F0] flex items-center justify-between text-[11px] text-[#64748B]">
+                <span><i class="fa-solid fa-shield-halved text-[#E11D48] mr-1"></i>Akses Khusus Admin MUK</span>
+                <span class="font-bold text-[#334155]">LSP Ratu Kompetensi Indonesia</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- BACKDROP SIDEBAR MOBILE -->
+    <div id="sidebar-backdrop" onclick="toggleMobileSidebar(false)" class="hidden fixed inset-0 z-30 bg-[#0F172A]/60 lg:hidden"></div>
+
+    <!-- =====================================================================
+         SIDEBAR NAVIGASI KIRI
+    ====================================================================== -->
+    <aside id="app-sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 bg-[#181C28] text-[#CBD5E1] flex flex-col justify-between shrink-0 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 border-r border-[#262B3D]">
+        <div class="p-4 space-y-5 overflow-y-auto">
+            <!-- Brand Header -->
+            <div class="flex items-center justify-between gap-2.5 px-1 pt-1">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-[#FFFFFF] border border-[#E2E8F0] flex items-center justify-center shadow-sm shrink-0 overflow-hidden p-1.5">
+                        <img src="archive_86332.ico" alt="Logo Arsip MUK" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" class="w-full h-full object-contain">
+                        <i class="fa-solid fa-folder-open text-base text-[#E11D48] hidden"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="text-sm font-black text-[#FFFFFF] truncate">Arsip Berkas MUK</div>
+                        <div class="text-[11px] font-medium text-[#94A3B8] truncate">Register MUK TUK</div>
+                    </div>
+                </div>
+                <button type="button" onclick="toggleMobileSidebar(false)" class="lg:hidden w-8 h-8 rounded-lg bg-[#262B3D] text-[#E2E8F0] flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Menu Utama -->
+            <div class="space-y-1">
+                <div class="px-3 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-[#64748B]">Menu Utama</div>
+                <button type="button" id="nav-register" onclick="switchTab('register')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold bg-[#E11D48] text-[#FFFFFF] shadow-sm transition cursor-pointer">
+                    <i class="fa-solid fa-table-list w-4 text-center"></i>
+                    <span>Register Berkas MUK</span>
+                </button>
+                <button type="button" id="nav-rekap" onclick="switchTab('rekap')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-[#CBD5E1] hover:bg-[#24293B] hover:text-[#FFFFFF] transition cursor-pointer">
+                    <i class="fa-solid fa-chart-column w-4 text-center text-[#38BDF8]"></i>
+                    <span>Dashboard & Rekap Bulanan</span>
+                </button>
+                <button type="button" onclick="openFormModal(); toggleMobileSidebar(false);" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-[#CBD5E1] hover:bg-[#24293B] hover:text-[#FFFFFF] transition cursor-pointer">
+                    <i class="fa-solid fa-circle-plus w-4 text-center text-[#34D399]"></i>
+                    <span>Catat Berkas Baru</span>
+                </button>
+            </div>
+
+            <!-- Cetak Barcode & Ekspor -->
+            <div class="space-y-1">
+                <div class="px-3 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-[#64748B]">Label Barcode & Data</div>
+                <button type="button" onclick="printChecklistKelengkapan(); toggleMobileSidebar(false);" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-[#CBD5E1] hover:bg-[#24293B] hover:text-[#FFFFFF] transition cursor-pointer">
+                    <i class="fa-solid fa-list-check w-4 text-center text-[#A78BFA]"></i>
+                    <span>Print Ceklis Kelengkapan</span>
+                </button>
+                <button type="button" onclick="openBulkBarcodePreview(); toggleMobileSidebar(false);" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-[#CBD5E1] hover:bg-[#24293B] hover:text-[#FFFFFF] transition cursor-pointer">
+                    <i class="fa-solid fa-barcode w-4 text-center text-[#FBBF24]"></i>
+                    <span>Cetak Label QR Grid</span>
+                </button>
+                <button type="button" onclick="exportToCSV(); toggleMobileSidebar(false);" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-[#CBD5E1] hover:bg-[#24293B] hover:text-[#FFFFFF] transition cursor-pointer">
+                    <i class="fa-solid fa-file-csv w-4 text-center text-[#34D399]"></i>
+                    <span>Export CSV Register</span>
+                </button>
+                <button type="button" onclick="exportToJSON(); toggleMobileSidebar(false);" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-[#CBD5E1] hover:bg-[#24293B] hover:text-[#FFFFFF] transition cursor-pointer">
+                    <i class="fa-solid fa-file-code w-4 text-center text-[#94A3B8]"></i>
+                    <span>Backup JSON</span>
+                </button>
+                <label for="import-file-input" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-[#CBD5E1] hover:bg-[#24293B] hover:text-[#FFFFFF] transition cursor-pointer">
+                    <i class="fa-solid fa-file-import w-4 text-center text-[#38BDF8]"></i>
+                    <span>Import CSV / JSON</span>
+                    <input type="file" id="import-file-input" accept=".csv,.json" onchange="handleImportFile(event)" class="hidden">
+                </label>
+            </div>
+
+            <!-- Install App & Integrasi -->
+            <div class="space-y-1">
+                <div class="px-3 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-[#64748B]">Aplikasi HP & Cloud</div>
+                <button type="button" onclick="triggerInstallAppPrompt(); toggleMobileSidebar(false);" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold bg-[#24293B] text-[#E2E8F0] hover:bg-[#E11D48] hover:text-[#FFFFFF] transition cursor-pointer">
+                    <i class="fa-solid fa-mobile-screen-button w-4 text-center text-[#FB7185]"></i>
+                    <span>Install Shortcut di HP</span>
+                </button>
+                <button type="button" id="nav-settings" onclick="switchTab('settings')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-[#CBD5E1] hover:bg-[#24293B] hover:text-[#FFFFFF] transition cursor-pointer">
+                    <i class="fa-solid fa-users-gear w-4 text-center text-[#F59E0B]"></i>
+                    <span>Master PIC, Akun & Cloud</span>
+                </button>
+                <button type="button" onclick="handleMukLogout()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-[#FDA4AF] hover:bg-[#3F1D2B] transition cursor-pointer">
+                    <i class="fa-solid fa-right-from-bracket w-4 text-center"></i>
+                    <span>Keluar (Logout)</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Status Storage Adapter -->
+        <div class="p-4 border-t border-[#262B3D] bg-[#141722] space-y-1">
+            <div class="flex items-center gap-2 text-xs font-bold text-[#34D399]">
+                <span id="storage-status-dot" class="w-2 h-2 rounded-full bg-[#34D399]"></span>
+                <span id="storage-status-label">Google Sheets Terhubung</span>
+            </div>
+            <div id="storage-status-sub" class="text-[11px] text-[#94A3B8] truncate">
+                Siap sinkronisasi lintas perangkat
+            </div>
+        </div>
+    </aside>
+
+    <!-- =====================================================================
+         KOLOM KANAN: TOPBAR & KONTEN UTAMA
+    ====================================================================== -->
+    <div class="flex-1 flex flex-col min-w-0 pb-24 md:pb-8">
+
+        <!-- HEADER ATAS -->
+        <header class="sticky top-0 z-20 bg-[#FFFFFF]/95 backdrop-blur-md border-b border-[#E2E8F0] px-3.5 sm:px-7 py-3 shadow-2xs">
+            <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2.5">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <button type="button" onclick="toggleMobileSidebar(true)" aria-label="Buka Menu" class="lg:hidden w-11 h-11 rounded-xl bg-[#F8FAFC] active:bg-[#E2E8F0] border border-[#E2E8F0] flex items-center justify-center cursor-pointer shrink-0">
+                        <i class="fa-solid fa-bars text-base text-[#334155]"></i>
+                    </button>
+                    <div class="w-9 h-9 rounded-xl bg-[#FFF1F2] border border-[#FECDD3] p-1.5 hidden sm:flex items-center justify-center shrink-0">
+                        <img src="archive_86332.ico" alt="Ikon Arsip" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" class="w-full h-full object-contain">
+                        <i class="fa-solid fa-folder-open text-sm text-[#E11D48] hidden"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="text-sm sm:text-lg font-black text-[#0F172A] tracking-tight truncate">
+                            Arsip Berkas MUK
+                        </h1>
+                        <p class="text-[11px] font-medium text-[#64748B] truncate">
+                            Pantau Kelengkapan & Register MUK TUK
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Aksi Cepat Header -->
+                <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                    <div class="relative flex-1 sm:w-48">
+                        <i class="fa-solid fa-barcode absolute left-3 top-1/2 -translate-y-1/2 text-[#64748B] text-sm"></i>
+                        <input type="text" id="barcode-quick-scan" onkeydown="handleBarcodeScanKey(event)" placeholder="Scan / Cari ID Berkas..." class="w-full min-h-[40px] bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl pl-9 pr-3 py-1.5 text-xs font-mono font-bold text-[#0F172A] focus:outline-none focus:border-[#E11D48] focus:bg-[#FFFFFF]">
+                    </div>
+                    <div class="flex items-center gap-1.5 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl px-2 py-1">
+                        <input type="date" id="jadwal-pull-date" title="Pilih Tanggal UJK untuk ditarik (kosongkan untuk semua tanggal)" class="min-h-[30px] bg-[#FFFFFF] border border-[#E2E8F0] rounded-lg px-2 py-1 text-[11px] font-bold text-[#334155] focus:outline-none">
+                        <button type="button" onclick="importFromJadwalAppsScript(true)" title="Tarik Jadwal UJK sesuai tanggal yang dipilih" class="min-h-[32px] px-2.5 py-1 rounded-lg bg-[#334155] hover:bg-[#1E293B] text-[#FFFFFF] text-xs font-extrabold cursor-pointer transition shrink-0">
+                            <i id="jadwal-pull-icon" class="fa-solid fa-cloud-arrow-down mr-1"></i>
+                            <span>Tarik Jadwal</span>
+                        </button>
+                    </div>
+                    <button type="button" onclick="syncStorageNow(true)" title="Sinkronkan Data" class="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#ECFDF5] hover:bg-[#D1FAE5] text-[#059669] border border-[#A7F3D0] text-xs font-extrabold cursor-pointer transition shrink-0">
+                        <i id="sync-btn-icon" class="fa-solid fa-arrows-rotate sm:mr-1"></i>
+                        <span class="hidden sm:inline">Sinkron</span>
+                    </button>
+                    <button type="button" id="btn-install-pwa-header" onclick="triggerInstallAppPrompt()" title="Install Shortcut Aplikasi di HP" class="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-[#FFFFFF] text-xs font-extrabold shadow-2xs cursor-pointer transition shrink-0">
+                        <i class="fa-solid fa-download sm:mr-1"></i>
+                        <span class="hidden sm:inline">Install App</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- KONTEN UTAMA -->
+        <main class="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-7 py-4 sm:py-6 space-y-5">
+
+            <!-- BILAH KATEGORI BULAN UNTUK 5 KARTU RINGKASAN ATAS -->
+            <section class="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl px-4 py-3 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-xl bg-[#FFF1F2] text-[#E11D48] border border-[#FECDD3] flex items-center justify-center shrink-0">
+                        <i class="fa-regular fa-calendar-days text-sm"></i>
+                    </span>
+                    <div>
+                        <div class="text-xs sm:text-sm font-black text-[#0F172A]">
+                            Ringkasan Status Berkas MUK • <span id="top-cards-month-label" class="text-[#E11D48]">Semua Bulan</span>
+                        </div>
+                        <div class="text-[11px] text-[#64748B]">
+                            Pilih kategori bulan di samping untuk melihat rekap kartu statistik per bulan
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" id="top-month-all-btn" onclick="setTopCardsMonth('all')" class="px-3 py-1.5 rounded-xl bg-[#0F172A] text-[#FFFFFF] text-xs font-extrabold cursor-pointer transition">
+                        Semua Bulan
+                    </button>
+                    <button type="button" id="top-month-current-btn" onclick="setTopCardsMonth('current')" class="px-3 py-1.5 rounded-xl bg-[#F8FAFC] hover:bg-[#F1F5F9] text-[#475569] border border-[#E2E8F0] text-xs font-bold cursor-pointer transition">
+                        Bulan Ini
+                    </button>
+                    <div class="flex items-center bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl px-2.5 min-h-[34px] focus-within:border-[#E11D48]">
+                        <i class="fa-regular fa-calendar text-[#64748B] text-xs mr-1.5"></i>
+                        <input type="month" id="top-cards-month-picker" onchange="handleTopCardsMonthPicker(this.value)" title="Pilih Bulan & Tahun Kategori Statistik" class="bg-transparent text-xs font-extrabold text-[#0F172A] focus:outline-none cursor-pointer">
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5 KARTU RINGKASAN STATUS -->
+            <section class="flex md:grid md:grid-cols-5 gap-3 sm:gap-4 overflow-x-auto no-scrollbar pb-1">
+                <div onclick="setStatusFilter('all')" class="min-w-[145px] md:min-w-0 flex-1 bg-[#FFFFFF] border border-[#E2E8F0] hover:border-[#94A3B8] rounded-2xl p-3.5 sm:p-4 shadow-2xs cursor-pointer transition">
+                    <div class="flex items-center justify-between text-[11px] sm:text-xs font-bold text-[#64748B]">
+                        <span>Total Berkas</span>
+                        <span class="w-8 h-8 rounded-xl bg-[#EEF2FF] text-[#4F46E5] flex items-center justify-center"><i class="fa-solid fa-layer-group"></i></span>
+                    </div>
+                    <div id="stat-total-berkas" class="font-mono text-2xl sm:text-3xl font-black text-[#0F172A] mt-2">0</div>
+                    <div id="stat-total-asesi-sub" class="text-[11px] font-semibold text-[#64748B] mt-0.5">0 Total Asesi</div>
+                </div>
+
+                <div onclick="setStatusFilter('Belum Datang')" class="min-w-[145px] md:min-w-0 flex-1 bg-[#FFFFFF] border border-[#E2E8F0] hover:border-[#64748B] rounded-2xl p-3.5 sm:p-4 shadow-2xs cursor-pointer transition">
+                    <div class="flex items-center justify-between text-[11px] sm:text-xs font-bold text-[#64748B]">
+                        <span>Belum Datang</span>
+                        <span class="w-8 h-8 rounded-xl bg-[#F1F5F9] text-[#475569] flex items-center justify-center"><i class="fa-regular fa-clock"></i></span>
+                    </div>
+                    <div id="stat-belum-datang" class="font-mono text-2xl sm:text-3xl font-black text-[#334155] mt-2">0</div>
+                    <div class="text-[11px] text-[#64748B] mt-0.5">Menunggu TUK</div>
+                </div>
+
+                <div onclick="setStatusFilter('Berkas Kurang')" class="min-w-[145px] md:min-w-0 flex-1 bg-[#FFFFFF] border border-[#E2E8F0] hover:border-[#E11D48] rounded-2xl p-3.5 sm:p-4 shadow-2xs cursor-pointer transition">
+                    <div class="flex items-center justify-between text-[11px] sm:text-xs font-bold text-[#E11D48]">
+                        <span>Berkas Kurang</span>
+                        <span class="w-8 h-8 rounded-xl bg-[#FFF1F2] text-[#E11D48] flex items-center justify-center"><i class="fa-solid fa-triangle-exclamation"></i></span>
+                    </div>
+                    <div id="stat-berkas-kurang" class="font-mono text-2xl sm:text-3xl font-black text-[#E11D48] mt-2">0</div>
+                    <div class="text-[11px] text-[#64748B] mt-0.5">Item belum lengkap</div>
+                </div>
+
+                <div onclick="setStatusFilter('Siap Diarsipkan')" class="min-w-[145px] md:min-w-0 flex-1 bg-[#FFFFFF] border border-[#E2E8F0] hover:border-[#D97706] rounded-2xl p-3.5 sm:p-4 shadow-2xs cursor-pointer transition">
+                    <div class="flex items-center justify-between text-[11px] sm:text-xs font-bold text-[#D97706]">
+                        <span>Siap Arsip</span>
+                        <span class="w-8 h-8 rounded-xl bg-[#FFFBEB] text-[#D97706] flex items-center justify-center"><i class="fa-solid fa-inbox"></i></span>
+                    </div>
+                    <div id="stat-siap-arsip" class="font-mono text-2xl sm:text-3xl font-black text-[#D97706] mt-2">0</div>
+                    <div class="text-[11px] text-[#64748B] mt-0.5">4 item lengkap</div>
+                </div>
+
+                <div onclick="setStatusFilter('Sudah Terarsip')" class="min-w-[145px] md:min-w-0 flex-1 bg-[#FFFFFF] border border-[#E2E8F0] hover:border-[#059669] rounded-2xl p-3.5 sm:p-4 shadow-2xs cursor-pointer transition">
+                    <div class="flex items-center justify-between text-[11px] sm:text-xs font-bold text-[#059669]">
+                        <span>Sudah Arsip</span>
+                        <span class="w-8 h-8 rounded-xl bg-[#ECFDF5] text-[#059669] flex items-center justify-center"><i class="fa-solid fa-circle-check"></i></span>
+                    </div>
+                    <div id="stat-sudah-arsip" class="font-mono text-2xl sm:text-3xl font-black text-[#059669] mt-2">0</div>
+                    <div class="text-[11px] text-[#64748B] mt-0.5">Masuk rak arsip</div>
+                </div>
+            </section>
+
+            <!-- =============================================================
+                 TAB 1: TABEL DATA REGISTER BERKAS MUK, PENCARIAN & FILTER
+            ============================================================== -->
+            <section id="panel-register" class="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-4 sm:p-6 shadow-2xs space-y-4">
+                <!-- Header Tabel -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <div class="flex items-center gap-2.5">
+                            <h2 class="text-base sm:text-lg font-black text-[#0F172A]">Daftar Buku Register Berkas MUK</h2>
+                            <span id="table-count-badge" class="px-2.5 py-0.5 rounded-full bg-[#FFF1F2] text-[#E11D48] border border-[#FECDD3] text-xs font-extrabold">
+                                0 Berkas
+                            </span>
+                        </div>
+                        <p class="text-xs text-[#64748B] mt-0.5">
+                            Klik <strong>"Arsipkan"</strong> untuk mencatat tanggal arsip hari ini atau <strong>"Label"</strong> untuk stiker barcode map fisik.
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="printChecklistKelengkapan()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F8FAFC] hover:bg-[#F1F5F9] text-[#334155] border border-[#CBD5E1] text-xs font-extrabold cursor-pointer transition">
+                            <i class="fa-solid fa-list-check text-[#64748B]"></i> Print Ceklis Kelengkapan
+                        </button>
+                        <button type="button" onclick="openQrCameraScanner()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#ECFDF5] hover:bg-[#D1FAE5] text-[#059669] border border-[#A7F3D0] text-xs font-extrabold cursor-pointer transition">
+                            <i class="fa-solid fa-qrcode"></i> Scan QR Kamera HP
+                        </button>
+                        <button type="button" onclick="openBulkBarcodePreview()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FFFBEB] hover:bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A] text-xs font-extrabold cursor-pointer transition">
+                            <i class="fa-solid fa-qrcode"></i> Cetak Label QR (<span id="selected-barcode-count">0</span>)
+                        </button>
+                        <button type="button" onclick="openFormModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-[#FFFFFF] text-xs font-extrabold shadow-xs cursor-pointer transition">
+                            <i class="fa-solid fa-plus"></i> Tambah Berkas MUK
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Bilah Quick Filter Prioritas & Pengurutan Dinamis -->
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-3.5 py-2.5">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="text-[11px] font-extrabold text-[#475569] mr-1">
+                            <i class="fa-solid fa-bolt text-[#E11D48] mr-1"></i>Tampilan Cepat:
+                        </span>
+                        <button type="button" id="quick-tab-priority" onclick="setQuickViewPreset('priority')" class="px-3 py-1 rounded-lg bg-[#0F172A] text-[#FFFFFF] text-xs font-extrabold cursor-pointer transition">
+                            Prioritas (Kurang & Belum Dikirim di Atas)
+                        </button>
+                        <button type="button" id="quick-tab-action_needed" onclick="setQuickViewPreset('action_needed')" class="px-3 py-1 rounded-lg bg-[#FFFFFF] hover:bg-[#FFF1F2] text-[#E11D48] border border-[#FECDD3] text-xs font-extrabold cursor-pointer transition">
+                            Hanya Berkas Kurang & Belum Dikirim
+                        </button>
+                        <button type="button" id="quick-tab-chrono" onclick="setQuickViewPreset('chrono')" class="px-3 py-1 rounded-lg bg-[#FFFFFF] hover:bg-[#F1F5F9] text-[#475569] border border-[#CBD5E1] text-xs font-bold cursor-pointer transition">
+                            Urut Nomor Register
+                        </button>
+                    </div>
+                    <span id="priority-summary-pill" class="text-[11px] font-extrabold text-[#BE123C] bg-[#FFF1F2] border border-[#FECDD3] px-2.5 py-1 rounded-lg">
+                        0 Perlu Tindak Lanjut
+                    </span>
+                </div>
+
+                <!-- Bilah Tombol Periode Waktu UJK -->
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-3.5 py-2.5">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="text-[11px] font-extrabold text-[#64748B] mr-1">
+                            <i class="fa-regular fa-calendar-days text-[#E11D48] mr-1"></i>Periode Uji:
+                        </span>
+                        <button type="button" id="period-btn-all" onclick="setMukPeriodPreset('all')" class="px-3 py-1 rounded-lg bg-[#0F172A] text-[#FFFFFF] text-xs font-extrabold cursor-pointer transition">
+                            Semua Periode
+                        </button>
+                        <button type="button" id="period-btn-today" onclick="setMukPeriodPreset('today')" class="px-3 py-1 rounded-lg bg-[#FFFFFF] hover:bg-[#F1F5F9] text-[#475569] border border-[#CBD5E1] text-xs font-bold cursor-pointer transition">
+                            Hari Ini
+                        </button>
+                        <button type="button" id="period-btn-7days" onclick="setMukPeriodPreset('7days')" class="px-3 py-1 rounded-lg bg-[#FFFFFF] hover:bg-[#F1F5F9] text-[#475569] border border-[#CBD5E1] text-xs font-bold cursor-pointer transition">
+                            7 Hari Terakhir
+                        </button>
+                        <button type="button" id="period-btn-this_month" onclick="setMukPeriodPreset('this_month')" class="px-3 py-1 rounded-lg bg-[#FFFFFF] hover:bg-[#F1F5F9] text-[#475569] border border-[#CBD5E1] text-xs font-bold cursor-pointer transition">
+                            Bulan Ini
+                        </button>
+                        <button type="button" id="period-btn-last_month" onclick="setMukPeriodPreset('last_month')" class="px-3 py-1 rounded-lg bg-[#FFFFFF] hover:bg-[#F1F5F9] text-[#475569] border border-[#CBD5E1] text-xs font-bold cursor-pointer transition">
+                            Bulan Lalu
+                        </button>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                        <span class="text-[11px] font-bold text-[#64748B]">Rentang:</span>
+                        <input type="date" id="filter-period-from" onchange="handlePeriodRangeInput()" title="Tanggal Mulai Periode" class="min-h-[34px] bg-[#FFFFFF] border border-[#CBD5E1] rounded-lg px-2.5 py-1 text-xs font-bold text-[#0F172A]">
+                        <span class="text-[#64748B] font-bold">s/d</span>
+                        <input type="date" id="filter-period-to" onchange="handlePeriodRangeInput()" title="Tanggal Akhir Periode" class="min-h-[34px] bg-[#FFFFFF] border border-[#CBD5E1] rounded-lg px-2.5 py-1 text-xs font-bold text-[#0F172A]">
+                    </div>
+                </div>
+
+                <!-- Baris Pencarian & Filter Multi-Kriteria -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-3">
+                    <div class="lg:col-span-3 relative">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8] text-xs"></i>
+                        <input type="text" id="filter-search" oninput="renderRegisterTable()" placeholder="Cari Nama TUK, Asesor, ID, atau Catatan..." class="w-full min-h-[38px] bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl pl-9 pr-3 py-1.5 text-xs font-semibold text-[#0F172A] focus:outline-none focus:border-[#E11D48]">
+                    </div>
+                    <div class="lg:col-span-2 relative">
+                        <i class="fa-solid fa-building-user absolute left-3 top-1/2 -translate-y-1/2 text-[#64748B] text-xs pointer-events-none"></i>
+                        <select id="filter-tuk" onchange="renderRegisterTable()" title="Filter Berdasarkan Nama TUK" class="w-full min-h-[38px] bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl pl-8 pr-2.5 py-1.5 text-xs font-bold text-[#0F172A] cursor-pointer focus:outline-none focus:border-[#E11D48]">
+                            <option value="all">Semua TUK</option>
+                        </select>
+                    </div>
+                    <div class="lg:col-span-2 relative">
+                        <div class="flex items-center bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-2.5 min-h-[38px] focus-within:border-[#E11D48]" title="Filter Tanggal Pelaksanaan UJK">
+                            <i class="fa-regular fa-calendar-check text-[#64748B] text-xs mr-1.5 shrink-0"></i>
+                            <input type="date" id="filter-exact-date" onchange="renderRegisterTable()" aria-label="Tanggal UJK" class="w-full bg-transparent text-xs font-bold text-[#0F172A] focus:outline-none">
+                        </div>
+                    </div>
+                    <div class="lg:col-span-2 relative">
+                        <div class="flex items-center bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-2.5 min-h-[38px] focus-within:border-[#E11D48]" title="Filter Bulan & Tahun UJK">
+                            <i class="fa-regular fa-calendar text-[#64748B] text-xs mr-1.5 shrink-0"></i>
+                            <input type="month" id="filter-month-year" onchange="renderRegisterTable()" aria-label="Bulan dan Tahun UJK" class="w-full bg-transparent text-xs font-bold text-[#0F172A] focus:outline-none">
+                        </div>
+                    </div>
+                    <div class="lg:col-span-2 relative">
+                        <i class="fa-solid fa-filter absolute left-3 top-1/2 -translate-y-1/2 text-[#64748B] text-[11px] pointer-events-none"></i>
+                        <select id="filter-status" onchange="renderRegisterTable()" class="w-full min-h-[38px] bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl pl-8 pr-2.5 py-1.5 text-xs font-bold text-[#0F172A] cursor-pointer focus:outline-none focus:border-[#E11D48]">
+                            <option value="all">Semua Status Arsip</option>
+                            <option value="action_needed">Berkas Kurang & Belum Dikirim</option>
+                            <option value="Belum Datang">Belum Dikirim Asesor (Belum Datang)</option>
+                            <option value="Berkas Kurang">Berkas Kurang</option>
+                            <option value="Siap Diarsipkan">Siap Diarsipkan</option>
+                            <option value="Sudah Terarsip">Sudah Terarsip</option>
+                        </select>
+                    </div>
+                    <div class="lg:col-span-1 flex gap-1.5">
+                        <button type="button" onclick="resetTableFilters()" title="Reset Semua Filter" class="w-full min-h-[38px] rounded-xl bg-[#FFFFFF] hover:bg-[#F1F5F9] border border-[#CBD5E1] text-xs font-extrabold text-[#334155] cursor-pointer">
+                            Reset
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tabel Utama Register Berkas MUK (Desktop) -->
+                <div class="hidden md:block overflow-x-auto border border-[#E2E8F0] rounded-2xl">
+                    <table class="w-full text-left border-collapse min-w-[1040px]">
+                        <thead>
+                            <tr class="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[11px] font-extrabold uppercase tracking-wider text-[#475569]">
+                                <th class="py-3.5 px-3 w-10 text-center">
+                                    <input type="checkbox" id="cb-select-all" onchange="toggleSelectAllRows(this.checked)" class="w-4 h-4 rounded accent-[#E11D48] cursor-pointer">
+                                </th>
+                                <th class="py-3.5 px-3 w-[160px]">No / ID & Tgl Uji</th>
+                                <th class="py-3.5 px-3 w-[170px]">TUK & Asesor</th>
+                                <th class="py-3.5 px-3 w-[195px]">Skema & Total Asesi</th>
+                                <th class="py-3.5 px-3 w-[180px]">Kelengkapan (4 Wajib)</th>
+                                <th class="py-3.5 px-3 w-[135px]">Datang / Arsip</th>
+                                <th class="py-3.5 px-3 w-[150px]">Status & PIC</th>
+                                <th class="py-3.5 px-4 text-right w-[175px]">Aksi Cepat</th>
+                            </tr>
+                        </thead>
+                        <tbody id="register-tbody" class="text-xs divide-y divide-[#E2E8F0]"></tbody>
+                    </table>
+                </div>
+
+                <!-- Tampilan Kartu Ramah Sentuhan HP (Mobile Card List) -->
+                <div id="register-mobile-cards" class="md:hidden space-y-3"></div>
+            </section>
+
+            <!-- =============================================================
+                 TAB 2: DASHBOARD & REKAP BULANAN
+            ============================================================== -->
+            <section id="panel-rekap" class="hidden space-y-5">
+                <div class="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-5 shadow-2xs space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#E2E8F0]">
+                        <div>
+                            <h2 class="text-base sm:text-lg font-black text-[#0F172A]">Dashboard & Rekapitulasi Bulanan Berkas MUK</h2>
+                            <p class="text-xs text-[#64748B]">Pilih bulan & tahun pelaksanaan UJK untuk melihat ringkasan paket berkas, skema, TUK, dan Asesor.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <input type="month" id="rekap-month-picker" onchange="renderMonthlyRecap()" class="min-h-[40px] bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl px-3 py-1.5 text-xs font-extrabold text-[#0F172A]">
+                            <button type="button" onclick="printMonthlyRecap()" class="min-h-[40px] px-3.5 py-2 rounded-xl bg-[#FFFBEB] hover:bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A] text-xs font-extrabold cursor-pointer">
+                                <i class="fa-solid fa-print mr-1"></i> Cetak Rekap
+                            </button>
+                            <button type="button" onclick="exportMonthlyRecapCSV()" class="min-h-[40px] px-3.5 py-2 rounded-xl bg-[#ECFDF5] hover:bg-[#D1FAE5] text-[#059669] border border-[#A7F3D0] text-xs font-extrabold cursor-pointer">
+                                <i class="fa-solid fa-file-csv mr-1"></i> Export CSV Rekap
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Ringkasan Angka Bulan Terpilih -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                        <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-4">
+                            <div class="text-xs font-bold text-[#64748B]">Total Paket Berkas</div>
+                            <div id="rekap-total-paket" class="font-mono text-2xl font-black text-[#0F172A] mt-1">0</div>
+                            <div id="rekap-total-asesi" class="text-xs font-bold text-[#E11D48] mt-1">0 Total Asesi</div>
+                        </div>
+                        <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-4">
+                            <div class="text-xs font-bold text-[#64748B]">Komposisi Skema Asesi</div>
+                            <div class="mt-1.5 space-y-1 text-xs font-bold">
+                                <div class="flex justify-between"><span class="text-[#2563EB]">Housekeeper:</span> <span id="rekap-skema-hk" class="font-mono">0</span></div>
+                                <div class="flex justify-between"><span class="text-[#059669]">Caretaker:</span> <span id="rekap-skema-ct" class="font-mono">0</span></div>
+                                <div class="flex justify-between"><span class="text-[#E11D48]">Babysitter:</span> <span id="rekap-skema-bs" class="font-mono">0</span></div>
+                            </div>
+                        </div>
+                        <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-4">
+                            <div class="text-xs font-bold text-[#64748B]">Sudah Terarsip vs Belum</div>
+                            <div class="mt-1.5 space-y-1 text-xs font-bold">
+                                <div class="flex justify-between"><span class="text-[#059669]">Sudah Terarsip:</span> <span id="rekap-sudah-arsip" class="font-mono">0</span></div>
+                                <div class="flex justify-between"><span class="text-[#D97706]">Belum Terarsip:</span> <span id="rekap-belum-arsip" class="font-mono">0</span></div>
+                            </div>
+                        </div>
+                        <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-4">
+                            <div class="text-xs font-bold text-[#64748B]">Rata-Rata Lama Proses</div>
+                            <div id="rekap-avg-days" class="font-mono text-2xl font-black text-[#0F172A] mt-1">- Hari</div>
+                            <div class="text-[11px] text-[#64748B] mt-1">Dari berkas datang hingga arsip</div>
+                        </div>
+                    </div>
+
+                    <!-- Rincian Per TUK dan Per Asesor -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                        <div class="border border-[#E2E8F0] rounded-2xl overflow-hidden">
+                            <div class="bg-[#F8FAFC] px-4 py-3 border-b border-[#E2E8F0] text-xs font-black uppercase tracking-wider text-[#334155]">
+                                Rincian per TUK (Bulan Terpilih)
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse text-xs">
+                                    <thead>
+                                        <tr class="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[#64748B]">
+                                            <th class="py-2.5 px-3">Nama TUK</th>
+                                            <th class="py-2.5 px-3 text-center">Berkas</th>
+                                            <th class="py-2.5 px-3 text-center">Asesi</th>
+                                            <th class="py-2.5 px-3 text-center">Terarsip</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="rekap-tuk-tbody" class="divide-y divide-[#E2E8F0]"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="border border-[#E2E8F0] rounded-2xl overflow-hidden">
+                            <div class="bg-[#F8FAFC] px-4 py-3 border-b border-[#E2E8F0] text-xs font-black uppercase tracking-wider text-[#334155]">
+                                Rincian per Asesor (Bulan Terpilih)
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse text-xs">
+                                    <thead>
+                                        <tr class="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[#64748B]">
+                                            <th class="py-2.5 px-3">Nama Asesor</th>
+                                            <th class="py-2.5 px-3 text-center">Berkas</th>
+                                            <th class="py-2.5 px-3 text-center">Asesi</th>
+                                            <th class="py-2.5 px-3 text-center">Terarsip</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="rekap-asesor-tbody" class="divide-y divide-[#E2E8F0]"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =============================================================
+                 TAB 3: MASTER DATA PIC, INSTALL APP & ADAPTER GOOGLE APPS SCRIPT
+            ============================================================== -->
+            <section id="panel-settings" class="hidden space-y-5">
+                <!-- KARTU INSTALL SHORTCUT APLIKASI DI HP -->
+                <div class="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-5 sm:p-6 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-14 h-14 rounded-2xl bg-[#FFF1F2] border border-[#FECDD3] p-2 flex items-center justify-center shrink-0">
+                            <img src="archive_86332.ico" alt="Ikon Aplikasi Arsip MUK" onerror="this.style.display='none';" class="w-full h-full object-contain">
+                        </div>
+                        <div>
+                            <h2 class="text-base font-black text-[#0F172A]">Pasang Shortcut Aplikasi di Layar Utama HP</h2>
+                            <p class="text-xs text-[#64748B]">Buka aplikasi Arsip Berkas MUK langsung dari ikon di layar utama HP (Android Chrome / iPhone Safari).</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="triggerInstallAppPrompt()" class="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-[#FFFFFF] text-xs font-extrabold shadow-sm cursor-pointer shrink-0">
+                        <i class="fa-solid fa-mobile-screen-button mr-1.5"></i> Install Shortcut Sekarang
+                    </button>
+                </div>
+
+                <!-- KARTU MASTER DATA PIC -->
+                <div class="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-5 sm:p-6 shadow-2xs space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E2E8F0]">
+                        <div>
+                            <h2 class="text-base font-black text-[#0F172A]">Daftar Master PIC & Nomor WhatsApp Staf SK / Serlok</h2>
+                            <p class="text-xs text-[#64748B]">Atur nomor WhatsApp staf khusus bagian <strong>SK</strong> dan <strong>Serlok</strong> agar pengingat kekurangan berkas terkirim langsung ke staf terkait.</p>
+                        </div>
+                        <span id="master-pic-count-badge" class="px-3 py-1 rounded-full bg-[#F1F5F9] text-[#334155] border border-[#E2E8F0] text-xs font-extrabold">
+                            3 PIC Terdaftar
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-3.5">
+                        <div>
+                            <label class="block text-xs font-bold text-[#334155] mb-1">
+                                <i class="fa-brands fa-whatsapp text-[#16A34A] mr-1"></i> No. WA Staf Bagian SK
+                            </label>
+                            <input type="tel" id="wa-staff-sk-input" placeholder="Contoh: 6281234567890" class="w-full min-h-[38px] bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-3 py-1.5 text-xs font-mono font-bold text-[#0F172A]">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-[#334155] mb-1">
+                                <i class="fa-brands fa-whatsapp text-[#16A34A] mr-1"></i> No. WA Staf Bagian Serlok
+                            </label>
+                            <input type="tel" id="wa-staff-serlok-input" placeholder="Contoh: 6281234567891" class="w-full min-h-[38px] bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-3 py-1.5 text-xs font-mono font-bold text-[#0F172A]">
+                        </div>
+                        <div class="flex items-end">
+                            <button type="button" onclick="saveStaffWaNumbers()" class="w-full min-h-[38px] rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-[#FFFFFF] text-xs font-extrabold cursor-pointer">
+                                <i class="fa-solid fa-floppy-disk mr-1.5"></i> Simpan No. WA Staf
+                            </button>
+                        </div>
+                    </div>
+
+                    <form onsubmit="addMasterPic(event)" class="flex flex-col sm:flex-row gap-2.5">
+                        <input type="text" id="new-master-pic-name" required placeholder="Masukkan nama lengkap PIC baru..." class="flex-1 min-h-[40px] bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl px-3.5 py-2 text-xs font-bold text-[#0F172A] focus:outline-none focus:border-[#E11D48]">
+                        <input type="tel" id="new-master-pic-phone" placeholder="No. WA PIC (Opsional, 628...)" class="sm:w-56 min-h-[40px] bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl px-3.5 py-2 text-xs font-mono font-bold text-[#0F172A] focus:outline-none focus:border-[#E11D48]">
+                        <button type="submit" class="min-h-[40px] px-4 py-2 rounded-xl bg-[#0F172A] hover:bg-[#1E293B] text-[#FFFFFF] text-xs font-extrabold cursor-pointer shrink-0">
+                            <i class="fa-solid fa-user-plus mr-1.5"></i> Tambah Master PIC
+                        </button>
+                    </form>
+
+                    <div id="master-pic-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+                </div>
+
+                <!-- KARTU PENGATURAN ADAPTER GOOGLE APPS SCRIPT -->
+                <div class="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-5 sm:p-6 shadow-2xs space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E2E8F0]">
+                        <div>
+                            <h2 class="text-base font-black text-[#0F172A]">Pengaturan Adapter Penyimpanan & Google Apps Script</h2>
+                            <p class="text-xs text-[#64748B]">Terhubung ke Google Sheets tab <strong>Data_Berkas_MUK</strong>.</p>
+                        </div>
+                        <span id="settings-conn-badge" class="px-3 py-1 rounded-full bg-[#ECFDF5] text-[#059669] text-xs font-extrabold">
+                            Apps Script Terhubung
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-[#334155] mb-1">Mode Penyimpanan Data</label>
+                            <select id="setting-storage-mode" onchange="handleStorageModeChange()" class="w-full min-h-[42px] bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl px-3 py-2 text-xs font-bold">
+                                <option value="gas">Mode Google Apps Script (Terkunci Permanen)</option>
+                                <option value="local">Mode Lokal (localStorage + CSV/JSON)</option>
+                            </select>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-bold text-[#334155] mb-1">URL Web App Google Apps Script (Terkunci Permanen)</label>
+                            <input type="url" id="setting-gas-url" readonly class="w-full min-h-[42px] bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-3 py-2 text-xs font-mono font-bold text-[#334155]">
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2.5">
+                        <button type="button" onclick="saveStorageSettings()" class="min-h-[42px] px-4 py-2 rounded-xl bg-[#0F172A] hover:bg-[#1E293B] text-[#FFFFFF] text-xs font-extrabold cursor-pointer">
+                            <i class="fa-solid fa-floppy-disk mr-1.5"></i> Simpan Pengaturan
+                        </button>
+                        <button type="button" onclick="syncStorageNow(true)" class="min-h-[42px] px-4 py-2 rounded-xl bg-[#059669] hover:bg-[#047857] text-[#FFFFFF] text-xs font-extrabold cursor-pointer">
+                            <i class="fa-solid fa-plug-circle-check mr-1.5"></i> Sinkronkan Sekarang
+                        </button>
+                        <button type="button" onclick="resetDemoSampleData()" class="min-h-[42px] px-4 py-2 rounded-xl bg-[#F8FAFC] hover:bg-[#F1F5F9] text-[#64748B] border border-[#E2E8F0] text-xs font-bold cursor-pointer">
+                            <i class="fa-solid fa-rotate-left mr-1.5"></i> Muat Data Contoh Register
+                        </button>
+                    </div>
+                </div>
+
+                <!-- KARTU PENGATURAN AKUN LOGIN ADMIN ARSIP MUK -->
+                <div class="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-5 sm:p-6 shadow-2xs space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E2E8F0]">
+                        <div>
+                            <h2 class="text-base font-black text-[#0F172A]">Keamanan Akun Login Admin Arsip MUK</h2>
+                            <p class="text-xs text-[#64748B]">Ubah username dan kata sandi untuk portal Arsip Berkas MUK.</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-[#334155] mb-1">Username Admin MUK Baru</label>
+                            <input type="text" id="muk-auth-new-user" placeholder="Contoh: arsipmuk" class="w-full min-h-[40px] bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl px-3 py-1.5 text-xs font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-[#334155] mb-1">Kata Sandi / PIN Baru</label>
+                            <input type="text" id="muk-auth-new-pass" placeholder="Masukkan sandi baru" class="w-full min-h-[40px] bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl px-3 py-1.5 text-xs font-mono font-bold">
+                        </div>
+                        <div class="flex items-end">
+                            <button type="button" onclick="saveMukAuthCredentials()" class="w-full min-h-[40px] rounded-xl bg-[#059669] hover:bg-[#047857] text-[#FFFFFF] text-xs font-extrabold cursor-pointer">
+                                <i class="fa-solid fa-key mr-1.5"></i> Perbarui Akun Login MUK
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- =====================================================================
+         MODAL PRATINJAU & CETAK LABEL QR CODE & BARCODE
+    ====================================================================== -->
+    <div id="barcode-modal" class="hidden fixed inset-0 z-50 bg-[#0F172A]/75 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="w-full max-w-4xl bg-[#FFFFFF] border border-[#CBD5E1] rounded-3xl p-5 sm:p-6 shadow-2xl max-h-[90vh] flex flex-col">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E2E8F0] shrink-0">
+                <div>
+                    <h3 class="text-base font-black text-[#0F172A]">Pratinjau Stiker Label QR Code Map MUK</h3>
+                    <p class="text-xs text-[#64748B]">Scan QR Code dengan kamera HP untuk langsung membuka & mengecek berkas MUK.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <select id="label-code-mode" onchange="refreshCurrentLabelPreview()" title="Pilih Format Kode Label" class="min-h-[36px] bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl px-2.5 py-1 text-xs font-extrabold text-[#0F172A] cursor-pointer">
+                        <option value="qr_only" selected>QR Code Saja (Fokus Kamera HP)</option>
+                        <option value="qr_and_barcode">QR Code + Barcode 1D</option>
+                    </select>
+                    <button type="button" onclick="executePrintBarcodeLabels()" class="px-4 py-2 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-[#FFFFFF] text-xs font-extrabold cursor-pointer">
+                        <i class="fa-solid fa-print mr-1.5"></i> Cetak Sekarang
+                    </button>
+                    <button type="button" onclick="closeBarcodeModal()" class="w-9 h-9 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-center cursor-pointer text-[#475569]">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="barcode-preview-grid" class="mt-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3.5 pr-1"></div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL SCAN QR KAMERA HP LANGSUNG
+    ====================================================================== -->
+    <div id="qr-scanner-modal" class="hidden fixed inset-0 z-50 bg-[#0F172A]/80 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="w-full max-w-md bg-[#FFFFFF] border border-[#CBD5E1] rounded-3xl p-5 shadow-2xl space-y-3.5">
+            <div class="flex items-center justify-between pb-2 border-b border-[#E2E8F0]">
+                <div>
+                    <h3 class="text-sm font-black text-[#0F172A]">Scan QR Code Map MUK (Kamera HP)</h3>
+                    <p class="text-[11px] text-[#64748B]">Arahkan kamera ke stiker QR Code pada map fisik MUK.</p>
+                </div>
+                <button type="button" onclick="closeQrCameraScanner()" class="w-8 h-8 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="relative rounded-2xl overflow-hidden bg-[#0F172A] aspect-square flex items-center justify-center">
+                <video id="qr-scanner-video" autoplay playsinline class="w-full h-full object-cover"></video>
+                <div class="absolute inset-8 border-2 border-[#E11D48] rounded-2xl pointer-events-none"></div>
+            </div>
+            <div id="qr-scanner-status" class="text-xs font-bold text-center text-[#475569]">
+                Menyiapkan kamera...
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL TAMBAH / EDIT BERKAS MUK
+    ====================================================================== -->
+    <div id="form-modal" class="hidden fixed inset-0 z-50 bg-[#0F172A]/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="w-full max-w-2xl bg-[#FFFFFF] border border-[#CBD5E1] rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl max-h-[92vh] overflow-y-auto space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-[#E2E8F0]">
+                <div>
+                    <h3 id="form-modal-title" class="text-base sm:text-lg font-black text-[#0F172A]">Catat Berkas MUK Baru</h3>
+                    <p class="text-xs text-[#64748B]">Status arsip dihitung otomatis dari kelengkapan 4 item wajib & tanggal arsip.</p>
+                </div>
+                <button type="button" onclick="closeFormModal()" class="w-9 h-9 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-center cursor-pointer text-[#475569]">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form onsubmit="saveBerkasForm(event)" class="space-y-3.5">
+                <input type="hidden" id="edit-record-original-id">
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-[#334155] mb-1">ID Berkas (Otomatis)</label>
+                        <input type="text" id="field-id-berkas" readonly class="w-full min-h-[40px] bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-3 py-1.5 text-xs font-mono font-black text-[#0F172A]">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-[#334155] mb-1">No. Urut Register</label>
+                        <input type="number" id="field-no-urut" min="1" required oninput="updateFormLivePreview()" class="w-full min-h-[40px] bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-3 py-1.5 text-xs font-mono font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-[#334155] mb-1">Tanggal Uji Kompetensi</label>
+                        <input type="date" id="field-tanggal-uji" required onchange="updateFormLivePreview()" class="w-full min-h-[40px] bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-3 py-1.5 text-xs font-bold">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-[#334155] mb-1">Tarik Cepat Nama TUK dari Jadwal</label>
+                        <select id="select-tuk-from-jadwal" onchange="handleTukDropdownSelect()" class="w-full min-h-[40px] bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl px-3 py-1.5 text-xs font-bold text-[#334155]">
+                            <option value="">-- Pilih Cepat TUK / Jadwal UJK --</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-[#334155] mb-1">Nama TUK</label>
+                        <input type="text" id="field-tuk" required placeholder="Contoh: TUK Sewaktu Ruang Praktik 01" class="w-full min-h-[40px] bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-3 py-1.5 text-xs font-bold">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-[#334155] mb-1">Pilih Cepat Asesor dari Jadwal</label>
+                        <select id="select-asesor-from-jadwal" onchange="handleAsesorDropdownSelect()" class="w-full min-h-[40px] bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl px-3 py-1.5 text-xs font-bold text-[#334155]">
+                            <option value="">-- Pilih Cepat Asesor Kompetensi --</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-[#334155] mb-1">Nama Asesor Kompetensi</label>
+                        <input type="text" id="field-asesor" placeholder="Pisahkan dengan koma jika lebih dari 1" class="w-full min-h-[40px] bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-3 py-1.5 text-xs font-bold">
+                    </div>
+                </div>
+
+                <!-- Jumlah Asesi per Skema -->
+                <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-3.5 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-black text-[#0F172A]">Jumlah Asesi per Skema</span>
+                        <span class="text-xs font-extrabold text-[#E11D48]">Total: <strong id="preview-total-asesi" class="font-mono">0</strong> Asesi</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] font-extrabold text-[#2563EB] mb-1">Housekeeper</label>
+                            <input type="number" id="field-hk" min="0" value="0" oninput="updateFormLivePreview()" class="w-full min-h-[38px] bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-2.5 py-1 text-xs font-mono font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-extrabold text-[#059669] mb-1">Caretaker 1</label>
+                            <input type="number" id="field-ct" min="0" value="0" oninput="updateFormLivePreview()" class="w-full min-h-[38px] bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-2.5 py-1 text-xs font-mono font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-extrabold text-[#E11D48] mb-1">Babysitter 1</label>
+                            <input type="number" id="field-bs" min="0" value="0" oninput="updateFormLivePreview()" class="w-full min-h-[38px] bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-2.5 py-1 text-xs font-mono font-bold">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4 Item Kelengkapan Wajib -->
+                <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-black text-[#0F172A]">Kelengkapan Berkas (4 Item Wajib)</span>
+                        <button type="button" onclick="checkAllRequiredItems()" class="px-2.5 py-1 rounded-lg bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0] text-[11px] font-extrabold cursor-pointer">
+                            <i class="fa-solid fa-check-double mr-1"></i> Centang Semua
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        <label class="flex items-center gap-2 bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-3 py-2 text-xs font-extrabold cursor-pointer">
+                            <input type="checkbox" id="chk-ktp" onchange="updateFormLivePreview()" class="w-4 h-4 accent-[#059669]">
+                            <span>KTP</span>
+                        </label>
+                        <label class="flex items-center gap-2 bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-3 py-2 text-xs font-extrabold cursor-pointer">
+                            <input type="checkbox" id="chk-foto" onchange="updateFormLivePreview()" class="w-4 h-4 accent-[#059669]">
+                            <span>Pas Foto</span>
+                        </label>
+                        <label class="flex items-center gap-2 bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-3 py-2 text-xs font-extrabold cursor-pointer">
+                            <input type="checkbox" id="chk-sk" onchange="updateFormLivePreview()" class="w-4 h-4 accent-[#059669]">
+                            <span>SK</span>
+                        </label>
+                        <label class="flex items-center gap-2 bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-3 py-2 text-xs font-extrabold cursor-pointer">
+                            <input type="checkbox" id="chk-serlok" onchange="updateFormLivePreview()" class="w-4 h-4 accent-[#059669]">
+                            <span>Serlok</span>
+                        </label>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-[#475569] mb-1">Catatan Kekurangan / Keterangan Tambahan</label>
+                        <input type="text" id="field-catatan-kurang" placeholder="Contoh: Kurang pas foto 2 asesi atas nama..." class="w-full min-h-[38px] bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-3 py-1.5 text-xs">
+                    </div>
+                </div>
+
+                <!-- Tanggal Datang, Tanggal Arsip & PIC -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-[#334155] mb-1">Tgl Berkas Datang</label>
+                        <input type="date" id="field-tgl-datang" onchange="updateFormLivePreview()" class="w-full min-h-[40px] bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-3 py-1.5 text-xs font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-[#334155] mb-1">Tgl Selesai Diarsipkan</label>
+                        <input type="date" id="field-tgl-arsip" onchange="updateFormLivePreview()" class="w-full min-h-[40px] bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-3 py-1.5 text-xs font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-[#334155] mb-1">PIC / Penanggung Jawab</label>
+                        <div class="flex gap-1.5">
+                            <select id="select-pic-master" onchange="handlePicDropdownSelect()" class="w-1/2 min-h-[40px] bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl px-2 py-1.5 text-xs font-bold">
+                                <option value="">-- PIC --</option>
+                            </select>
+                            <input type="text" id="field-pic" placeholder="Nama PIC" class="w-1/2 min-h-[40px] bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-2.5 py-1.5 text-xs font-bold">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-3.5 py-2 text-xs">
+                    <span class="font-bold text-[#475569]">Pratinjau Status Otomatis:</span>
+                    <span id="preview-status-badge" class="font-black text-[#E11D48]">Belum Datang</span>
+                </div>
+
+                <div class="flex gap-2.5 pt-1">
+                    <button type="button" onclick="closeFormModal()" class="flex-1 min-h-[44px] rounded-xl bg-[#F8FAFC] border border-[#CBD5E1] text-xs font-extrabold text-[#475569] cursor-pointer">
+                        Batal
+                    </button>
+                    <button type="submit" class="flex-1 min-h-[44px] rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-[#FFFFFF] text-xs font-extrabold shadow-xs cursor-pointer">
+                        <i class="fa-solid fa-floppy-disk mr-1.5"></i> Simpan Berkas MUK
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL CATATAN CEPAT -->
+    <div id="quick-note-modal" class="hidden fixed inset-0 z-50 bg-[#0F172A]/75 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="w-full max-w-md bg-[#FFFFFF] border border-[#CBD5E1] rounded-3xl p-5 shadow-2xl space-y-3.5">
+            <div class="flex items-center justify-between pb-2 border-b border-[#E2E8F0]">
+                <div>
+                    <h3 class="text-sm font-black text-[#0F172A]">Catatan Kekurangan Berkas</h3>
+                    <p id="quick-note-subtitle" class="text-[11px] text-[#64748B]">-</p>
+                </div>
+                <button type="button" onclick="closeQuickNoteModal()" class="w-8 h-8 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <input type="hidden" id="quick-note-id">
+            <textarea id="quick-note-text" rows="3" placeholder="Tulis catatan item berkas yang masih kurang..." class="w-full bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl p-3 text-xs font-semibold text-[#0F172A] focus:outline-none focus:border-[#E11D48]"></textarea>
+            <div class="flex gap-2">
+                <button type="button" onclick="clearQuickNoteField()" class="px-3 py-2 rounded-xl bg-[#FFF1F2] text-[#E11D48] text-xs font-extrabold cursor-pointer">Kosongkan</button>
+                <button type="button" onclick="saveQuickNoteModal()" class="flex-1 py-2 rounded-xl bg-[#0F172A] text-[#FFFFFF] text-xs font-extrabold cursor-pointer">Simpan Catatan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL PILIH KONTAK WHATSAPP STAF -->
+    <div id="wa-staff-picker-modal" class="hidden fixed inset-0 z-50 bg-[#0F172A]/75 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="w-full max-w-md bg-[#FFFFFF] border border-[#CBD5E1] rounded-3xl p-5 shadow-2xl space-y-3.5">
+            <div class="flex items-center justify-between pb-2 border-b border-[#E2E8F0]">
+                <div>
+                    <h3 class="text-sm font-black text-[#0F172A]">Pilih Tujuan Pengingat WhatsApp</h3>
+                    <p id="wa-picker-subtitle" class="text-[11px] text-[#64748B]">-</p>
+                </div>
+                <button type="button" onclick="closeWaStaffPickerModal()" class="w-8 h-8 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="wa-picker-actions" class="space-y-2"></div>
+        </div>
+    </div>
+
+    <!-- MODAL PANDUAN INSTALL PWA -->
+    <div id="install-guide-modal" class="hidden fixed inset-0 z-50 bg-[#0F172A]/75 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="w-full max-w-md bg-[#FFFFFF] border border-[#CBD5E1] rounded-3xl p-5 shadow-2xl space-y-3.5">
+            <div class="flex items-center justify-between pb-2 border-b border-[#E2E8F0]">
+                <h3 class="text-sm font-black text-[#0F172A]">Pasang Shortcut di Layar Utama HP</h3>
+                <button type="button" onclick="closeInstallGuideModal()" class="w-8 h-8 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <ol class="list-decimal pl-5 space-y-1.5 text-xs text-[#334155]">
+                <li>Buka halaman ini melalui <strong>Google Chrome</strong> (Android) atau <strong>Safari</strong> (iPhone).</li>
+                <li>Ketuk ikon menu browser (<strong>⋮</strong> di kanan atas Chrome atau tombol <strong>Share</strong> di Safari).</li>
+                <li>Pilih <strong>"Tambahkan ke Layar Utama" / "Add to Home Screen"</strong>.</li>
+            </ol>
+            <button type="button" onclick="closeInstallGuideModal()" class="w-full py-2.5 rounded-xl bg-[#E11D48] text-[#FFFFFF] text-xs font-extrabold cursor-pointer">Mengerti</button>
+        </div>
+    </div>
+
+    <!-- AREA KHUSUS CETAK (@media print) -->
+    <div id="print-mount-area" class="hidden"></div>
+
+    <!-- WADAH TOAST NOTIFIKASI -->
+    <div id="toast-container" class="fixed top-16 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- BOTTOM NAVIGATION BAR KHUSUS HP -->
+    <nav aria-label="Navigasi Bawah HP" class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#FFFFFF]/95 backdrop-blur-md border-t border-[#E2E8F0] px-2 py-1.5 shadow-[0_-8px_24px_rgba(15,23,42,0.08)]">
+        <div class="grid grid-cols-5 items-center text-center gap-1">
+            <button type="button" id="mnav-register" onclick="switchTab('register')" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-[#E11D48] font-extrabold text-[10px] cursor-pointer">
+                <i class="fa-solid fa-table-list text-base mb-0.5"></i>
+                <span>Register</span>
+            </button>
+            <button type="button" id="mnav-rekap" onclick="switchTab('rekap')" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-[#64748B] font-bold text-[10px] cursor-pointer">
+                <i class="fa-solid fa-chart-column text-base mb-0.5"></i>
+                <span>Rekap</span>
+            </button>
+            <button type="button" onclick="openFormModal()" aria-label="Catat Berkas Baru" class="flex flex-col items-center justify-center -mt-5 cursor-pointer">
+                <span class="w-12 h-12 rounded-2xl bg-[#E11D48] text-[#FFFFFF] shadow-lg flex items-center justify-center text-lg border-4 border-[#FFFFFF]">
+                    <i class="fa-solid fa-plus"></i>
+                </span>
+                <span class="text-[10px] font-extrabold text-[#E11D48] mt-0.5">Catat</span>
+            </button>
+            <button type="button" id="mnav-settings" onclick="switchTab('settings')" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-[#64748B] font-bold text-[10px] cursor-pointer">
+                <i class="fa-solid fa-users-gear text-base mb-0.5"></i>
+                <span>PIC & Cloud</span>
+            </button>
+            <button type="button" onclick="triggerInstallAppPrompt()" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-[#059669] font-extrabold text-[10px] cursor-pointer">
+                <i class="fa-solid fa-mobile-screen-button text-base mb-0.5"></i>
+                <span>Install</span>
+            </button>
+        </div>
+    </nav>
+
+    <script>
+        /* =====================================================================
+           1. KONSTANTA, STATE UTAMA & FUNGSI TANGGAL
+        ===================================================================== */
+        const MUK_STORAGE_KEY = 'lsp_arsip_berkas_muk_v1';
+        const MUK_SESSION_KEY = 'lsp_arsip_muk_logged_in_v1';
+        const LOCKED_MUK_GAS_URL = 'https://script.google.com/macros/s/AKfycbwm1Ytnirup9JNS0DRgPj-PJWA1hQfkoDa4ln8kgMkFwBtczEfescAaeIfwE0gNRfpumQ/exec';
+        const JADWAL_GAS_URL = 'https://script.google.com/macros/s/AKfycbynAEXprD9A4bOnbVtbgPeBX7HWbI2tQpNDRDLBosIY8w8TkRrmkd_GaSwbKX5cPA/exec';
+
+        let selectedRowIds = new Set();
+        let topCardsMonthFilter = 'all';
+        let activeQuickViewPreset = 'priority';
+        let activePeriodPreset = 'all';
+        let jadwalRefList = [];
+        let currentLabelRecords = [];
+        let qrCameraStream = null;
+        let qrScanInterval = null;
+        let deferredInstallPrompt = null;
+
+        function getIsoOffsetDate(offsetDays = 0) {
+            const d = new Date();
+            d.setDate(d.getDate() + offsetDays);
+            const yyyy = d.getFullYear();
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const dd = String(d.getDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
+        }
+
+        let appState = {
+            updatedAt: 0,
+            records: [],
+            masterPics: [
+                { name: 'Winda Lestari', phone: '' },
+                { name: 'Hayu Aji Septiana', phone: '' },
+                { name: 'Meliana', phone: '' }
+            ],
+            staffWa: {
+                sk: '',
+                serlok: ''
+            },
+            storage: {
+                mode: 'gas',
+                gasUrl: LOCKED_MUK_GAS_URL
+            },
+            auth: {
+                username: 'arsipmuk',
+                password: '123'
+            }
+        };
+
+        function triggerSafePrintMount() {
+            const mount = document.getElementById('print-mount-area');
+            if (!mount) return;
+            mount.classList.remove('hidden');
+            const cleanupPrint = () => {
+                mount.classList.add('hidden');
+                window.removeEventListener('afterprint', cleanupPrint);
+            };
+            window.addEventListener('afterprint', cleanupPrint);
+            setTimeout(() => {
+                window.print();
+                setTimeout(cleanupPrint, 1500);
+            }, 80);
+        }
+
+        function executePrintBarcodeLabels() {
+            const grid = document.getElementById('barcode-preview-grid');
+            const mount = document.getElementById('print-mount-area');
+            if (!grid || !mount) return;
+            mount.innerHTML = `<div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">${grid.innerHTML}</div>`;
+            triggerSafePrintMount();
+        }
+
+        function printChecklistKelengkapan() {
+            const list = selectedRowIds.size > 0
+                ? appState.records.filter((r) => selectedRowIds.has(r.id_berkas))
+                : getFilteredRecords();
+            const mount = document.getElementById('print-mount-area');
+            if (!mount) return;
+            if (list.length === 0) {
+                showToast('Tidak ada data berkas MUK untuk dicetak ceklisnya.', 'warning');
+                return;
+            }
+            mount.innerHTML = `
+                <div style="font-family:Arial,sans-serif; color:#000000;">
+                    <h2 style="font-size:15px; font-weight:900; margin:0 0 4px 0;">DAFTAR CEKLIS KELENGKAPAN BERKAS MUK</h2>
+                    <div style="font-size:11px; margin-bottom:10px;">
+                        LSP Pekerja Domestik Ratu Kompetensi Indonesia • Total: <strong>${list.length} Berkas</strong> • Dicetak: ${escapeHtml(formatDisplayDateDDMMYYYY(getIsoOffsetDate(0)))}
+                    </div>
+                    <table style="width:100%; border-collapse:collapse; font-size:11px;">
+                        <thead>
+                            <tr style="background:#F1F5F9;">
+                                <th style="border:1px solid #000; padding:6px;">No / ID Berkas</th>
+                                <th style="border:1px solid #000; padding:6px;">Tgl Uji</th>
+                                <th style="border:1px solid #000; padding:6px;">TUK & Asesor</th>
+                                <th style="border:1px solid #000; padding:6px; text-align:center;">KTP</th>
+                                <th style="border:1px solid #000; padding:6px; text-align:center;">Foto</th>
+                                <th style="border:1px solid #000; padding:6px; text-align:center;">SK</th>
+                                <th style="border:1px solid #000; padding:6px; text-align:center;">Serlok</th>
+                                <th style="border:1px solid #000; padding:6px;">Status & Catatan</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${list.map((r) => `
+                                <tr>
+                                    <td style="border:1px solid #000; padding:6px;"><strong>#${r.no_urut}</strong> ${escapeHtml(r.id_berkas)}</td>
+                                    <td style="border:1px solid #000; padding:6px; white-space:nowrap;">${escapeHtml(formatDisplayDateDDMMYYYY(r.tanggal_uji))}</td>
+                                    <td style="border:1px solid #000; padding:6px;"><strong>${escapeHtml(r.tuk)}</strong><br><span style="font-size:10px;">${escapeHtml(r.asesor || '-')}</span></td>
+                                    <td style="border:1px solid #000; padding:6px; text-align:center; font-weight:bold;">${r.kelengkapan?.ktp ? '✓' : '✗'}</td>
+                                    <td style="border:1px solid #000; padding:6px; text-align:center; font-weight:bold;">${r.kelengkapan?.foto ? '✓' : '✗'}</td>
+                                    <td style="border:1px solid #000; padding:6px; text-align:center; font-weight:bold;">${r.kelengkapan?.sk ? '✓' : '✗'}</td>
+                                    <td style="border:1px solid #000; padding:6px; text-align:center; font-weight:bold;">${r.kelengkapan?.serlok ? '✓' : '✗'}</td>
+                                    <td style="border:1px solid #000; padding:6px;"><strong>${escapeHtml(r.status_arsip)}</strong>${r.catatan_kurang ? '<br><span style="font-size:10px;">' + escapeHtml(r.catatan_kurang) + '</span>' : ''}</td>
+                                </tr>`).join('')}
+                        </tbody>
+                    </table>
+                </div>`;
+            triggerSafePrintMount();
+        }
+
+        function formatDisplayDateDDMMYYYY(isoDate) {
+            if (!isoDate) return '-';
+            const p = String(isoDate).split('-');
+            if (p.length !== 3) return isoDate;
+            return `${p[2]}/${p[1]}/${p[0]}`;
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function generateIdBerkas(tanggalUji, noUrut) {
+            const cleanDate = String(tanggalUji || getIsoOffsetDate(0)).replace(/-/g, '');
+            const seq = String(parseInt(noUrut, 10) || 1).padStart(3, '0');
+            return `MUK-${cleanDate}-${seq}`;
+        }
+
+        function computeDerivedFields(raw) {
+            const hk = parseInt(raw.housekeeper, 10) || 0;
+            const ct = parseInt(raw.caretaker, 10) || 0;
+            const bs = parseInt(raw.babysitter, 10) || 0;
+            const total = hk + ct + bs;
+            const kel = {
+                ktp: Boolean(raw.kelengkapan?.ktp),
+                foto: Boolean(raw.kelengkapan?.foto),
+                sk: Boolean(raw.kelengkapan?.sk),
+                serlok: Boolean(raw.kelengkapan?.serlok)
+            };
+            const tglDatang = (raw.tgl_datang || '').trim();
+            const tglArsip = (raw.tgl_arsip || '').trim();
+
+            let statusArsip = 'Belum Datang';
+            if (tglArsip) statusArsip = 'Sudah Terarsip';
+            else if (!tglDatang) statusArsip = 'Belum Datang';
+            else if (kel.ktp && kel.foto && kel.sk && kel.serlok) statusArsip = 'Siap Diarsipkan';
+            else statusArsip = 'Berkas Kurang';
+
+            let lamaProses = '-';
+            if (tglDatang && tglArsip) {
+                const d1 = new Date(tglDatang + 'T00:00:00');
+                const d2 = new Date(tglArsip + 'T00:00:00');
+                if (!isNaN(d1.getTime()) && !isNaN(d2.getTime())) {
+                    lamaProses = Math.max(0, Math.round((d2 - d1) / 86400000));
+                }
+            }
+
+            return {
+                ...raw,
+                housekeeper: hk,
+                caretaker: ct,
+                babysitter: bs,
+                total_asesi: total,
+                kelengkapan: kel,
+                tgl_datang: tglDatang,
+                tgl_arsip: tglArsip,
+                status_arsip: statusArsip,
+                lama_proses_hari: lamaProses
+            };
+        }
+
+        function getDefaultSampleRecords() {
+            const d1 = getIsoOffsetDate(-1);
+            const d2 = getIsoOffsetDate(0);
+            return [
+                computeDerivedFields({
+                    id_berkas: generateIdBerkas(d1, 1),
+                    no_urut: 1,
+                    tanggal_uji: d1,
+                    tuk: 'TUK Sewaktu Ruang Praktik 01',
+                    asesor: 'Ir. Budi Santoso, M.Kom.',
+                    housekeeper: 10,
+                    caretaker: 5,
+                    babysitter: 5,
+                    kelengkapan: { ktp: true, foto: true, sk: false, serlok: true },
+                    catatan_kurang: 'Menunggu salinan SK pelaksanaan UJK',
+                    tgl_datang: d1,
+                    tgl_arsip: '',
+                    penanggung_jawab: 'Winda Lestari'
+                }),
+                computeDerivedFields({
+                    id_berkas: generateIdBerkas(d2, 2),
+                    no_urut: 2,
+                    tanggal_uji: d2,
+                    tuk: 'TUK Mandiri Ruang Praktik 02',
+                    asesor: 'Dr. Siti Aminah, S.T., M.T.',
+                    housekeeper: 8,
+                    caretaker: 8,
+                    babysitter: 4,
+                    kelengkapan: { ktp: true, foto: true, sk: true, serlok: true },
+                    catatan_kurang: '',
+                    tgl_datang: d2,
+                    tgl_arsip: d2,
+                    penanggung_jawab: 'Hayu Aji Septiana'
+                })
+            ];
+        }
+
+        function hasValidMukGasUrl() {
+            return Boolean((appState.storage?.gasUrl || LOCKED_MUK_GAS_URL).trim());
+        }
+
+        function saveLocalOnly() {
+            try {
+                appState.updatedAt = Date.now();
+                localStorage.setItem(MUK_STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {
+                console.warn('Gagal menyimpan ke localStorage:', e);
+            }
+        }
+
+        function loadAppData() {
+            try {
+                const raw = localStorage.getItem(MUK_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed === 'object') {
+                        appState = {
+                            ...appState,
+                            ...parsed,
+                            staffWa: { ...appState.staffWa, ...(parsed.staffWa || {}) },
+                            storage: { mode: parsed.storage?.mode || 'gas', gasUrl: LOCKED_MUK_GAS_URL },
+                            auth: { ...appState.auth, ...(parsed.auth || {}) }
+                        };
+                    }
+                }
+            } catch (e) {
+                console.warn('Gagal memuat data lokal:', e);
+            }
+
+            if (!Array.isArray(appState.masterPics) || appState.masterPics.length === 0) {
+                appState.masterPics = [
+                    { name: 'Winda Lestari', phone: '' },
+                    { name: 'Hayu Aji Septiana', phone: '' },
+                    { name: 'Meliana', phone: '' }
+                ];
+            } else {
+                const hasMeliana = appState.masterPics.some((p) => String(p.name || '').trim().toLowerCase() === 'meliana');
+                if (!hasMeliana) {
+                    appState.masterPics.push({ name: 'Meliana', phone: '' });
+                }
+            }
+
+            if (!Array.isArray(appState.records) || appState.records.length === 0) {
+                appState.records = getDefaultSampleRecords();
+            } else {
+                appState.records = appState.records.map(computeDerivedFields);
+            }
+            saveLocalOnly();
+        }
+
+        function fetchMukJsonp(url, action = '') {
+            return new Promise((resolve, reject) => {
+                const cbName = 'mukJsonpCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+                const script = document.createElement('script');
+                let settled = false;
+
+                const cleanup = () => {
+                    if (script.parentNode) script.parentNode.removeChild(script);
+                    try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+                };
+
+                const timer = setTimeout(() => {
+                    if (settled) return;
+                    settled = true;
+                    cleanup();
+                    reject(new Error('Timeout koneksi Google Apps Script'));
+                }, 12000);
+
+                window[cbName] = (res) => {
+                    if (settled) return;
+                    settled = true;
+                    clearTimeout(timer);
+                    cleanup();
+                    resolve(res);
+                };
+
+                script.onerror = () => {
+                    if (settled) return;
+                    settled = true;
+                    clearTimeout(timer);
+                    cleanup();
+                    reject(new Error('Gagal memuat script JSONP'));
+                };
+
+                const sep = url.includes('?') ? '&' : '?';
+                const actParam = action ? `action=${encodeURIComponent(action)}&` : '';
+                script.src = `${url}${sep}${actParam}callback=${cbName}&_=${Date.now()}`;
+                document.head.appendChild(script);
+            });
+        }
+
+        async function pullFromGoogleAppsScript(showNotif = false) {
+            if (!hasValidMukGasUrl() || appState.storage?.mode !== 'gas') return false;
+            try {
+                let data = null;
+                try {
+                    const resp = await fetch(`${LOCKED_MUK_GAS_URL}?_=${Date.now()}`, {
+                        method: 'GET',
+                        redirect: 'follow',
+                        cache: 'no-store'
+                    });
+                    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+                    data = await resp.json();
+                } catch (e) {
+                    data = await fetchMukJsonp(LOCKED_MUK_GAS_URL);
+                }
+
+                if (data && data.ok && Array.isArray(data.records)) {
+                    if (data.records.length > 0) {
+                        appState.records = data.records.map(computeDerivedFields);
+                        saveLocalOnly();
+                        renderAllViews();
+                    }
+                    const subEl = document.getElementById('storage-status-sub');
+                    if (subEl) subEl.textContent = `Tersinkron (${new Date().toLocaleTimeString('id-ID')} WIB)`;
+                    if (showNotif) showToast(`Sinkronisasi berhasil (${appState.records.length} berkas).`, 'success');
+                    return true;
+                }
+                return false;
+            } catch (err) {
+                if (showNotif) showToast('Gagal menarik data dari Google Sheets: ' + err.message, 'error');
+                return false;
+            }
+        }
+
+        async function pushToGoogleAppsScript(showNotif = false) {
+            if (!hasValidMukGasUrl() || appState.storage?.mode !== 'gas') return false;
+            try {
+                const payload = JSON.stringify({
+                    updatedAt: Date.now(),
+                    records: appState.records
+                });
+                await fetch(LOCKED_MUK_GAS_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: payload
+                });
+                const subEl = document.getElementById('storage-status-sub');
+                if (subEl) subEl.textContent = `Terkirim ke Cloud (${new Date().toLocaleTimeString('id-ID')} WIB)`;
+                if (showNotif) showToast('Data berhasil dikirim ke Google Sheets.', 'success');
+                return true;
+            } catch (err) {
+                if (showNotif) showToast('Gagal mengirim ke Google Sheets: ' + err.message, 'error');
+                return false;
+            }
+        }
+
+        async function persistData(syncToCloud = true) {
+            saveLocalOnly();
+            if (syncToCloud && appState.storage?.mode === 'gas') {
+                await pushToGoogleAppsScript(false);
+            }
+        }
+
+        async function syncStorageNow(manual = true) {
+            const icon = document.getElementById('sync-btn-icon');
+            if (icon) icon.classList.add('fa-spin');
+            await pushToGoogleAppsScript(false);
+            await pullFromGoogleAppsScript(manual);
+            if (icon) icon.classList.remove('fa-spin');
+        }
+
+        function showToast(message, type = 'info') {
+            const box = document.getElementById('toast-container');
+            if (!box) return;
+            const item = document.createElement('div');
+            const bgMap = {
+                success: 'bg-[#059669] text-[#FFFFFF]',
+                warning: 'bg-[#D97706] text-[#FFFFFF]',
+                error: 'bg-[#DC2626] text-[#FFFFFF]',
+                info: 'bg-[#0F172A] text-[#FFFFFF]'
+            };
+            item.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-xl text-xs font-extrabold flex items-center gap-2 transition-all ${bgMap[type] || bgMap.info}`;
+            item.innerHTML = `<i class="fa-solid fa-circle-info"></i><span>${escapeHtml(message)}</span>`;
+            box.appendChild(item);
+            setTimeout(() => {
+                item.style.opacity = '0';
+                setTimeout(() => item.remove(), 300);
+            }, 3200);
+        }
+
+        /* =====================================================================
+           3. AUTENTIKASI, NAVIGASI TAB & SIDEBAR MOBILE
+        ===================================================================== */
+        function handleMukLogin(e) {
+            e.preventDefault();
+            const user = (document.getElementById('muk-login-username')?.value || '').trim();
+            const pass = (document.getElementById('muk-login-password')?.value || '').trim();
+            const errBox = document.getElementById('muk-login-error-box');
+
+            if (user === appState.auth.username && pass === appState.auth.password) {
+                sessionStorage.setItem(MUK_SESSION_KEY, '1');
+                errBox?.classList.add('hidden');
+                document.getElementById('muk-login-screen')?.classList.add('hidden');
+                showToast('Selamat datang di Sistem Pemantau Arsip Berkas MUK.', 'success');
+            } else {
+                errBox?.classList.remove('hidden');
+            }
+        }
+
+        function checkMukAuthSession() {
+            const ok = sessionStorage.getItem(MUK_SESSION_KEY) === '1';
+            document.getElementById('muk-login-screen')?.classList.toggle('hidden', ok);
+        }
+
+        function handleMukLogout() {
+            sessionStorage.removeItem(MUK_SESSION_KEY);
+            checkMukAuthSession();
+        }
+
+        function toggleMukLoginPassword() {
+            const inp = document.getElementById('muk-login-password');
+            const icon = document.getElementById('muk-login-eye-icon');
+            if (!inp) return;
+            const isPwd = inp.type === 'password';
+            inp.type = isPwd ? 'text' : 'password';
+            if (icon) icon.className = isPwd ? 'fa-regular fa-eye-slash text-sm' : 'fa-regular fa-eye text-sm';
+        }
+
+        function toggleMobileSidebar(open) {
+            const sb = document.getElementById('app-sidebar');
+            const bd = document.getElementById('sidebar-backdrop');
+            if (!sb || !bd) return;
+            if (open) {
+                sb.classList.remove('-translate-x-full');
+                bd.classList.remove('hidden');
+            } else {
+                sb.classList.add('-translate-x-full');
+                bd.classList.add('hidden');
+            }
+        }
+
+        function switchTab(tab) {
+            ['register', 'rekap', 'settings'].forEach((t) => {
+                document.getElementById('panel-' + t)?.classList.toggle('hidden', t !== tab);
+                const navBtn = document.getElementById('nav-' + t);
+                if (navBtn) {
+                    navBtn.className = t === tab
+                        ? 'w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold bg-[#E11D48] text-[#FFFFFF] shadow-sm transition cursor-pointer'
+                        : 'w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-[#CBD5E1] hover:bg-[#24293B] hover:text-[#FFFFFF] transition cursor-pointer';
+                }
+                const mNavBtn = document.getElementById('mnav-' + t);
+                if (mNavBtn) {
+                    mNavBtn.className = t === tab
+                        ? 'flex flex-col items-center justify-center py-1.5 rounded-xl text-[#E11D48] font-extrabold text-[10px] cursor-pointer'
+                        : 'flex flex-col items-center justify-center py-1.5 rounded-xl text-[#64748B] font-bold text-[10px] cursor-pointer';
+                }
+            });
+            if (tab === 'rekap') {
+                const picker = document.getElementById('rekap-month-picker');
+                if (picker) picker.value = getIsoOffsetDate(0).slice(0, 7);
+                renderMonthlyRecap();
+            }
+            if (tab === 'settings') renderMasterPicList();
+            toggleMobileSidebar(false);
+        }
+
+        /* =====================================================================
+           4. KARTU RINGKASAN BULANAN, FILTER & RENDER TABEL REGISTER
+        ===================================================================== */
+        function setTopCardsMonth(mode) {
+            const picker = document.getElementById('top-cards-month-picker');
+            const label = document.getElementById('top-cards-month-label');
+            const btnAll = document.getElementById('top-month-all-btn');
+            const btnCur = document.getElementById('top-month-current-btn');
+
+            if (mode === 'all') {
+                topCardsMonthFilter = 'all';
+                if (picker) picker.value = '';
+                if (label) label.textContent = 'Semua Bulan';
+                if (btnAll) btnAll.className = 'px-3 py-1.5 rounded-xl bg-[#0F172A] text-[#FFFFFF] text-xs font-extrabold cursor-pointer transition';
+                if (btnCur) btnCur.className = 'px-3 py-1.5 rounded-xl bg-[#F8FAFC] hover:bg-[#F1F5F9] text-[#475569] border border-[#E2E8F0] text-xs font-bold cursor-pointer transition';
+            } else if (mode === 'current') {
+                const ym = getIsoOffsetDate(0).slice(0, 7);
+                topCardsMonthFilter = ym;
+                if (picker) picker.value = ym;
+                if (label) label.textContent = `Bulan ${ym}`;
+                if (btnCur) btnCur.className = 'px-3 py-1.5 rounded-xl bg-[#0F172A] text-[#FFFFFF] text-xs font-extrabold cursor-pointer transition';
+                if (btnAll) btnAll.className = 'px-3 py-1.5 rounded-xl bg-[#F8FAFC] hover:bg-[#F1F5F9] text-[#475569] border border-[#E2E8F0] text-xs font-bold cursor-pointer transition';
+            }
+            renderSummaryCards();
+        }
+
+        function handleTopCardsMonthPicker(ym) {
+            const label = document.getElementById('top-cards-month-label');
+            const btnAll = document.getElementById('top-month-all-btn');
+            const btnCur = document.getElementById('top-month-current-btn');
+            if (!ym) {
+                setTopCardsMonth('all');
+                return;
+            }
+            topCardsMonthFilter = ym;
+            if (label) label.textContent = `Bulan ${ym}`;
+            if (btnAll) btnAll.className = 'px-3 py-1.5 rounded-xl bg-[#F8FAFC] text-[#475569] border border-[#E2E8F0] text-xs font-bold cursor-pointer';
+            if (btnCur) btnCur.className = 'px-3 py-1.5 rounded-xl bg-[#F8FAFC] text-[#475569] border border-[#E2E8F0] text-xs font-bold cursor-pointer';
+            renderSummaryCards();
+        }
+
+        function renderSummaryCards() {
+            const source = topCardsMonthFilter === 'all'
+                ? appState.records
+                : appState.records.filter((r) => String(r.tanggal_uji || '').startsWith(topCardsMonthFilter));
+
+            let totalAsesi = 0, belumDatang = 0, berkasKurang = 0, siapArsip = 0, sudahArsip = 0;
+            source.forEach((r) => {
+                totalAsesi += Number(r.total_asesi) || 0;
+                if (r.status_arsip === 'Belum Datang') belumDatang++;
+                else if (r.status_arsip === 'Berkas Kurang') berkasKurang++;
+                else if (r.status_arsip === 'Siap Diarsipkan') siapArsip++;
+                else if (r.status_arsip === 'Sudah Terarsip') sudahArsip++;
+            });
+
+            document.getElementById('stat-total-berkas').textContent = source.length;
+            document.getElementById('stat-total-asesi-sub').textContent = `${totalAsesi} Total Asesi`;
+            document.getElementById('stat-belum-datang').textContent = belumDatang;
+            document.getElementById('stat-berkas-kurang').textContent = berkasKurang;
+            document.getElementById('stat-siap-arsip').textContent = siapArsip;
+            document.getElementById('stat-sudah-arsip').textContent = sudahArsip;
+        }
+
+        function setStatusFilter(statusVal) {
+            const sel = document.getElementById('filter-status');
+            if (sel) sel.value = statusVal;
+            renderRegisterTable();
+        }
+
+        function setQuickViewPreset(preset) {
+            activeQuickViewPreset = preset;
+            ['priority', 'action_needed', 'chrono'].forEach((k) => {
+                const btn = document.getElementById('quick-tab-' + k);
+                if (!btn) return;
+                if (k === preset) {
+                    btn.className = 'px-3 py-1 rounded-lg bg-[#0F172A] text-[#FFFFFF] text-xs font-extrabold cursor-pointer transition';
+                } else {
+                    btn.className = 'px-3 py-1 rounded-lg bg-[#FFFFFF] hover:bg-[#F1F5F9] text-[#475569] border border-[#CBD5E1] text-xs font-bold cursor-pointer transition';
+                }
+            });
+            renderRegisterTable();
+        }
+
+        function setMukPeriodPreset(preset) {
+            activePeriodPreset = preset;
+            const fromEl = document.getElementById('filter-period-from');
+            const toEl = document.getElementById('filter-period-to');
+            const today = getIsoOffsetDate(0);
+
+            if (preset === 'all') {
+                if (fromEl) fromEl.value = '';
+                if (toEl) toEl.value = '';
+            } else if (preset === 'today') {
+                if (fromEl) fromEl.value = today;
+                if (toEl) toEl.value = today;
+            } else if (preset === '7days') {
+                if (fromEl) fromEl.value = getIsoOffsetDate(-7);
+                if (toEl) toEl.value = today;
+            } else if (preset === 'this_month') {
+                const ym = today.slice(0, 7);
+                if (fromEl) fromEl.value = `${ym}-01`;
+                if (toEl) toEl.value = `${ym}-31`;
+            } else if (preset === 'last_month') {
+                const d = new Date();
+                d.setDate(1);
+                d.setMonth(d.getMonth() - 1);
+                const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+                if (fromEl) fromEl.value = `${ym}-01`;
+                if (toEl) toEl.value = `${ym}-31`;
+            }
+
+            ['all', 'today', '7days', 'this_month', 'last_month'].forEach((k) => {
+                const btn = document.getElementById('period-btn-' + k);
+                if (!btn) return;
+                btn.className = k === preset
+                    ? 'px-3 py-1 rounded-lg bg-[#0F172A] text-[#FFFFFF] text-xs font-extrabold cursor-pointer transition'
+                    : 'px-3 py-1 rounded-lg bg-[#FFFFFF] hover:bg-[#F1F5F9] text-[#475569] border border-[#CBD5E1] text-xs font-bold cursor-pointer transition';
+            });
+            renderRegisterTable();
+        }
+
+        function handlePeriodRangeInput() {
+            activePeriodPreset = 'custom';
+            ['all', 'today', '7days', 'this_month', 'last_month'].forEach((k) => {
+                const btn = document.getElementById('period-btn-' + k);
+                if (btn) btn.className = 'px-3 py-1 rounded-lg bg-[#FFFFFF] hover:bg-[#F1F5F9] text-[#475569] border border-[#CBD5E1] text-xs font-bold cursor-pointer transition';
+            });
+            renderRegisterTable();
+        }
+
+        function resetTableFilters() {
+            const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+            setVal('filter-search', '');
+            setVal('filter-tuk', 'all');
+            setVal('filter-exact-date', '');
+            setVal('filter-month-year', '');
+            setVal('filter-status', 'all');
+            setMukPeriodPreset('all');
+        }
+
+        function populateTukFilterDropdown() {
+            const sel = document.getElementById('filter-tuk');
+            if (!sel) return;
+            const currentVal = sel.value || 'all';
+            const uniqueTuks = Array.from(new Set(appState.records.map((r) => (r.tuk || '').trim()).filter(Boolean)))
+                .sort((a, b) => a.localeCompare(b, 'id', { sensitivity: 'base' }));
+            sel.innerHTML = `<option value="all">Semua TUK (${uniqueTuks.length})</option>` +
+                uniqueTuks.map((t) => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+            if (uniqueTuks.includes(currentVal)) sel.value = currentVal;
+        }
+
+        function getPriorityWeight(r) {
+            if (r.status_arsip === 'Berkas Kurang') return 1;
+            if (r.status_arsip === 'Belum Datang') return 2;
+            if (r.status_arsip === 'Siap Diarsipkan') return 3;
+            return 4;
+        }
+
+        function getFilteredRecords() {
+            const keyword = (document.getElementById('filter-search')?.value || '').trim().toLowerCase();
+            const tukFilter = document.getElementById('filter-tuk')?.value || 'all';
+            const exactDate = document.getElementById('filter-exact-date')?.value || '';
+            const monthYear = document.getElementById('filter-month-year')?.value || '';
+            const statusFilter = document.getElementById('filter-status')?.value || 'all';
+            const periodFrom = document.getElementById('filter-period-from')?.value || '';
+            const periodTo = document.getElementById('filter-period-to')?.value || '';
+
+            return appState.records
+                .filter((r) => {
+                    if (activeQuickViewPreset === 'action_needed') {
+                        if (r.status_arsip !== 'Berkas Kurang' && r.status_arsip !== 'Belum Datang') return false;
+                    }
+                    if (tukFilter !== 'all' && r.tuk !== tukFilter) return false;
+                    if (exactDate && r.tanggal_uji !== exactDate) return false;
+                    if (monthYear && !String(r.tanggal_uji || '').startsWith(monthYear)) return false;
+                    if (periodFrom && r.tanggal_uji && r.tanggal_uji < periodFrom) return false;
+                    if (periodTo && r.tanggal_uji && r.tanggal_uji > periodTo) return false;
+
+                    if (statusFilter === 'action_needed') {
+                        if (r.status_arsip !== 'Berkas Kurang' && r.status_arsip !== 'Belum Datang') return false;
+                    } else if (statusFilter !== 'all' && r.status_arsip !== statusFilter) {
+                        return false;
+                    }
+
+                    if (!keyword) return true;
+                    const hay = [
+                        r.id_berkas,
+                        r.tuk,
+                        r.asesor,
+                        r.penanggung_jawab,
+                        r.catatan_kurang,
+                        r.status_arsip
+                    ].join(' ').toLowerCase();
+                    return hay.includes(keyword);
+                })
+                .sort((a, b) => {
+                    if (activeQuickViewPreset !== 'chrono') {
+                        const wA = getPriorityWeight(a);
+                        const wB = getPriorityWeight(b);
+                        if (wA !== wB) return wA - wB;
+                    }
+                    return (Number(a.no_urut) || 0) - (Number(b.no_urut) || 0);
+                });
+        }
+
+        function renderChecklistPills(r) {
+            const kel = r.kelengkapan || {};
+            const items = [
+                { key: 'ktp', label: 'KTP', ok: kel.ktp },
+                { key: 'foto', label: 'Foto', ok: kel.foto },
+                { key: 'sk', label: 'SK', ok: kel.sk },
+                { key: 'serlok', label: 'Serlok', ok: kel.serlok }
+            ];
+            const pills = items.map((it) => it.ok
+                ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0] text-[10px] font-extrabold"><i class="fa-solid fa-check mr-1"></i>${it.label}</span>`
+                : `<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-[#FFF1F2] text-[#E11D48] border border-[#FECDD3] text-[10px] font-extrabold"><i class="fa-solid fa-xmark mr-1"></i>${it.label}</span>`
+            ).join(' ');
+
+            const noteHtml = r.catatan_kurang
+                ? `<button type="button" onclick="openQuickNoteModal('${escapeHtml(r.id_berkas)}')" class="mt-1.5 w-full text-left px-2 py-1 rounded-lg bg-[#FFFBEB] border border-[#FDE68A] text-[10px] font-bold text-[#92400E] hover:bg-[#FEF3C7] cursor-pointer"><i class="fa-solid fa-note-sticky mr-1 text-[#D97706]"></i>${escapeHtml(r.catatan_kurang)}</button>`
+                : `<button type="button" onclick="openQuickNoteModal('${escapeHtml(r.id_berkas)}')" class="mt-1.5 inline-flex items-center text-[10px] font-bold text-[#64748B] hover:text-[#0F172A] cursor-pointer"><i class="fa-regular fa-note-sticky mr-1"></i>+ Tambah catatan</button>`;
+
+            return `<div class="flex flex-wrap gap-1">${pills}</div>${noteHtml}`;
+        }
+
+        function getStatusBadgeHtml(status) {
+            if (status === 'Sudah Terarsip') {
+                return `<span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0] text-[11px] font-extrabold"><i class="fa-solid fa-circle-check mr-1"></i>Sudah Terarsip</span>`;
+            }
+            if (status === 'Siap Diarsipkan') {
+                return `<span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-[#FFFBEB] text-[#D97706] border border-[#FDE68A] text-[11px] font-extrabold"><i class="fa-solid fa-inbox mr-1"></i>Siap Diarsipkan</span>`;
+            }
+            if (status === 'Berkas Kurang') {
+                return `<span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-[#FFF1F2] text-[#E11D48] border border-[#FECDD3] text-[11px] font-extrabold"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Berkas Kurang</span>`;
+            }
+            return `<span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-[#F1F5F9] text-[#475569] border border-[#CBD5E1] text-[11px] font-extrabold"><i class="fa-regular fa-clock mr-1"></i>Belum Datang</span>`;
+        }
+
+        function renderRegisterTable() {
+            populateTukFilterDropdown();
+            const list = getFilteredRecords();
+
+            const countBadge = document.getElementById('table-count-badge');
+            if (countBadge) countBadge.textContent = `${list.length} Berkas`;
+
+            const actionNeededCount = appState.records.filter(
+                (r) => r.status_arsip === 'Berkas Kurang' || r.status_arsip === 'Belum Datang'
+            ).length;
+            const summaryPill = document.getElementById('priority-summary-pill');
+            if (summaryPill) summaryPill.textContent = `${actionNeededCount} Perlu Tindak Lanjut`;
+
+            const tbody = document.getElementById('register-tbody');
+            const mobileCards = document.getElementById('register-mobile-cards');
+
+            if (tbody) {
+                if (list.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="8" class="py-12 text-center text-xs text-[#64748B]">Tidak ada berkas MUK yang sesuai dengan filter saat ini.</td></tr>`;
+                } else {
+                    tbody.innerHTML = list.map((r) => {
+                        const checked = selectedRowIds.has(r.id_berkas) ? 'checked' : '';
+                        const isPriority = r.status_arsip === 'Berkas Kurang' || r.status_arsip === 'Belum Datang';
+                        const rowBg = r.status_arsip === 'Berkas Kurang'
+                            ? 'bg-[#FFF1F2]/40 hover:bg-[#FFF1F2]/70'
+                            : r.status_arsip === 'Belum Datang'
+                                ? 'bg-[#F8FAFC] hover:bg-[#F1F5F9]'
+                                : 'bg-[#FFFFFF] hover:bg-[#F8FAFC]';
+
+                        const archiveBtn = r.status_arsip !== 'Sudah Terarsip'
+                            ? `<button type="button" onclick="quickMarkArchived('${escapeHtml(r.id_berkas)}')" class="px-2.5 py-1.5 rounded-lg bg-[#059669] hover:bg-[#047857] text-[#FFFFFF] text-[11px] font-extrabold cursor-pointer"><i class="fa-solid fa-check mr-1"></i>Arsipkan</button>`
+                            : '';
+
+                        return `
+                            <tr class="${rowBg} transition">
+                                <td class="py-3.5 px-3 text-center align-top">
+                                    <input type="checkbox" ${checked} onchange="toggleRowSelection('${escapeHtml(r.id_berkas)}', this.checked)" class="w-4 h-4 rounded accent-[#E11D48] cursor-pointer mt-1">
+                                </td>
+                                <td class="py-3.5 px-3 align-top">
+                                    <div class="font-mono font-black text-[#4F46E5] text-xs">#${r.no_urut} • ${escapeHtml(r.id_berkas)}</div>
+                                    <div class="text-[11px] font-bold text-[#475569] mt-0.5">Uji: ${escapeHtml(formatDisplayDateDDMMYYYY(r.tanggal_uji))}</div>
+                                    ${isPriority ? `<span class="inline-block mt-1 px-2 py-0.5 rounded bg-[#E11D48] text-[#FFFFFF] text-[9px] font-black uppercase">PRIORITAS</span>` : ''}
+                                </td>
+                                <td class="py-3.5 px-3 align-top">
+                                    <div class="font-extrabold text-[#0F172A] text-xs">${escapeHtml(r.tuk)}</div>
+                                    <div class="text-[11px] text-[#64748B] mt-0.5">Asesor: ${escapeHtml(r.asesor || '-')}</div>
+                                </td>
+                                <td class="py-3.5 px-3 align-top space-y-1">
+                                    <div class="flex flex-wrap gap-1">
+                                        <span class="px-2 py-0.5 rounded bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE] text-[10px] font-bold">HK: ${r.housekeeper}</span>
+                                        <span class="px-2 py-0.5 rounded bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0] text-[10px] font-bold">CT: ${r.caretaker}</span>
+                                        <span class="px-2 py-0.5 rounded bg-[#FFF1F2] text-[#BE123C] border border-[#FECDD3] text-[10px] font-bold">BS: ${r.babysitter}</span>
+                                    </div>
+                                    <div class="text-[11px] font-extrabold text-[#0F172A]">Total: ${r.total_asesi} Asesi</div>
+                                </td>
+                                <td class="py-3.5 px-3 align-top">${renderChecklistPills(r)}</td>
+                                <td class="py-3.5 px-3 align-top text-[11px] space-y-0.5">
+                                    <div>Datang: <strong>${escapeHtml(formatDisplayDateDDMMYYYY(r.tgl_datang))}</strong></div>
+                                    <div>Arsip: <strong>${escapeHtml(formatDisplayDateDDMMYYYY(r.tgl_arsip))}</strong></div>
+                                    <div class="text-[#4F46E5] font-bold">Lama: ${r.lama_proses_hari === '-' ? '-' : r.lama_proses_hari + ' hari'}</div>
+                                </td>
+                                <td class="py-3.5 px-3 align-top space-y-1.5">
+                                    <div>${getStatusBadgeHtml(r.status_arsip)}</div>
+                                    <div class="text-[11px] text-[#475569]">PIC: <strong class="bg-[#F1F5F9] px-1.5 py-0.5 rounded">${escapeHtml(r.penanggung_jawab || '-')}</strong></div>
+                                </td>
+                                <td class="py-3.5 px-4 text-right align-top">
+                                    <div class="flex flex-col items-end gap-1.5">
+                                        <div class="inline-flex items-center gap-1.5">
+                                            ${archiveBtn}
+                                            <button type="button" onclick="sendMukWhatsAppNotice('${escapeHtml(r.id_berkas)}')" title="Kirim Pengingat WhatsApp" class="w-8 h-8 rounded-lg bg-[#16A34A] hover:bg-[#15803D] text-[#FFFFFF] flex items-center justify-center cursor-pointer">
+                                                <i class="fa-brands fa-whatsapp text-sm"></i>
+                                            </button>
+                                        </div>
+                                        <div class="inline-flex items-center gap-1">
+                                            <button type="button" onclick="openSingleBarcodePreview('${escapeHtml(r.id_berkas)}')" title="Cetak Label QR" class="px-2 py-1 rounded-lg bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A] text-[11px] font-extrabold cursor-pointer">
+                                                <i class="fa-solid fa-qrcode mr-1"></i>Label
+                                            </button>
+                                            <button type="button" onclick="openFormModal('${escapeHtml(r.id_berkas)}')" title="Edit Berkas" class="w-7 h-7 rounded-lg bg-[#EEF2FF] text-[#4F46E5] border border-[#C7D2FE] flex items-center justify-center cursor-pointer">
+                                                <i class="fa-solid fa-pen-to-square text-xs"></i>
+                                            </button>
+                                            <button type="button" onclick="deleteRecord('${escapeHtml(r.id_berkas)}')" title="Hapus Berkas" class="w-7 h-7 rounded-lg bg-[#FEF2F2] text-[#DC2626] border border-[#FECACA] flex items-center justify-center cursor-pointer">
+                                                <i class="fa-solid fa-trash-can text-xs"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>`;
+                    }).join('');
+                }
+            }
+
+            if (mobileCards) {
+                mobileCards.innerHTML = list.map((r) => `
+                    <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-3.5 space-y-2.5">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <div class="font-mono text-xs font-black text-[#4F46E5]">#${r.no_urut} • ${escapeHtml(r.id_berkas)}</div>
+                                <div class="text-sm font-black text-[#0F172A]">${escapeHtml(r.tuk)}</div>
+                                <div class="text-[11px] text-[#64748B]">Uji: ${escapeHtml(formatDisplayDateDDMMYYYY(r.tanggal_uji))} • Asesor: ${escapeHtml(r.asesor || '-')}</div>
+                            </div>
+                            ${getStatusBadgeHtml(r.status_arsip)}
+                        </div>
+                        ${renderChecklistPills(r)}
+                        <div class="pt-2 border-t border-[#E2E8F0] flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-bold text-[#475569]">PIC: ${escapeHtml(r.penanggung_jawab || '-')}</span>
+                            <div class="flex items-center gap-1.5">
+                                ${r.status_arsip !== 'Sudah Terarsip' ? `<button type="button" onclick="quickMarkArchived('${escapeHtml(r.id_berkas)}')" class="px-2.5 py-1.5 rounded-lg bg-[#059669] text-[#FFFFFF] text-xs font-extrabold cursor-pointer">Arsipkan</button>` : ''}
+                                <button type="button" onclick="sendMukWhatsAppNotice('${escapeHtml(r.id_berkas)}')" class="w-8 h-8 rounded-lg bg-[#16A34A] text-[#FFFFFF] flex items-center justify-center cursor-pointer"><i class="fa-brands fa-whatsapp"></i></button>
+                                <button type="button" onclick="openSingleBarcodePreview('${escapeHtml(r.id_berkas)}')" class="w-8 h-8 rounded-lg bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A] flex items-center justify-center cursor-pointer"><i class="fa-solid fa-qrcode"></i></button>
+                                <button type="button" onclick="openFormModal('${escapeHtml(r.id_berkas)}')" class="w-8 h-8 rounded-lg bg-[#EEF2FF] text-[#4F46E5] flex items-center justify-center cursor-pointer"><i class="fa-solid fa-pen"></i></button>
+                            </div>
+                        </div>
+                    </div>`).join('');
+            }
+            updateSelectedBarcodeCounter();
+        }
+
+        function toggleRowSelection(id, checked) {
+            if (checked) selectedRowIds.add(id);
+            else selectedRowIds.delete(id);
+            updateSelectedBarcodeCounter();
+        }
+
+        function toggleSelectAllRows(checked) {
+            getFilteredRecords().forEach((r) => {
+                if (checked) selectedRowIds.add(r.id_berkas);
+                else selectedRowIds.delete(r.id_berkas);
+            });
+            renderRegisterTable();
+        }
+
+        function updateSelectedBarcodeCounter() {
+            const el = document.getElementById('selected-barcode-count');
+            if (el) el.textContent = selectedRowIds.size;
+        }
+
+        /* =====================================================================
+           5. MODAL FORM BERKAS, AKSI CEPAT, CATATAN & WHATSAPP STAF
+        ===================================================================== */
+        function populatePicDropdown() {
+            const sel = document.getElementById('select-pic-master');
+            if (!sel) return;
+            sel.innerHTML = `<option value="">-- Pilih PIC --</option>` +
+                (appState.masterPics || []).map((p) => `<option value="${escapeHtml(p.name)}">${escapeHtml(p.name)}</option>`).join('');
+        }
+
+        function handlePicDropdownSelect() {
+            const sel = document.getElementById('select-pic-master');
+            const inp = document.getElementById('field-pic');
+            if (sel && inp && sel.value) inp.value = sel.value;
+        }
+
+        function handleTukDropdownSelect() {
+            const sel = document.getElementById('select-tuk-from-jadwal');
+            if (!sel || !sel.value) return;
+            const found = jadwalRefList[parseInt(sel.value, 10)];
+            if (!found) return;
+            document.getElementById('field-tuk').value = found.tuk || '';
+            if (found.date) document.getElementById('field-tanggal-uji').value = found.date;
+            if (Array.isArray(found.assessors)) document.getElementById('field-asesor').value = found.assessors.join(', ');
+            updateFormLivePreview();
+        }
+
+        function handleAsesorDropdownSelect() {
+            const sel = document.getElementById('select-asesor-from-jadwal');
+            const inp = document.getElementById('field-asesor');
+            if (!sel || !inp || !sel.value) return;
+            const cur = inp.value.split(',').map((s) => s.trim()).filter(Boolean);
+            if (!cur.includes(sel.value)) cur.push(sel.value);
+            inp.value = cur.join(', ');
+            sel.value = '';
+        }
+
+        function checkAllRequiredItems() {
+            ['chk-ktp', 'chk-foto', 'chk-sk', 'chk-serlok'].forEach((id) => {
+                const cb = document.getElementById(id);
+                if (cb) cb.checked = true;
+            });
+            updateFormLivePreview();
+        }
+
+        function updateFormLivePreview() {
+            const origId = document.getElementById('edit-record-original-id')?.value || '';
+            const noUrut = document.getElementById('field-no-urut')?.value || 1;
+            const tglUji = document.getElementById('field-tanggal-uji')?.value || getIsoOffsetDate(0);
+            if (!origId) {
+                document.getElementById('field-id-berkas').value = generateIdBerkas(tglUji, noUrut);
+            }
+
+            const hk = parseInt(document.getElementById('field-hk')?.value, 10) || 0;
+            const ct = parseInt(document.getElementById('field-ct')?.value, 10) || 0;
+            const bs = parseInt(document.getElementById('field-bs')?.value, 10) || 0;
+            document.getElementById('preview-total-asesi').textContent = hk + ct + bs;
+
+            const dummy = computeDerivedFields({
+                kelengkapan: {
+                    ktp: document.getElementById('chk-ktp')?.checked,
+                    foto: document.getElementById('chk-foto')?.checked,
+                    sk: document.getElementById('chk-sk')?.checked,
+                    serlok: document.getElementById('chk-serlok')?.checked
+                },
+                tgl_datang: document.getElementById('field-tgl-datang')?.value || '',
+                tgl_arsip: document.getElementById('field-tgl-arsip')?.value || ''
+            });
+            const badge = document.getElementById('preview-status-badge');
+            if (badge) badge.textContent = dummy.status_arsip;
+        }
+
+        function openFormModal(editId = '') {
+            populatePicDropdown();
+            const title = document.getElementById('form-modal-title');
+            const origEl = document.getElementById('edit-record-original-id');
+
+            if (editId) {
+                const r = appState.records.find((x) => x.id_berkas === editId);
+                if (!r) return;
+                if (title) title.textContent = `Edit Berkas MUK (${r.id_berkas})`;
+                if (origEl) origEl.value = r.id_berkas;
+                document.getElementById('field-id-berkas').value = r.id_berkas;
+                document.getElementById('field-no-urut').value = r.no_urut;
+                document.getElementById('field-tanggal-uji').value = r.tanggal_uji;
+                document.getElementById('field-tuk').value = r.tuk;
+                document.getElementById('field-asesor').value = r.asesor || '';
+                document.getElementById('field-hk').value = r.housekeeper || 0;
+                document.getElementById('field-ct').value = r.caretaker || 0;
+                document.getElementById('field-bs').value = r.babysitter || 0;
+                document.getElementById('chk-ktp').checked = Boolean(r.kelengkapan?.ktp);
+                document.getElementById('chk-foto').checked = Boolean(r.kelengkapan?.foto);
+                document.getElementById('chk-sk').checked = Boolean(r.kelengkapan?.sk);
+                document.getElementById('chk-serlok').checked = Boolean(r.kelengkapan?.serlok);
+                document.getElementById('field-catatan-kurang').value = r.catatan_kurang || '';
+                document.getElementById('field-tgl-datang').value = r.tgl_datang || '';
+                document.getElementById('field-tgl-arsip').value = r.tgl_arsip || '';
+                document.getElementById('field-pic').value = r.penanggung_jawab || '';
+            } else {
+                const nextNo = appState.records.reduce((m, x) => Math.max(m, Number(x.no_urut) || 0), 0) + 1;
+                const today = getIsoOffsetDate(0);
+                if (title) title.textContent = 'Catat Berkas MUK Baru';
+                if (origEl) origEl.value = '';
+                document.getElementById('field-id-berkas').value = generateIdBerkas(today, nextNo);
+                document.getElementById('field-no-urut').value = nextNo;
+                document.getElementById('field-tanggal-uji').value = today;
+                document.getElementById('field-tuk').value = '';
+                document.getElementById('field-asesor').value = '';
+                document.getElementById('field-hk').value = 0;
+                document.getElementById('field-ct').value = 0;
+                document.getElementById('field-bs').value = 0;
+                ['chk-ktp', 'chk-foto', 'chk-sk', 'chk-serlok'].forEach((id) => { document.getElementById(id).checked = false; });
+                document.getElementById('field-catatan-kurang').value = '';
+                document.getElementById('field-tgl-datang').value = today;
+                document.getElementById('field-tgl-arsip').value = '';
+                document.getElementById('field-pic').value = appState.masterPics[0]?.name || '';
+            }
+            updateFormLivePreview();
+            document.getElementById('form-modal')?.classList.remove('hidden');
+        }
+
+        function closeFormModal() {
+            document.getElementById('form-modal')?.classList.add('hidden');
+        }
+
+        async function saveBerkasForm(e) {
+            e.preventDefault();
+            const origId = document.getElementById('edit-record-original-id')?.value || '';
+            const rec = computeDerivedFields({
+                id_berkas: document.getElementById('field-id-berkas').value.trim(),
+                no_urut: parseInt(document.getElementById('field-no-urut').value, 10) || 1,
+                tanggal_uji: document.getElementById('field-tanggal-uji').value,
+                tuk: document.getElementById('field-tuk').value.trim(),
+                asesor: document.getElementById('field-asesor').value.trim(),
+                housekeeper: document.getElementById('field-hk').value,
+                caretaker: document.getElementById('field-ct').value,
+                babysitter: document.getElementById('field-bs').value,
+                kelengkapan: {
+                    ktp: document.getElementById('chk-ktp').checked,
+                    foto: document.getElementById('chk-foto').checked,
+                    sk: document.getElementById('chk-sk').checked,
+                    serlok: document.getElementById('chk-serlok').checked
+                },
+                catatan_kurang: document.getElementById('field-catatan-kurang').value.trim(),
+                tgl_datang: document.getElementById('field-tgl-datang').value,
+                tgl_arsip: document.getElementById('field-tgl-arsip').value,
+                penanggung_jawab: document.getElementById('field-pic').value.trim()
+            });
+
+            if (origId) {
+                const idx = appState.records.findIndex((r) => r.id_berkas === origId);
+                if (idx >= 0) appState.records[idx] = rec;
+                else appState.records.unshift(rec);
+            } else {
+                appState.records.unshift(rec);
+            }
+
+            await persistData(true);
+            renderAllViews();
+            closeFormModal();
+            showToast(`Berkas ${rec.id_berkas} berhasil disimpan.`, 'success');
+        }
+
+        async function quickMarkArchived(idBerkas) {
+            const idx = appState.records.findIndex((r) => r.id_berkas === idBerkas);
+            if (idx < 0) return;
+            const today = getIsoOffsetDate(0);
+            const cur = appState.records[idx];
+            appState.records[idx] = computeDerivedFields({
+                ...cur,
+                kelengkapan: { ktp: true, foto: true, sk: true, serlok: true },
+                tgl_datang: cur.tgl_datang || today,
+                tgl_arsip: today
+            });
+            await persistData(true);
+            renderAllViews();
+            showToast(`Berkas ${idBerkas} ditandai Sudah Terarsip.`, 'success');
+        }
+
+        async function deleteRecord(idBerkas) {
+            appState.records = appState.records.filter((r) => r.id_berkas !== idBerkas);
+            selectedRowIds.delete(idBerkas);
+            await persistData(true);
+            renderAllViews();
+            showToast(`Berkas ${idBerkas} dihapus.`, 'info');
+        }
+
+        function openQuickNoteModal(idBerkas) {
+            const r = appState.records.find((x) => x.id_berkas === idBerkas);
+            if (!r) return;
+            document.getElementById('quick-note-id').value = r.id_berkas;
+            document.getElementById('quick-note-subtitle').textContent = `${r.id_berkas} • ${r.tuk}`;
+            document.getElementById('quick-note-text').value = r.catatan_kurang || '';
+            document.getElementById('quick-note-modal')?.classList.remove('hidden');
+        }
+
+        function closeQuickNoteModal() {
+            document.getElementById('quick-note-modal')?.classList.add('hidden');
+        }
+
+        function clearQuickNoteField() {
+            const inp = document.getElementById('quick-note-text');
+            if (inp) inp.value = '';
+        }
+
+        async function saveQuickNoteModal() {
+            const id = document.getElementById('quick-note-id')?.value || '';
+            const txt = (document.getElementById('quick-note-text')?.value || '').trim();
+            const idx = appState.records.findIndex((r) => r.id_berkas === id);
+            if (idx >= 0) {
+                appState.records[idx].catatan_kurang = txt;
+                await persistData(true);
+                renderAllViews();
+                showToast('Catatan berkas diperbarui.', 'success');
+            }
+            closeQuickNoteModal();
+        }
+
+        function openWaUrlWithMessage(phone, text) {
+            const cleanPhone = String(phone || '').replace(/[^0-9]/g, '');
+            const url = cleanPhone
+                ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(text)}`
+                : `https://wa.me/?text=${encodeURIComponent(text)}`;
+            window.open(url, '_blank');
+        }
+
+        function sendMukWhatsAppNotice(idBerkas) {
+            const r = appState.records.find((x) => x.id_berkas === idBerkas);
+            if (!r) return;
+            const missing = [];
+            if (!r.kelengkapan?.ktp) missing.push('KTP');
+            if (!r.kelengkapan?.foto) missing.push('Pas Foto');
+            if (!r.kelengkapan?.sk) missing.push('SK');
+            if (!r.kelengkapan?.serlok) missing.push('Serlok');
+
+            const text = [
+                `*INFO KELENGKAPAN BERKAS MUK*`,
+                `ID Berkas: *${r.id_berkas}*`,
+                `TUK: *${r.tuk}*`,
+                `Tanggal Uji: ${formatDisplayDateDDMMYYYY(r.tanggal_uji)}`,
+                `Asesor: ${r.asesor || '-'}`,
+                `Status: *${r.status_arsip}*`,
+                missing.length > 0 ? `Item Kurang: *${missing.join(', ')}*` : 'Kelengkapan: *4 Item Wajib Lengkap*',
+                r.catatan_kurang ? `Catatan: ${r.catatan_kurang}` : ''
+            ].filter(Boolean).join('\n');
+
+            const skPhone = (appState.staffWa?.sk || '').trim();
+            const serlokPhone = (appState.staffWa?.serlok || '').trim();
+            const picObj = (appState.masterPics || []).find(
+                (p) => String(p.name || '').trim().toLowerCase() === String(r.penanggung_jawab || '').trim().toLowerCase()
+            );
+            const picPhone = (picObj?.phone || '').trim();
+
+            if (!r.kelengkapan?.sk && r.kelengkapan?.serlok && skPhone) {
+                openWaUrlWithMessage(skPhone, text);
+                return;
+            }
+            if (!r.kelengkapan?.serlok && r.kelengkapan?.sk && serlokPhone) {
+                openWaUrlWithMessage(serlokPhone, text);
+                return;
+            }
+
+            const options = [];
+            if (!r.kelengkapan?.sk && skPhone) options.push({ label: `Kirim ke Staf Bagian SK (${skPhone})`, phone: skPhone });
+            if (!r.kelengkapan?.serlok && serlokPhone) options.push({ label: `Kirim ke Staf Bagian Serlok (${serlokPhone})`, phone: serlokPhone });
+            if (picPhone) options.push({ label: `Kirim ke PIC ${r.penanggung_jawab} (${picPhone})`, phone: picPhone });
+
+            if (options.length > 1) {
+                const modal = document.getElementById('wa-staff-picker-modal');
+                const sub = document.getElementById('wa-picker-subtitle');
+                const actions = document.getElementById('wa-picker-actions');
+                if (modal && sub && actions) {
+                    sub.textContent = `${r.id_berkas} • ${r.tuk}`;
+                    actions.innerHTML = options.map((opt) => `
+                        <button type="button" data-phone="${escapeHtml(opt.phone)}" class="wa-pick-btn w-full py-2.5 px-4 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-[#FFFFFF] text-xs font-extrabold text-left flex items-center justify-between cursor-pointer">
+                            <span><i class="fa-brands fa-whatsapp mr-2"></i>${escapeHtml(opt.label)}</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>
+                        </button>`).join('') + `
+                        <button type="button" data-phone="" class="wa-pick-btn w-full py-2.5 px-4 rounded-xl bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-[#CBD5E1] text-[#334155] text-xs font-extrabold text-left cursor-pointer">
+                            Pilih Kontak Manual di WhatsApp
+                        </button>`;
+                    actions.querySelectorAll('.wa-pick-btn').forEach((btn) => {
+                        btn.onclick = () => {
+                            const p = btn.getAttribute('data-phone') || '';
+                            closeWaStaffPickerModal();
+                            openWaUrlWithMessage(p, text);
+                        };
+                    });
+                    modal.classList.remove('hidden');
+                    return;
+                }
+            }
+            openWaUrlWithMessage(options[0]?.phone || '', text);
+        }
+
+        function closeWaStaffPickerModal() {
+            document.getElementById('wa-staff-picker-modal')?.classList.add('hidden');
+        }
+
+        /* =====================================================================
+           6. TARIK JADWAL DARI APPS SCRIPT & SCANNER BARCODE / QR KAMERA HP
+        ===================================================================== */
+        async function importFromJadwalAppsScript(showNotif = true) {
+            const icon = document.getElementById('jadwal-pull-icon');
+            if (icon) icon.classList.add('fa-spin');
+            const filterDate = document.getElementById('jadwal-pull-date')?.value || '';
+
+            try {
+                let data = null;
+                try {
+                    const resp = await fetch(`${JADWAL_GAS_URL}?action=get_state&_=${Date.now()}`, { redirect: 'follow' });
+                    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+                    data = await resp.json();
+                } catch (e) {
+                    data = await fetchMukJsonp(JADWAL_GAS_URL, 'get_state');
+                }
+
+                const schedules = Array.isArray(data?.schedules) ? data.schedules : [];
+                jadwalRefList = schedules;
+                populateJadwalReferenceDropdowns();
+
+                const filtered = filterDate
+                    ? schedules.filter((s) => String(s.date || '').trim() === filterDate)
+                    : schedules;
+
+                let addedCount = 0;
+                filtered.forEach((sch) => {
+                    const exists = appState.records.some(
+                        (r) => r.tanggal_uji === sch.date && r.tuk.toLowerCase() === String(sch.tuk || '').trim().toLowerCase()
+                    );
+                    if (!exists && sch.tuk) {
+                        let hk = 0, ct = 0, bs = 0;
+                        if (Array.isArray(sch.schemes)) {
+                            sch.schemes.forEach((s) => {
+                                const n = (s.name || '').toLowerCase();
+                                if (n.includes('housekeeper')) hk += parseInt(s.asesi, 10) || 0;
+                                else if (n.includes('caretaker')) ct += parseInt(s.asesi, 10) || 0;
+                                else if (n.includes('babysitter')) bs += parseInt(s.asesi, 10) || 0;
+                            });
+                        }
+                        const nextNo = appState.records.reduce((m, x) => Math.max(m, Number(x.no_urut) || 0), 0) + 1;
+                        appState.records.unshift(computeDerivedFields({
+                            id_berkas: generateIdBerkas(sch.date || getIsoOffsetDate(0), nextNo),
+                            no_urut: nextNo,
+                            tanggal_uji: sch.date || getIsoOffsetDate(0),
+                            tuk: String(sch.tuk).trim(),
+                            asesor: Array.isArray(sch.assessors) ? sch.assessors.join(', ') : '',
+                            housekeeper: hk,
+                            caretaker: ct,
+                            babysitter: bs,
+                            kelengkapan: { ktp: false, foto: false, sk: false, serlok: false },
+                            catatan_kurang: '',
+                            tgl_datang: '',
+                            tgl_arsip: '',
+                            penanggung_jawab: appState.masterPics[0]?.name || ''
+                        }));
+                        addedCount++;
+                    }
+                });
+
+                if (addedCount > 0) {
+                    await persistData(true);
+                    renderAllViews();
+                }
+                if (showNotif) {
+                    showToast(
+                        addedCount > 0
+                            ? `Berhasil menarik ${addedCount} jadwal UJK baru ke Register MUK.`
+                            : 'Tidak ada jadwal baru untuk tanggal tersebut.',
+                        addedCount > 0 ? 'success' : 'info'
+                    );
+                }
+            } catch (err) {
+                if (showNotif) showToast('Gagal menarik jadwal UJK: ' + err.message, 'error');
+            } finally {
+                if (icon) icon.classList.remove('fa-spin');
+            }
+        }
+
+        function populateJadwalReferenceDropdowns() {
+            const tukSel = document.getElementById('select-tuk-from-jadwal');
+            if (tukSel) {
+                tukSel.innerHTML = `<option value="">-- Pilih Cepat TUK / Jadwal UJK --</option>` +
+                    jadwalRefList.map((s, idx) => `<option value="${idx}">${escapeHtml(s.tuk)} (${escapeHtml(formatDisplayDateDDMMYYYY(s.date))})</option>`).join('');
+            }
+            const asrSel = document.getElementById('select-asesor-from-jadwal');
+            if (asrSel) {
+                const names = new Set();
+                jadwalRefList.forEach((s) => (s.assessors || []).forEach((a) => names.add(a)));
+                asrSel.innerHTML = `<option value="">-- Pilih Cepat Asesor Kompetensi --</option>` +
+                    Array.from(names).sort().map((n) => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+            }
+        }
+
+        function handleBarcodeScanKey(e) {
+            if (e.key !== 'Enter') return;
+            e.preventDefault();
+            const raw = (e.target.value || '').trim();
+            if (!raw) return;
+            const match = raw.match(/MUK-\d{8}-\d+/i);
+            const idFound = match ? match[0].toUpperCase() : raw;
+            const searchInp = document.getElementById('filter-search');
+            if (searchInp) searchInp.value = idFound;
+            renderRegisterTable();
+            const rec = appState.records.find((r) => r.id_berkas.toUpperCase() === idFound);
+            if (rec) openFormModal(rec.id_berkas);
+        }
+
+        async function openQrCameraScanner() {
+            const modal = document.getElementById('qr-scanner-modal');
+            const video = document.getElementById('qr-scanner-video');
+            const status = document.getElementById('qr-scanner-status');
+            if (!modal || !video) return;
+
+            modal.classList.remove('hidden');
+            if (status) status.textContent = 'Membuka kamera belakang...';
+
+            try {
+                qrCameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+                video.srcObject = qrCameraStream;
+
+                if ('BarcodeDetector' in window) {
+                    const detector = new BarcodeDetector({ formats: ['qr_code', 'code_128'] });
+                    if (status) status.textContent = 'Arahkan kamera ke QR Code label MUK...';
+                    qrScanInterval = setInterval(async () => {
+                        try {
+                            const codes = await detector.detect(video);
+                            if (codes && codes.length > 0) {
+                                const val = codes[0].rawValue || '';
+                                const match = val.match(/MUK-\d{8}-\d+/i);
+                                const idFound = match ? match[0].toUpperCase() : val.trim();
+                                closeQrCameraScanner();
+                                const searchInp = document.getElementById('filter-search');
+                                if (searchInp) searchInp.value = idFound;
+                                renderRegisterTable();
+                                const rec = appState.records.find((r) => r.id_berkas.toUpperCase() === idFound);
+                                if (rec) openFormModal(rec.id_berkas);
+                                showToast(`QR Terbaca: ${idFound}`, 'success');
+                            }
+                        } catch (err) {}
+                    }, 500);
+                } else if (status) {
+                    status.textContent = 'Browser ini tidak mendukung BarcodeDetector otomatis. Gunakan kamera bawaan HP untuk memindai QR.';
+                }
+            } catch (err) {
+                if (status) status.textContent = 'Izin kamera ditolak atau tidak tersedia: ' + err.message;
+            }
+        }
+
+        function closeQrCameraScanner() {
+            if (qrScanInterval) {
+                clearInterval(qrScanInterval);
+                qrScanInterval = null;
+            }
+            if (qrCameraStream) {
+                qrCameraStream.getTracks().forEach((t) => t.stop());
+                qrCameraStream = null;
+            }
+            document.getElementById('qr-scanner-modal')?.classList.add('hidden');
+        }
+
+        /* =====================================================================
+           7. CETAK LABEL QR CODE & CEKLIS KELENGKAPAN
+        ===================================================================== */
+        function buildMukQrPayloadText(r) {
+            const lines = [
+                'ARSIP BERKAS MUK - LSP RKI',
+                `ID Berkas : ${r.id_berkas}`,
+                `Nama TUK  : ${r.tuk || '-'}`,
+                `Tgl Uji   : ${formatDisplayDateDDMMYYYY(r.tanggal_uji)}`,
+                `Asesor    : ${r.asesor || '-'}`,
+                `Skema     : HK ${r.housekeeper || 0} | CT ${r.caretaker || 0} | BS ${r.babysitter || 0}`,
+                `Total     : ${r.total_asesi || 0} Asesi`,
+                `Status    : ${r.status_arsip || '-'}`
+            ];
+            return lines.join('\n');
+        }
+
+        function openSingleBarcodePreview(idBerkas) {
+            const r = appState.records.find((x) => x.id_berkas === idBerkas);
+            if (!r) return;
+            currentLabelRecords = [r];
+            refreshCurrentLabelPreview();
+            document.getElementById('barcode-modal')?.classList.remove('hidden');
+        }
+
+        function openBulkBarcodePreview() {
+            const chosen = selectedRowIds.size > 0
+                ? appState.records.filter((r) => selectedRowIds.has(r.id_berkas))
+                : getFilteredRecords();
+            if (chosen.length === 0) {
+                showToast('Tidak ada berkas untuk dicetak labelnya.', 'warning');
+                return;
+            }
+            currentLabelRecords = chosen;
+            refreshCurrentLabelPreview();
+            document.getElementById('barcode-modal')?.classList.remove('hidden');
+        }
+
+        function refreshCurrentLabelPreview() {
+            const grid = document.getElementById('barcode-preview-grid');
+            const mode = document.getElementById('label-code-mode')?.value || 'qr_only';
+            if (!grid) return;
+
+            grid.innerHTML = currentLabelRecords.map((r, idx) => `
+                <div class="sticker-label-card border border-[#CBD5E1] rounded-2xl p-3.5 bg-[#FFFFFF] flex items-center justify-between gap-3">
+                    <div class="min-w-0 space-y-1">
+                        <div class="text-[10px] font-black uppercase tracking-wider text-[#E11D48]">LSP RATU KOMPETENSI INDONESIA</div>
+                        <div class="font-mono text-sm font-black text-[#0F172A]">#${r.no_urut} • ${escapeHtml(r.id_berkas)}</div>
+                        <div class="text-xs font-extrabold text-[#0F172A] truncate">${escapeHtml(r.tuk)}</div>
+                        <div class="text-[11px] text-[#475569]">Uji: ${escapeHtml(formatDisplayDateDDMMYYYY(r.tanggal_uji))} • Asesor: ${escapeHtml(r.asesor || '-')}</div>
+                        <div class="text-[10px] font-bold text-[#334155]">HK: ${r.housekeeper || 0} | CT: ${r.caretaker || 0} | BS: ${r.babysitter || 0} • Total: ${r.total_asesi} Asesi</div>
+                        ${mode === 'qr_and_barcode' ? `<svg id="label-barcode-${idx}" class="mt-1 max-w-full h-10"></svg>` : ''}
+                    </div>
+                    <div id="label-qr-${idx}" class="w-28 h-28 shrink-0 flex items-center justify-center bg-[#FFFFFF] p-1 border border-[#E2E8F0] rounded-xl"></div>
+                </div>`).join('');
+
+            currentLabelRecords.forEach((r, idx) => {
+                const qrBox = document.getElementById(`label-qr-${idx}`);
+                if (qrBox && typeof QRCode !== 'undefined') {
+                    new QRCode(qrBox, {
+                        text: buildMukQrPayloadText(r),
+                        width: 102,
+                        height: 102,
+                        correctLevel: QRCode.CorrectLevel.M
+                    });
+                }
+                if (mode === 'qr_and_barcode' && typeof JsBarcode !== 'undefined') {
+                    const svgEl = document.getElementById(`label-barcode-${idx}`);
+                    if (svgEl) {
+                        JsBarcode(svgEl, r.id_berkas, { format: 'CODE128', width: 1.3, height: 34, displayValue: false, margin: 0 });
+                    }
+                }
+            });
+        }
+
+        function closeBarcodeModal() {
+            document.getElementById('barcode-modal')?.classList.add('hidden');
+        }
+
+        /* =====================================================================
+           8. REKAP BULANAN, EKSPOR/IMPOR CSV & JSON, MASTER PIC, PWA INSTALL
+        ===================================================================== */
+        function renderMonthlyRecap() {
+            const picker = document.getElementById('rekap-month-picker');
+            if (picker && !picker.value) picker.value = getIsoOffsetDate(0).slice(0, 7);
+            const ym = picker?.value || getIsoOffsetDate(0).slice(0, 7);
+            const list = appState.records.filter((r) => String(r.tanggal_uji || '').startsWith(ym));
+
+            let totalAsesi = 0, hk = 0, ct = 0, bs = 0, sudah = 0, belum = 0;
+            let sumProcessDays = 0, countProcessDays = 0;
+            const byTuk = {};
+            const byAsesor = {};
+
+            list.forEach((r) => {
+                const asesi = Number(r.total_asesi) || 0;
+                const isArchived = r.status_arsip === 'Sudah Terarsip';
+                totalAsesi += asesi;
+                hk += Number(r.housekeeper) || 0;
+                ct += Number(r.caretaker) || 0;
+                bs += Number(r.babysitter) || 0;
+                if (isArchived) sudah++;
+                else belum++;
+
+                if (typeof r.lama_proses_hari === 'number' && !isNaN(r.lama_proses_hari)) {
+                    sumProcessDays += r.lama_proses_hari;
+                    countProcessDays++;
+                }
+
+                const tukKey = r.tuk || 'Tanpa Nama TUK';
+                if (!byTuk[tukKey]) byTuk[tukKey] = { count: 0, asesi: 0, archived: 0 };
+                byTuk[tukKey].count++;
+                byTuk[tukKey].asesi += asesi;
+                if (isArchived) byTuk[tukKey].archived++;
+
+                const asesorNames = String(r.asesor || '-')
+                    .split(',')
+                    .map((s) => s.trim())
+                    .filter(Boolean);
+                (asesorNames.length ? asesorNames : ['-']).forEach((aName) => {
+                    if (!byAsesor[aName]) byAsesor[aName] = { count: 0, asesi: 0, archived: 0 };
+                    byAsesor[aName].count++;
+                    byAsesor[aName].asesi += asesi;
+                    if (isArchived) byAsesor[aName].archived++;
+                });
+            });
+
+            document.getElementById('rekap-total-paket').textContent = list.length;
+            document.getElementById('rekap-total-asesi').textContent = `${totalAsesi} Total Asesi`;
+            document.getElementById('rekap-skema-hk').textContent = hk;
+            document.getElementById('rekap-skema-ct').textContent = ct;
+            document.getElementById('rekap-skema-bs').textContent = bs;
+            document.getElementById('rekap-sudah-arsip').textContent = sudah;
+            document.getElementById('rekap-belum-arsip').textContent = belum;
+            document.getElementById('rekap-avg-days').textContent = countProcessDays > 0
+                ? `${(sumProcessDays / countProcessDays).toFixed(1)} Hari`
+                : '- Hari';
+
+            const tukBody = document.getElementById('rekap-tuk-tbody');
+            if (tukBody) {
+                const entries = Object.entries(byTuk);
+                tukBody.innerHTML = entries.length === 0
+                    ? `<tr><td colspan="4" class="py-6 text-center text-[#64748B]">Belum ada data pada bulan ini.</td></tr>`
+                    : entries.map(([name, d]) => `
+                        <tr>
+                            <td class="py-2.5 px-3 font-bold text-[#0F172A]">${escapeHtml(name)}</td>
+                            <td class="py-2.5 px-3 text-center font-mono">${d.count}</td>
+                            <td class="py-2.5 px-3 text-center font-mono font-bold">${d.asesi}</td>
+                            <td class="py-2.5 px-3 text-center font-mono text-[#059669] font-bold">${d.archived}/${d.count}</td>
+                        </tr>`).join('');
+            }
+
+            const asrBody = document.getElementById('rekap-asesor-tbody');
+            if (asrBody) {
+                const entries = Object.entries(byAsesor);
+                asrBody.innerHTML = entries.length === 0
+                    ? `<tr><td colspan="4" class="py-6 text-center text-[#64748B]">Belum ada data pada bulan ini.</td></tr>`
+                    : entries.map(([name, d]) => `
+                        <tr>
+                            <td class="py-2.5 px-3 font-bold text-[#0F172A]">${escapeHtml(name)}</td>
+                            <td class="py-2.5 px-3 text-center font-mono">${d.count}</td>
+                            <td class="py-2.5 px-3 text-center font-mono font-bold">${d.asesi}</td>
+                            <td class="py-2.5 px-3 text-center font-mono text-[#059669] font-bold">${d.archived}/${d.count}</td>
+                        </tr>`).join('');
+            }
+        }
+
+        function printMonthlyRecap() {
+            const ym = document.getElementById('rekap-month-picker')?.value || getIsoOffsetDate(0).slice(0, 7);
+            const list = appState.records.filter((r) => String(r.tanggal_uji || '').startsWith(ym));
+            const mount = document.getElementById('print-mount-area');
+            if (!mount) return;
+            if (list.length === 0) {
+                showToast('Tidak ada data pada bulan tersebut untuk dicetak.', 'warning');
+                return;
+            }
+            mount.innerHTML = `
+                <div style="font-family:Arial,sans-serif; color:#000000;">
+                    <h2 style="font-size:15px; font-weight:900; margin:0 0 4px 0;">REKAPITULASI BULANAN ARSIP BERKAS MUK (${escapeHtml(ym)})</h2>
+                    <div style="font-size:11px; margin-bottom:10px;">LSP Pekerja Domestik Ratu Kompetensi Indonesia • Total Paket: <strong>${list.length} Berkas</strong></div>
+                    <table style="width:100%; border-collapse:collapse; font-size:11px;">
+                        <thead>
+                            <tr style="background:#F1F5F9;">
+                                <th style="border:1px solid #000; padding:6px;">ID Berkas</th>
+                                <th style="border:1px solid #000; padding:6px;">Tgl Uji</th>
+                                <th style="border:1px solid #000; padding:6px;">TUK</th>
+                                <th style="border:1px solid #000; padding:6px;">Asesor</th>
+                                <th style="border:1px solid #000; padding:6px; text-align:center;">Total Asesi</th>
+                                <th style="border:1px solid #000; padding:6px;">Status Arsip</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${list.map((r) => `
+                                <tr>
+                                    <td style="border:1px solid #000; padding:6px;">${escapeHtml(r.id_berkas)}</td>
+                                    <td style="border:1px solid #000; padding:6px;">${escapeHtml(formatDisplayDateDDMMYYYY(r.tanggal_uji))}</td>
+                                    <td style="border:1px solid #000; padding:6px;">${escapeHtml(r.tuk)}</td>
+                                    <td style="border:1px solid #000; padding:6px;">${escapeHtml(r.asesor || '-')}</td>
+                                    <td style="border:1px solid #000; padding:6px; text-align:center;">${r.total_asesi}</td>
+                                    <td style="border:1px solid #000; padding:6px;">${escapeHtml(r.status_arsip)}</td>
+                                </tr>`).join('')}
+                        </tbody>
+                    </table>
+                </div>`;
+            triggerSafePrintMount();
+        }
+
+        function exportMonthlyRecapCSV() {
+            const ym = document.getElementById('rekap-month-picker')?.value || getIsoOffsetDate(0).slice(0, 7);
+            const list = appState.records.filter((r) => String(r.tanggal_uji || '').startsWith(ym));
+            const headers = ['id_berkas', 'tanggal_uji', 'tuk', 'asesor', 'housekeeper', 'caretaker', 'babysitter', 'total_asesi', 'status_arsip', 'tgl_datang', 'tgl_arsip', 'penanggung_jawab'];
+            const rows = [headers.join(',')].concat(
+                list.map((r) => headers.map((h) => `"${String(r[h] ?? '').replace(/"/g, '""')}"`).join(','))
+            );
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' }));
+            a.download = `Rekap_Bulanan_Arsip_MUK_${ym}.csv`;
+            a.click();
+        }
+
+        function exportToCSV() {
+            const headers = ['id_berkas', 'no_urut', 'tanggal_uji', 'tuk', 'asesor', 'housekeeper', 'caretaker', 'babysitter', 'total_asesi', 'ktp', 'foto', 'sk', 'serlok', 'catatan_kurang', 'tgl_datang', 'tgl_arsip', 'penanggung_jawab', 'status_arsip'];
+            const rows = [headers.join(',')].concat(
+                appState.records.map((r) => {
+                    const flat = {
+                        ...r,
+                        ktp: r.kelengkapan?.ktp ? 1 : 0,
+                        foto: r.kelengkapan?.foto ? 1 : 0,
+                        sk: r.kelengkapan?.sk ? 1 : 0,
+                        serlok: r.kelengkapan?.serlok ? 1 : 0
+                    };
+                    return headers.map((h) => `"${String(flat[h] ?? '').replace(/"/g, '""')}"`).join(',');
+                })
+            );
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' }));
+            a.download = `Register_Arsip_MUK_${getIsoOffsetDate(0)}.csv`;
+            a.click();
+        }
+
+        function exportToJSON() {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' }));
+            a.download = `Backup_Arsip_MUK_${getIsoOffsetDate(0)}.json`;
+            a.click();
+        }
+
+        function parseCsvLine(line) {
+            const result = [];
+            let cur = '';
+            let inQuotes = false;
+            for (let i = 0; i < line.length; i++) {
+                const ch = line[i];
+                if (ch === '"') {
+                    if (inQuotes && line[i + 1] === '"') {
+                        cur += '"';
+                        i++;
+                    } else {
+                        inQuotes = !inQuotes;
+                    }
+                } else if (ch === ',' && !inQuotes) {
+                    result.push(cur);
+                    cur = '';
+                } else {
+                    cur += ch;
+                }
+            }
+            result.push(cur);
+            return result;
+        }
+
+        function handleImportFile(event) {
+            const file = event.target?.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                try {
+                    const raw = String(e.target.result || '');
+                    const lowerName = file.name.toLowerCase();
+                    if (lowerName.endsWith('.json')) {
+                        const parsed = JSON.parse(raw);
+                        if (Array.isArray(parsed.records)) {
+                            appState.records = parsed.records.map(computeDerivedFields);
+                            await persistData(true);
+                            renderAllViews();
+                            showToast('Backup JSON berhasil diimpor.', 'success');
+                        }
+                    } else if (lowerName.endsWith('.csv')) {
+                        const lines = raw.split(/\r?\n/).filter((l) => l.trim().length > 0);
+                        if (lines.length < 2) throw new Error('File CSV kosong.');
+                        const headers = parseCsvLine(lines[0]).map((h) => h.trim());
+                        const imported = [];
+                        for (let i = 1; i < lines.length; i++) {
+                            const cols = parseCsvLine(lines[i]);
+                            const rowObj = {};
+                            headers.forEach((h, idx) => { rowObj[h] = (cols[idx] || '').trim(); });
+                            if (!rowObj.tuk && !rowObj.id_berkas) continue;
+                            imported.push(computeDerivedFields({
+                                id_berkas: rowObj.id_berkas || generateIdBerkas(rowObj.tanggal_uji, i),
+                                no_urut: parseInt(rowObj.no_urut, 10) || i,
+                                tanggal_uji: rowObj.tanggal_uji || getIsoOffsetDate(0),
+                                tuk: rowObj.tuk || '',
+                                asesor: rowObj.asesor || '',
+                                housekeeper: rowObj.housekeeper || 0,
+                                caretaker: rowObj.caretaker || 0,
+                                babysitter: rowObj.babysitter || 0,
+                                kelengkapan: {
+                                    ktp: rowObj.ktp === '1' || rowObj.ktp === 'true',
+                                    foto: rowObj.foto === '1' || rowObj.foto === 'true',
+                                    sk: rowObj.sk === '1' || rowObj.sk === 'true',
+                                    serlok: rowObj.serlok === '1' || rowObj.serlok === 'true'
+                                },
+                                catatan_kurang: rowObj.catatan_kurang || '',
+                                tgl_datang: rowObj.tgl_datang || '',
+                                tgl_arsip: rowObj.tgl_arsip || '',
+                                penanggung_jawab: rowObj.penanggung_jawab || ''
+                            }));
+                        }
+                        if (imported.length > 0) {
+                            appState.records = imported;
+                            await persistData(true);
+                            renderAllViews();
+                            showToast(`${imported.length} berkas MUK berhasil diimpor dari CSV.`, 'success');
+                        }
+                    }
+                } catch (err) {
+                    showToast('Gagal mengimpor file: ' + err.message, 'error');
+                } finally {
+                    event.target.value = '';
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function renderMasterPicList() {
+            const listEl = document.getElementById('master-pic-list');
+            const badge = document.getElementById('master-pic-count-badge');
+            const pics = appState.masterPics || [];
+            if (badge) badge.textContent = `${pics.length} PIC Terdaftar`;
+            if (listEl) {
+                listEl.innerHTML = pics.map((p, idx) => `
+                    <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-3 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="text-xs font-extrabold text-[#0F172A] truncate">${escapeHtml(p.name)}</div>
+                            <div class="text-[11px] font-mono text-[#64748B] truncate">${escapeHtml(p.phone || 'Belum ada No. WA')}</div>
+                        </div>
+                        <button type="button" onclick="deleteMasterPic(${idx})" class="w-7 h-7 rounded-lg bg-[#FEF2F2] text-[#DC2626] flex items-center justify-center text-xs cursor-pointer">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>`).join('');
+            }
+            const skInp = document.getElementById('wa-staff-sk-input');
+            const serlokInp = document.getElementById('wa-staff-serlok-input');
+            if (skInp) skInp.value = appState.staffWa?.sk || '';
+            if (serlokInp) serlokInp.value = appState.staffWa?.serlok || '';
+
+            const modeSel = document.getElementById('setting-storage-mode');
+            const urlInp = document.getElementById('setting-gas-url');
+            if (modeSel) modeSel.value = appState.storage?.mode || 'gas';
+            if (urlInp) urlInp.value = LOCKED_MUK_GAS_URL;
+        }
+
+        function addMasterPic(e) {
+            e.preventDefault();
+            const name = (document.getElementById('new-master-pic-name')?.value || '').trim();
+            const phone = (document.getElementById('new-master-pic-phone')?.value || '').trim();
+            if (!name) return;
+            appState.masterPics.push({ name, phone });
+            saveLocalOnly();
+            document.getElementById('new-master-pic-name').value = '';
+            document.getElementById('new-master-pic-phone').value = '';
+            renderMasterPicList();
+            showToast(`PIC "${name}" berhasil ditambahkan.`, 'success');
+        }
+
+        function deleteMasterPic(idx) {
+            appState.masterPics.splice(idx, 1);
+            saveLocalOnly();
+            renderMasterPicList();
+        }
+
+        function saveStaffWaNumbers() {
+            appState.staffWa.sk = (document.getElementById('wa-staff-sk-input')?.value || '').trim();
+            appState.staffWa.serlok = (document.getElementById('wa-staff-serlok-input')?.value || '').trim();
+            saveLocalOnly();
+            showToast('Nomor WhatsApp staf SK & Serlok berhasil disimpan.', 'success');
+        }
+
+        function handleStorageModeChange() {
+            appState.storage.mode = document.getElementById('setting-storage-mode')?.value || 'gas';
+            saveLocalOnly();
+        }
+
+        function saveStorageSettings() {
+            handleStorageModeChange();
+            showToast('Pengaturan penyimpanan disimpan.', 'success');
+        }
+
+        function saveMukAuthCredentials() {
+            const u = (document.getElementById('muk-auth-new-user')?.value || '').trim();
+            const p = (document.getElementById('muk-auth-new-pass')?.value || '').trim();
+            if (!u || !p) {
+                showToast('Isi username baru dan sandi baru.', 'warning');
+                return;
+            }
+            appState.auth.username = u;
+            appState.auth.password = p;
+            saveLocalOnly();
+            showToast('Akun login Admin MUK diperbarui.', 'success');
+        }
+
+        async function resetDemoSampleData() {
+            appState.records = getDefaultSampleRecords();
+            await persistData(true);
+            renderAllViews();
+            showToast('Data contoh register dimuat ulang.', 'info');
+        }
+
+        function setupDynamicPwaManifest() {
+            try {
+                const baseHref = window.location.href.split('?')[0];
+                const manifest = {
+                    name: 'Sistem Pemantau Arsip Berkas MUK',
+                    short_name: 'Arsip MUK',
+                    start_url: baseHref,
+                    display: 'standalone',
+                    background_color: '#F4F6FA',
+                    theme_color: '#E11D48',
+                    icons: [
+                        { src: 'archive_86332.ico', sizes: '192x192', type: 'image/x-icon' },
+                        { src: 'archive_86332.ico', sizes: '512x512', type: 'image/x-icon' }
+                    ]
+                };
+                const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+                const link = document.getElementById('pwa-manifest-link');
+                if (link) link.href = URL.createObjectURL(blob);
+            } catch (e) {}
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+        });
+
+        async function triggerInstallAppPrompt() {
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                await deferredInstallPrompt.userChoice;
+                deferredInstallPrompt = null;
+            } else {
+                document.getElementById('install-guide-modal')?.classList.remove('hidden');
+            }
+        }
+
+        function closeInstallGuideModal() {
+            document.getElementById('install-guide-modal')?.classList.add('hidden');
+        }
+
+        function renderAllViews() {
+            const rekapPicker = document.getElementById('rekap-month-picker');
+            if (rekapPicker && !rekapPicker.value) {
+                rekapPicker.value = getIsoOffsetDate(0).slice(0, 7);
+            }
+            renderSummaryCards();
+            renderRegisterTable();
+            renderMonthlyRecap();
+            renderMasterPicList();
+        }
+
+        function handleInitialScanQueryParam() {
+            const params = new URLSearchParams(window.location.search);
+            const scanId = (params.get('scan') || '').trim().toUpperCase();
+            if (!scanId) return;
+            const searchInp = document.getElementById('filter-search');
+            if (searchInp) searchInp.value = scanId;
+            renderRegisterTable();
+            const found = appState.records.find((r) => r.id_berkas.toUpperCase() === scanId);
+            if (found) openFormModal(found.id_berkas);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            setupDynamicPwaManifest();
+            loadAppData();
+            checkMukAuthSession();
+            const rekapPicker = document.getElementById('rekap-month-picker');
+            if (rekapPicker) rekapPicker.value = getIsoOffsetDate(0).slice(0, 7);
+            renderAllViews();
+            handleInitialScanQueryParam();
+            pullFromGoogleAppsScript(false);
+        });
+    </script>
+</body>
+</html>
