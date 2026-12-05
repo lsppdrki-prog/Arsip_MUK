@@ -331,7 +331,7 @@
 
                 <div>
                     <label class="block text-[11px] font-bold text-[#334155] mb-1">PIC / Penanggung Jawab</label>
-                    <input type="text" id="field-pic" placeholder="Nama PIC" class="w-full h-9 bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-3 text-xs font-bold">
+                    <select id="field-pic" class="w-full h-9 bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-3 text-xs font-bold text-[#0F172A] focus:outline-none focus:border-[#E11D48]"></select>
                 </div>
 
                 <div class="flex items-center justify-between bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-3 py-2 text-xs">
@@ -888,6 +888,26 @@
             document.getElementById('preview-status-badge').textContent = d.status_arsip;
         }
 
+        function populatePicDropdown(selectedName = '') {
+            const picSelect = document.getElementById('field-pic');
+            if (!picSelect) return;
+
+            const picNames = (appState.masterPics || [])
+                .map((p) => (typeof p === 'string' ? p : p.name))
+                .filter(Boolean);
+
+            const trimmedSelected = (selectedName || '').trim();
+            if (trimmedSelected && !picNames.includes(trimmedSelected)) {
+                picNames.unshift(trimmedSelected);
+            }
+
+            picSelect.innerHTML = `<option value="">-- Pilih PIC --</option>` + picNames
+                .map((name) => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`)
+                .join('');
+
+            picSelect.value = trimmedSelected;
+        }
+
         function openFormModal(editId = '') {
             const title = document.getElementById('form-modal-title');
             const origEl = document.getElementById('edit-record-original-id');
@@ -914,10 +934,11 @@
                 document.getElementById('field-catatan-kurang').value = r.catatan_kurang || '';
                 document.getElementById('field-tgl-datang').value = r.tgl_datang || '';
                 document.getElementById('field-tgl-arsip').value = r.tgl_arsip || '';
-                document.getElementById('field-pic').value = r.penanggung_jawab || '';
+                populatePicDropdown(r.penanggung_jawab || '');
             } else {
                 const nextNo = appState.records.reduce((m, x) => Math.max(m, Number(x.no_urut) || 0), 0) + 1;
                 const today = getIsoOffsetDate(0);
+                const defaultPic = appState.masterPics[0]?.name || '';
                 title.textContent = 'Catat Berkas MUK Baru';
                 origEl.value = '';
                 deleteBtn?.classList.add('hidden');
@@ -933,7 +954,7 @@
                 document.getElementById('field-catatan-kurang').value = '';
                 document.getElementById('field-tgl-datang').value = today;
                 document.getElementById('field-tgl-arsip').value = '';
-                document.getElementById('field-pic').value = appState.masterPics[0]?.name || '';
+                populatePicDropdown(defaultPic);
             }
             updateFormLivePreview();
             document.getElementById('form-modal')?.classList.remove('hidden');
