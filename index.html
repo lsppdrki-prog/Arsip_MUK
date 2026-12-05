@@ -50,8 +50,8 @@
                     <div class="min-w-0">
                         <h1 class="text-sm font-black text-[#0F172A] tracking-tight truncate">Arsip Berkas MUK</h1>
                         <div class="flex items-center gap-1.5 text-[10px] font-bold text-[#059669]">
-                            <span class="w-1.5 h-1.5 rounded-full bg-[#059669]"></span>
-                            <span id="sync-status-label">Cloud Terhubung</span>
+                            <span id="sync-status-dot" class="w-1.5 h-1.5 rounded-full bg-[#059669]"></span>
+                            <span id="sync-status-label">Auto-Sinkron Aktif</span>
                         </div>
                     </div>
                 </div>
@@ -193,12 +193,12 @@
         <section id="panel-settings" class="hidden space-y-3.5">
             <div class="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-4 shadow-2xs space-y-3">
                 <div>
-                    <h2 class="text-sm font-black text-[#0F172A]">Sinkronisasi Data Cloud</h2>
-                    <p id="cloud-last-sync" class="text-[11px] text-[#64748B]">Tarik jadwal otomatis menyesuaikan bulan filter aktif.</p>
+                    <h2 class="text-sm font-black text-[#0F172A]">Sinkronisasi Otomatis Cloud</h2>
+                    <p id="cloud-last-sync" class="text-[11px] text-[#64748B]">Data berkas dan jadwal UJK disinkronkan otomatis setiap 30 detik dan saat aplikasi dibuka.</p>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <button type="button" onclick="syncStorageNow(true)" class="h-10 rounded-xl bg-[#0F172A] text-[#FFFFFF] text-xs font-extrabold cursor-pointer">
-                        <i class="fa-solid fa-arrows-rotate mr-1"></i> Tarik & Sinkron
+                        <i class="fa-solid fa-arrows-rotate mr-1"></i> Sinkron Paksa
                     </button>
                     <button type="button" onclick="importFromJadwalAppsScript(true)" class="h-10 rounded-xl bg-[#334155] text-[#FFFFFF] text-xs font-extrabold cursor-pointer">
                         <i class="fa-solid fa-cloud-arrow-down mr-1"></i> Tarik Jadwal UJK
@@ -360,8 +360,11 @@
         const MUK_STORAGE_KEY = 'lsp_arsip_berkas_muk_v1';
         const LOCKED_MUK_GAS_URL = 'https://script.google.com/macros/s/AKfycbwm1Ytnirup9JNS0DRgPj-PJWA1hQfkoDa4ln8kgMkFwBtczEfescAaeIfwE0gNRfpumQ/exec';
         const JADWAL_GAS_URL = 'https://script.google.com/macros/s/AKfycbynAEXprD9A4bOnbVtbgPeBX7HWbI2tQpNDRDLBosIY8w8TkRrmkd_GaSwbKX5cPA/exec';
+        const AUTO_SYNC_INTERVAL_MS = 30000;
 
         let activeStatusFilter = 'all';
+        let isSyncInProgress = false;
+        let autoSyncTimerId = null;
 
         let appState = {
             updatedAt: 0,
@@ -441,6 +444,23 @@
             };
         }
 
+        function setSyncIndicator(state, text) {
+            const dot = document.getElementById('sync-status-dot');
+            const lbl = document.getElementById('sync-status-label');
+            const icon = document.getElementById('sync-btn-icon');
+            if (lbl && text) lbl.textContent = text;
+            if (dot) {
+                dot.className = state === 'syncing'
+                    ? 'w-1.5 h-1.5 rounded-full bg-[#D97706] animate-pulse'
+                    : state === 'error'
+                        ? 'w-1.5 h-1.5 rounded-full bg-[#DC2626]'
+                        : 'w-1.5 h-1.5 rounded-full bg-[#059669]';
+            }
+            if (icon) {
+                icon.classList.toggle('fa-spin', state === 'syncing');
+            }
+        }
+
         function saveLocalOnly() {
             try {
                 appState.updatedAt = Date.now();
@@ -512,14 +532,20 @@
                     data = await fetchMukJsonp(LOCKED_MUK_GAS_URL);
                 }
                 if (data && data.ok && Array.isArray(data.records)) {
-                    appState.records = data.records.map(computeDerivedFields);
-                    saveLocalOnly();
-                    renderAllViews();
-                    const lbl = document.getElementById('sync-status-label');
-                    if (lbl) lbl.textContent = `Tersinkron ${new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}`;
+                    const incoming = data.records.map(computeDerivedFields);
+                    const prevJson = JSON.stringify(appState.records);
+                    const nextJson = JSON.stringify(incoming);
+                    if (prevJson !== nextJson) {
+                        appState.records = incoming;
+                        saveLocalOnly();
+                        renderAllViews();
+                    }
+                    const jam = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+                    setSyncIndicator('idle', `Auto-Sinkron ${jam}`);
                     if (showNotif) showToast(`Data tersinkron (${appState.records.length} berkas).`, 'success');
                 }
             } catch (err) {
+                setSyncIndicator('error', 'Mode Offline');
                 if (showNotif) showToast('Gagal sinkron: ' + err.message, 'error');
             }
         }
@@ -537,16 +563,55 @@
 
         async function persistData() {
             saveLocalOnly();
+            setSyncIndicator('syncing', 'Menyimpan...');
             await pushToGoogleAppsScript();
+            const jam = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+            setSyncIndicator('idle', `Auto-Sinkron ${jam}`);
         }
 
         async function syncStorageNow(manual = true) {
-            const icon = document.getElementById('sync-btn-icon');
-            if (icon) icon.classList.add('fa-spin');
-            await pushToGoogleAppsScript();
-            await pullFromGoogleAppsScript(manual);
-            await importFromJadwalAppsScript(false);
-            if (icon) icon.classList.remove('fa-spin');
+            if (isSyncInProgress) return;
+            isSyncInProgress = true;
+            setSyncIndicator('syncing', 'Menyinkronkan...');
+            try {
+                if (manual) {
+                    await pushToGoogleAppsScript();
+                }
+                await pullFromGoogleAppsScript(manual);
+                await importFromJadwalAppsScript(false);
+            } finally {
+                isSyncInProgress = false;
+            }
+        }
+
+        function isModalOpen() {
+            const modal = document.getElementById('form-modal');
+            return Boolean(modal && !modal.classList.contains('hidden'));
+        }
+
+        function startAutoSyncEngine() {
+            if (autoSyncTimerId) clearInterval(autoSyncTimerId);
+
+            autoSyncTimerId = setInterval(() => {
+                if (document.hidden || isModalOpen() || isSyncInProgress) return;
+                syncStorageNow(false);
+            }, AUTO_SYNC_INTERVAL_MS);
+
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden && !isModalOpen()) {
+                    syncStorageNow(false);
+                }
+            });
+
+            window.addEventListener('focus', () => {
+                if (!isModalOpen()) {
+                    syncStorageNow(false);
+                }
+            });
+
+            window.addEventListener('online', () => {
+                syncStorageNow(false);
+            });
         }
 
         async function importFromJadwalAppsScript(showNotif = true) {
@@ -1064,8 +1129,8 @@
 
             loadAppData();
             renderAllViews();
-            await pullFromGoogleAppsScript(false);
-            await importFromJadwalAppsScript(false);
+            startAutoSyncEngine();
+            await syncStorageNow(false);
         });
     </script>
 </body>
