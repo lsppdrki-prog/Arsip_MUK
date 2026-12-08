@@ -15,6 +15,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
     <script>
+        if (typeof tailwind !== 'undefined') {
         tailwind.config = {
             theme: {
                 extend: {
@@ -24,6 +25,7 @@
                 }
             }
         };
+        }
     </script>
     <style>
         :root {
@@ -122,11 +124,10 @@
             <div class="flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3 min-w-0">
                     <div class="w-10 h-10 rounded-2xl bg-[#E11D48] text-[#FFFFFF] flex items-center justify-center shrink-0 shadow-xs">
-                        <img src="archive_86332.ico" alt="Ikon Arsip MUK" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" class="w-6 h-6 object-contain brightness-0 invert">
-                        <i class="fa-solid fa-folder-tree text-base hidden"></i>
+                        <i class="fa-solid fa-folder-tree text-base"></i>
                     </div>
                     <div class="min-w-0">
-                        <h1 class="text-[17px] font-extrabold text-[#0F172A] tracking-[-0.02em] leading-tight truncate">Arsip Berkas MUK</h1>
+                        <h1 class="text-[18px] font-extrabold text-[#0F172A] tracking-[-0.02em] leading-tight truncate">Arsip Berkas MUK</h1>
                         <p id="sync-status-label" class="text-[13px] font-medium text-[#475569] truncate">Sinkronisasi otomatis aktif</p>
                     </div>
                 </div>
@@ -161,36 +162,59 @@
         <!-- TAB 1: BERANDA & REGISTER BERKAS MUK -->
         <section id="panel-register" class="space-y-4">
 
-            <!-- Ringkasan Angka Utama -->
-            <div class="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-4">
-                <div class="flex items-baseline justify-between pb-3 border-b border-[#E2E8F0]">
+            <!-- Ringkasan Angka Utama & Komposisi Skema -->
+            <div class="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-4 space-y-3">
+                <div class="flex items-start justify-between gap-3 pb-3 border-b border-[#E2E8F0]">
                     <div>
                         <div class="text-[13px] font-semibold text-[#475569]">Total berkas periode ini</div>
-                        <div class="flex items-baseline gap-2 mt-0.5">
+                        <div class="flex items-baseline gap-2.5 mt-1">
                             <span id="stat-total" class="text-[28px] font-extrabold text-[#0F172A] tracking-[-0.03em] tabular-nums leading-none">0</span>
-                            <span id="stat-asesi" class="text-[14px] font-bold text-[#E11D48] tabular-nums">0 asesi</span>
+                            <span id="stat-asesi" class="text-[14px] font-bold text-[#E11D48] tabular-nums">0 total asesi</span>
                         </div>
                     </div>
-                    <button type="button" onclick="resetFilters()" class="tap-scale text-[13px] font-bold text-[#E11D48] py-1 px-2 rounded-lg hover:bg-[#FFF1F2] cursor-pointer">
+                    <button type="button" onclick="resetFilters()" class="tap-scale text-[13px] font-bold text-[#E11D48] py-1.5 px-2.5 rounded-lg hover:bg-[#FFF1F2] cursor-pointer">
                         Atur ulang
                     </button>
                 </div>
 
-                <div class="grid grid-cols-4 divide-x divide-[#E2E8F0] pt-3 text-center">
+                <!-- Ringkasan Asesi per Skema & Total Asesi -->
+                <div class="bg-[#F8FAFC] rounded-xl p-3 space-y-2">
+                    <div class="flex items-center justify-between text-[13px]">
+                        <span class="font-semibold text-[#475569]">Asesi per skema</span>
+                        <span id="stat-asesi-total-bar" class="font-extrabold text-[#0F172A] tabular-nums">Total: 0 asesi</span>
+                    </div>
+                    <div class="grid grid-cols-3 divide-x divide-[#E2E8F0] pt-2 border-t border-[#E2E8F0] text-center">
+                        <div class="px-1">
+                            <div class="text-[13px] font-semibold text-[#2563EB]">Housekeeper</div>
+                            <div id="stat-hk" class="text-[16px] font-extrabold text-[#0F172A] tabular-nums mt-0.5">0</div>
+                        </div>
+                        <div class="px-1">
+                            <div class="text-[13px] font-semibold text-[#059669]">Caretaker</div>
+                            <div id="stat-ct" class="text-[16px] font-extrabold text-[#0F172A] tabular-nums mt-0.5">0</div>
+                        </div>
+                        <div class="px-1">
+                            <div class="text-[13px] font-semibold text-[#E11D48]">Babysitter</div>
+                            <div id="stat-bs" class="text-[16px] font-extrabold text-[#0F172A] tabular-nums mt-0.5">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ringkasan Status Arsip -->
+                <div class="grid grid-cols-4 divide-x divide-[#E2E8F0] pt-1 text-center">
                     <div class="px-1">
-                        <div id="stat-kurang" class="text-[18px] font-extrabold text-[#E11D48] tabular-nums">0</div>
+                        <div id="stat-kurang" class="text-[16px] font-extrabold text-[#E11D48] tabular-nums">0</div>
                         <div class="text-[13px] font-medium text-[#475569]">Kurang</div>
                     </div>
                     <div class="px-1">
-                        <div id="stat-belum" class="text-[18px] font-extrabold text-[#0F172A] tabular-nums">0</div>
+                        <div id="stat-belum" class="text-[16px] font-extrabold text-[#0F172A] tabular-nums">0</div>
                         <div class="text-[13px] font-medium text-[#475569]">Belum</div>
                     </div>
                     <div class="px-1">
-                        <div id="stat-siap" class="text-[18px] font-extrabold text-[#D97706] tabular-nums">0</div>
+                        <div id="stat-siap" class="text-[16px] font-extrabold text-[#D97706] tabular-nums">0</div>
                         <div class="text-[13px] font-medium text-[#475569]">Siap</div>
                     </div>
                     <div class="px-1">
-                        <div id="stat-arsip" class="text-[18px] font-extrabold text-[#059669] tabular-nums">0</div>
+                        <div id="stat-arsip" class="text-[16px] font-extrabold text-[#059669] tabular-nums">0</div>
                         <div class="text-[13px] font-medium text-[#475569]">Terarsip</div>
                     </div>
                 </div>
@@ -237,7 +261,7 @@
             <div class="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-4 space-y-4">
                 <div class="flex items-center justify-between gap-3 pb-3 border-b border-[#E2E8F0]">
                     <div>
-                        <h2 class="text-[17px] font-extrabold text-[#0F172A] tracking-[-0.02em]">Rekap bulanan MUK</h2>
+                        <h2 class="text-[16px] font-extrabold text-[#0F172A] tracking-[-0.02em]">Rekap bulanan MUK</h2>
                         <p class="text-[13px] text-[#475569]">Ringkasan grafik berkas dan asesi</p>
                     </div>
                     <input type="month" id="rekap-month-picker" onchange="renderMonthlyRecap()" aria-label="Bulan rekap" class="h-10 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl px-3 text-[13px] font-bold text-[#0F172A] tabular-nums">
@@ -271,8 +295,8 @@
                     <div class="col-span-6 relative h-[140px] flex items-center justify-center">
                         <canvas id="chart-status-arsip"></canvas>
                         <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                            <span id="chart-arsip-pct" class="text-[18px] font-extrabold text-[#0F172A] tabular-nums leading-none">0%</span>
-                            <span class="text-[11px] font-semibold text-[#475569] mt-0.5">Terarsip</span>
+                            <span id="chart-arsip-pct" class="text-[16px] font-extrabold text-[#0F172A] tabular-nums leading-none">0%</span>
+                            <span class="text-[13px] font-semibold text-[#475569] mt-0.5">Terarsip</span>
                         </div>
                     </div>
                 </div>
@@ -291,15 +315,15 @@
                     <div class="grid grid-cols-3 divide-x divide-[#E2E8F0] bg-[#F8FAFC] rounded-xl py-2.5 text-center">
                         <div class="px-2">
                             <div class="text-[13px] font-semibold text-[#2563EB]">Housekeeper</div>
-                            <div id="rekap-hk" class="text-[17px] font-extrabold text-[#0F172A] tabular-nums mt-0.5">0</div>
+                            <div id="rekap-hk" class="text-[16px] font-extrabold text-[#0F172A] tabular-nums mt-0.5">0</div>
                         </div>
                         <div class="px-2">
                             <div class="text-[13px] font-semibold text-[#059669]">Caretaker</div>
-                            <div id="rekap-ct" class="text-[17px] font-extrabold text-[#0F172A] tabular-nums mt-0.5">0</div>
+                            <div id="rekap-ct" class="text-[16px] font-extrabold text-[#0F172A] tabular-nums mt-0.5">0</div>
                         </div>
                         <div class="px-2">
                             <div class="text-[13px] font-semibold text-[#E11D48]">Babysitter</div>
-                            <div id="rekap-bs" class="text-[17px] font-extrabold text-[#0F172A] tabular-nums mt-0.5">0</div>
+                            <div id="rekap-bs" class="text-[16px] font-extrabold text-[#0F172A] tabular-nums mt-0.5">0</div>
                         </div>
                     </div>
                 </div>
@@ -316,7 +340,7 @@
         <section id="panel-settings" class="hidden space-y-4">
             <div class="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-4 space-y-4">
                 <div>
-                    <h2 class="text-[17px] font-extrabold text-[#0F172A] tracking-[-0.02em]">Sinkronisasi data otomatis</h2>
+                    <h2 class="text-[16px] font-extrabold text-[#0F172A] tracking-[-0.02em]">Sinkronisasi data otomatis</h2>
                     <p id="cloud-last-sync" class="text-[14px] text-[#475569] mt-1 leading-relaxed">Aplikasi mengecek berkas dan jadwal baru setiap 45 detik di latar belakang. Notifikasi kecil hanya muncul apabila ada data baru yang masuk.</p>
                 </div>
 
@@ -380,7 +404,7 @@
 
             <div class="flex items-center justify-between pb-3 border-b border-[#E2E8F0]">
                 <div>
-                    <h3 id="form-modal-title" class="text-[17px] font-extrabold text-[#0F172A] tracking-[-0.02em]">Catat berkas MUK</h3>
+                    <h3 id="form-modal-title" class="text-[16px] font-extrabold text-[#0F172A] tracking-[-0.02em]">Catat berkas MUK</h3>
                     <p class="text-[13px] text-[#475569]">Perbarui kelengkapan dan status arsip</p>
                 </div>
                 <button type="button" onclick="closeFormModal()" aria-label="Tutup formulir" class="tap-scale w-9 h-9 rounded-full bg-[#F1F5F9] text-[#0F172A] flex items-center justify-center cursor-pointer">
@@ -489,7 +513,7 @@
                     </button>
                     <button type="button" id="btn-delete-berkas" onclick="deleteBerkasFromModal()" class="hidden tap-scale w-full h-11 rounded-xl bg-[#FFF1F2] active:bg-[#FFE4E6] text-[#DC2626] text-[13px] font-bold flex items-center justify-center gap-2 cursor-pointer">
                         <i class="fa-solid fa-trash-can"></i>
-                        <span>Hapus berkas ini</span>
+                        <span id="btn-delete-berkas-label">Hapus berkas ini</span>
                     </button>
                 </div>
             </form>
@@ -511,6 +535,8 @@
         let skemaBarChart = null;
         let isSyncInProgress = false;
         let autoSyncTimerId = null;
+        let deleteConfirmArmed = false;
+        let deleteConfirmTimerId = null;
 
         let appState = {
             updatedAt: 0,
@@ -543,7 +569,14 @@
         function formatDisplayDate(isoDate) {
             if (!isoDate) return '-';
             const p = String(isoDate).split('-');
-            return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : isoDate;
+            if (p.length !== 3) return isoDate;
+            const y = parseInt(p[0], 10);
+            const m = parseInt(p[1], 10) - 1;
+            const d = parseInt(p[2], 10);
+            const dt = new Date(y, m, d);
+            if (Number.isNaN(dt.getTime())) return `${p[2]}/${p[1]}/${p[0]}`;
+            const hari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'][dt.getDay()];
+            return `${hari}, ${p[2]}/${p[1]}/${p[0]}`;
         }
 
         function formatMonthLabel(ym) {
@@ -641,6 +674,60 @@
             setPendingLocalChanges(hasPendingLocalChanges());
         }
 
+        function loadDemoPreviewData() {
+            const ym = document.getElementById('filter-month')?.value || getCurrentYearMonth();
+            const samples = [
+                {
+                    id_berkas: `MUK-${ym.replace('-', '')}04-001`,
+                    no_urut: 1,
+                    tanggal_uji: `${ym}-04`,
+                    tuk: 'TUK Sewaktu Graha Kompetensi 01',
+                    asesor: 'Sri Wahyuni, S.Pd.',
+                    housekeeper: 12,
+                    caretaker: 6,
+                    babysitter: 4,
+                    kelengkapan: { ktp: true, foto: true, sk: false, serlok: true },
+                    catatan_kurang: 'SK pengantar belum dilampirkan',
+                    tgl_datang: `${ym}-05`,
+                    tgl_arsip: '',
+                    penanggung_jawab: 'Winda Lestari'
+                },
+                {
+                    id_berkas: `MUK-${ym.replace('-', '')}06-002`,
+                    no_urut: 2,
+                    tanggal_uji: `${ym}-06`,
+                    tuk: 'TUK Mandiri Nusantara Cilacap',
+                    asesor: 'Agus Santoso',
+                    housekeeper: 8,
+                    caretaker: 10,
+                    babysitter: 0,
+                    kelengkapan: { ktp: true, foto: true, sk: true, serlok: true },
+                    catatan_kurang: '',
+                    tgl_datang: `${ym}-07`,
+                    tgl_arsip: '',
+                    penanggung_jawab: 'Hayu Aji Septiana'
+                },
+                {
+                    id_berkas: `MUK-${ym.replace('-', '')}08-003`,
+                    no_urut: 3,
+                    tanggal_uji: `${ym}-08`,
+                    tuk: 'TUK Sewaktu Balai Latihan Kerja 02',
+                    asesor: 'Dewi Anggraini',
+                    housekeeper: 0,
+                    caretaker: 7,
+                    babysitter: 9,
+                    kelengkapan: { ktp: true, foto: true, sk: true, serlok: true },
+                    catatan_kurang: '',
+                    tgl_datang: `${ym}-08`,
+                    tgl_arsip: `${ym}-08`,
+                    penanggung_jawab: 'Meliana'
+                }
+            ];
+            appState.records = samples.map(computeDerivedFields);
+            renderAllViews();
+            showToast('Data contoh ditampilkan untuk pratinjau.', 'info');
+        }
+
         function fetchMukJsonp(url, action = '', extraParams = '') {
             return new Promise((resolve, reject) => {
                 const cbName = 'mukJsonpCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
@@ -724,7 +811,7 @@
                 }
             } catch (err) {
                 const lbl = document.getElementById('sync-status-label');
-                if (lbl && !navigator.onLine) lbl.textContent = 'Offline • Data tersimpan lokal';
+                if (lbl && !navigator.onLine) lbl.textContent = 'Offline - Data tersimpan lokal';
                 if (mode === 'manual') showToast('Gagal sinkron: ' + err.message, 'error');
             }
         }
@@ -873,7 +960,7 @@
 
             window.addEventListener('offline', () => {
                 const lbl = document.getElementById('sync-status-label');
-                if (lbl) lbl.textContent = 'Offline • Perubahan tersimpan lokal';
+                if (lbl) lbl.textContent = 'Offline - Perubahan tersimpan lokal';
             });
         }
 
@@ -886,7 +973,7 @@
                 error: 'bg-[#DC2626]',
                 info: 'bg-[#0F172A]'
             };
-            el.className = `pointer-events-auto px-3.5 py-2 rounded-full text-[#FFFFFF] text-[12px] font-bold shadow-md max-w-xs text-center ${colors[type] || colors.info}`;
+            el.className = `pointer-events-auto px-4 py-2.5 rounded-full text-[#FFFFFF] text-[13px] font-bold shadow-md max-w-xs text-center ${colors[type] || colors.info}`;
             el.textContent = msg;
             box.appendChild(el);
             setTimeout(() => el.remove(), 2600);
@@ -977,16 +1064,24 @@
                 ? appState.records.filter((r) => String(r.tanggal_uji || '').startsWith(ym))
                 : appState.records;
 
-            let totalAsesi = 0, kurang = 0, belum = 0, siap = 0, arsip = 0;
+            let totalAsesi = 0, hk = 0, ct = 0, bs = 0, kurang = 0, belum = 0, siap = 0, arsip = 0;
             scopedRecords.forEach((r) => {
                 totalAsesi += Number(r.total_asesi) || 0;
+                hk += Number(r.housekeeper) || 0;
+                ct += Number(r.caretaker) || 0;
+                bs += Number(r.babysitter) || 0;
                 if (r.status_arsip === 'Berkas Kurang') kurang++;
                 else if (r.status_arsip === 'Belum Datang') belum++;
                 else if (r.status_arsip === 'Siap Diarsipkan') siap++;
                 else if (r.status_arsip === 'Sudah Terarsip') arsip++;
             });
+
             document.getElementById('stat-total').textContent = scopedRecords.length;
-            document.getElementById('stat-asesi').textContent = `${totalAsesi} asesi`;
+            document.getElementById('stat-asesi').textContent = `${totalAsesi} total asesi`;
+            document.getElementById('stat-asesi-total-bar').textContent = `Total: ${totalAsesi} asesi`;
+            document.getElementById('stat-hk').textContent = hk;
+            document.getElementById('stat-ct').textContent = ct;
+            document.getElementById('stat-bs').textContent = bs;
             document.getElementById('stat-kurang').textContent = kurang;
             document.getElementById('stat-belum').textContent = belum;
             document.getElementById('stat-siap').textContent = siap;
@@ -1022,12 +1117,18 @@
                     return wa !== wb ? wa - wb : (Number(a.no_urut) || 0) - (Number(b.no_urut) || 0);
                 });
 
-            document.getElementById('list-counter-text').textContent = `${filtered.length} berkas • ${formatMonthLabel(ym)}`;
+            document.getElementById('list-counter-text').textContent = `${filtered.length} berkas (${formatMonthLabel(ym)})`;
             const box = document.getElementById('mobile-cards-container');
             if (!box) return;
 
             if (filtered.length === 0) {
-                box.innerHTML = `<div class="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-8 text-center text-[14px] text-[#475569]">Tidak ada berkas MUK pada ${escapeHtml(formatMonthLabel(ym))}.</div>`;
+                box.innerHTML = `
+                    <div class="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-6 text-center space-y-3">
+                        <p class="text-[14px] text-[#475569]">Tidak ada berkas MUK pada ${escapeHtml(formatMonthLabel(ym))}.</p>
+                        <button type="button" onclick="loadDemoPreviewData()" class="tap-scale h-10 px-4 rounded-xl bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-[#CBD5E1] text-[13px] font-bold text-[#0F172A] cursor-pointer">
+                            Muat contoh data berkas
+                        </button>
+                    </div>`;
                 return;
             }
 
@@ -1041,20 +1142,45 @@
                 ].map((it) => it.ok
                     ? `<span class="text-[13px] font-bold text-[#059669]"><i class="fa-solid fa-check mr-1"></i>${it.l}</span>`
                     : `<span class="text-[13px] font-medium text-[#64748B]"><i class="fa-solid fa-xmark mr-1 text-[#E11D48]"></i>${it.l}</span>`
-                ).join('<span class="text-[#CBD5E1] mx-1.5">•</span>');
+                ).join('<span class="text-[#CBD5E1] mx-1">·</span>');
+
+                const hkVal = Number(r.housekeeper) || 0;
+                const ctVal = Number(r.caretaker) || 0;
+                const bsVal = Number(r.babysitter) || 0;
 
                 return `
                     <article class="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-4 space-y-3">
                         <div class="flex items-start justify-between gap-3">
                             <div class="min-w-0">
-                                <div class="text-[13px] font-bold text-[#475569] tabular-nums">#${r.no_urut} • ${escapeHtml(r.id_berkas)}</div>
-                                <h3 class="text-[16px] font-extrabold text-[#0F172A] leading-snug mt-0.5">${escapeHtml(r.tuk)}</h3>
-                                <div class="text-[13px] text-[#475569] tabular-nums mt-0.5">Uji ${escapeHtml(formatDisplayDate(r.tanggal_uji))} • ${r.total_asesi} asesi</div>
+                                <h3 class="text-[16px] font-extrabold text-[#0F172A] leading-snug">${escapeHtml(r.tuk)}</h3>
+                                <div class="text-[13px] font-medium text-[#475569] tabular-nums mt-0.5">${escapeHtml(r.id_berkas)} · Uji ${escapeHtml(formatDisplayDate(r.tanggal_uji))}</div>
                             </div>
                             ${getStatusTextDisplay(r.status_arsip)}
                         </div>
 
                         <div class="text-[13px] text-[#475569]">Asesor: <span class="font-bold text-[#0F172A]">${escapeHtml(r.asesor || '-')}</span></div>
+
+                        <!-- Nama Skema, Jumlah Asesi per Skema, dan Total Asesi -->
+                        <div class="bg-[#F8FAFC] rounded-xl p-3 space-y-2">
+                            <div class="flex items-center justify-between text-[13px]">
+                                <span class="font-semibold text-[#475569]">Skema &amp; jumlah asesi</span>
+                                <span class="font-extrabold text-[#E11D48] tabular-nums">Total: ${r.total_asesi} asesi</span>
+                            </div>
+                            <div class="grid grid-cols-3 divide-x divide-[#E2E8F0] pt-2 border-t border-[#E2E8F0] text-center">
+                                <div class="px-1">
+                                    <div class="text-[13px] font-semibold ${hkVal > 0 ? 'text-[#2563EB]' : 'text-[#64748B]'}">Housekeeper</div>
+                                    <div class="text-[16px] font-extrabold ${hkVal > 0 ? 'text-[#0F172A]' : 'text-[#94A3B8]'} tabular-nums mt-0.5">${hkVal}</div>
+                                </div>
+                                <div class="px-1">
+                                    <div class="text-[13px] font-semibold ${ctVal > 0 ? 'text-[#059669]' : 'text-[#64748B]'}">Caretaker</div>
+                                    <div class="text-[16px] font-extrabold ${ctVal > 0 ? 'text-[#0F172A]' : 'text-[#94A3B8]'} tabular-nums mt-0.5">${ctVal}</div>
+                                </div>
+                                <div class="px-1">
+                                    <div class="text-[13px] font-semibold ${bsVal > 0 ? 'text-[#E11D48]' : 'text-[#64748B]'}">Babysitter</div>
+                                    <div class="text-[16px] font-extrabold ${bsVal > 0 ? 'text-[#0F172A]' : 'text-[#94A3B8]'} tabular-nums mt-0.5">${bsVal}</div>
+                                </div>
+                            </div>
+                        </div>
 
                         <div class="flex flex-wrap items-center">
                             ${checklistLine}
@@ -1111,8 +1237,8 @@
                                     backgroundColor: '#0F172A',
                                     padding: 10,
                                     cornerRadius: 10,
-                                    titleFont: { family: 'Plus Jakarta Sans', size: 12, weight: '700' },
-                                    bodyFont: { family: 'Plus Jakarta Sans', size: 12, weight: '600' }
+                                    titleFont: { family: 'Plus Jakarta Sans', size: 13, weight: '700' },
+                                    bodyFont: { family: 'Plus Jakarta Sans', size: 13, weight: '600' }
                                 }
                             }
                         }
@@ -1149,8 +1275,8 @@
                                     backgroundColor: '#0F172A',
                                     padding: 10,
                                     cornerRadius: 10,
-                                    titleFont: { family: 'Plus Jakarta Sans', size: 12, weight: '700' },
-                                    bodyFont: { family: 'Plus Jakarta Sans', size: 12, weight: '600' }
+                                    titleFont: { family: 'Plus Jakarta Sans', size: 13, weight: '700' },
+                                    bodyFont: { family: 'Plus Jakarta Sans', size: 13, weight: '600' }
                                 }
                             },
                             scales: {
@@ -1159,7 +1285,7 @@
                                     ticks: {
                                         precision: 0,
                                         color: '#475569',
-                                        font: { family: 'Plus Jakarta Sans', size: 12, weight: '600' }
+                                        font: { family: 'Plus Jakarta Sans', size: 13, weight: '600' }
                                     },
                                     grid: { color: '#E2E8F0' },
                                     border: { display: false }
@@ -1167,7 +1293,7 @@
                                 y: {
                                     ticks: {
                                         color: '#0F172A',
-                                        font: { family: 'Plus Jakarta Sans', size: 12, weight: '700' }
+                                        font: { family: 'Plus Jakarta Sans', size: 13, weight: '700' }
                                     },
                                     grid: { display: false },
                                     border: { display: false }
@@ -1223,7 +1349,7 @@
                     : entries.map(([name, d]) => `
                         <div class="py-3 flex items-center justify-between gap-3 text-[14px]">
                             <div class="font-bold text-[#0F172A] truncate">${escapeHtml(name)}</div>
-                            <div class="font-extrabold text-[#059669] tabular-nums shrink-0">${d.arsip}/${d.count} • ${d.asesi} asesi</div>
+                            <div class="font-extrabold text-[#059669] tabular-nums shrink-0">${d.arsip}/${d.count} · ${d.asesi} asesi</div>
                         </div>`).join('');
             }
         }
@@ -1255,10 +1381,21 @@
             document.getElementById('preview-status-badge').textContent = d.status_arsip;
         }
 
+        function resetDeleteButtonState() {
+            deleteConfirmArmed = false;
+            if (deleteConfirmTimerId) {
+                clearTimeout(deleteConfirmTimerId);
+                deleteConfirmTimerId = null;
+            }
+            const lbl = document.getElementById('btn-delete-berkas-label');
+            if (lbl) lbl.textContent = 'Hapus berkas ini';
+        }
+
         function openFormModal(editId = '') {
             const title = document.getElementById('form-modal-title');
             const origEl = document.getElementById('edit-record-original-id');
             const deleteBtn = document.getElementById('btn-delete-berkas');
+            resetDeleteButtonState();
 
             if (editId) {
                 const r = appState.records.find((x) => x.id_berkas === editId);
@@ -1307,6 +1444,7 @@
         }
 
         function closeFormModal() {
+            resetDeleteButtonState();
             document.getElementById('form-modal')?.classList.add('hidden');
         }
 
@@ -1314,10 +1452,15 @@
             const origId = (document.getElementById('edit-record-original-id')?.value || '').trim();
             if (!origId) return;
 
-            const target = appState.records.find((r) => r.id_berkas === origId);
-            const label = target ? `${target.id_berkas} (${target.tuk})` : origId;
-            if (!confirm(`Hapus permanen berkas ${label}?`)) return;
+            if (!deleteConfirmArmed) {
+                deleteConfirmArmed = true;
+                const lbl = document.getElementById('btn-delete-berkas-label');
+                if (lbl) lbl.textContent = 'Ketuk sekali lagi untuk hapus permanen';
+                deleteConfirmTimerId = setTimeout(resetDeleteButtonState, 4000);
+                return;
+            }
 
+            resetDeleteButtonState();
             appState.records = appState.records.filter((r) => r.id_berkas !== origId);
             await persistData();
             renderAllViews();
