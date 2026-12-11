@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#E11D48">
     <meta name="description" content="Aplikasi monitoring kelengkapan, distribusi, dan pengarsipan berkas MUK LSP.">
     <meta name="mobile-web-app-capable" content="yes">
@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <title>Arsip Berkas MUK</title>
     <link rel="manifest" href="manifest.webmanifest">
-    <link rel="icon" href="archive_86332.ico">
+    <link rel="icon" href="pwa-icon-192.png">
     <link rel="apple-touch-icon" href="pwa-icon-192.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -131,7 +131,7 @@
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col antialiased text-[#0F172A] bg-[#F1F5F9]">
+<body class="min-h-screen flex flex-col antialiased text-[#0F172A] bg-[#F6F5FA]">
 
     <!-- =====================================================================
          TOP APP BAR (NATIVE PWA HEADER)
@@ -151,8 +151,8 @@
 
             <div class="flex items-center justify-between gap-2.5">
                 <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-10 h-10 rounded-2xl bg-[#E11D48] text-[#FFFFFF] flex items-center justify-center shrink-0 shadow-sm">
-                        <i class="fa-solid fa-folder-tree text-base"></i>
+                    <div class="w-11 h-11 rounded-2xl bg-[#6D28D9] text-[#FFFFFF] flex items-center justify-center shrink-0 shadow-sm">
+                        <i class="fa-solid fa-folder-open text-lg"></i>
                     </div>
                     <div class="min-w-0">
                         <div class="flex items-center gap-1.5">
@@ -160,37 +160,48 @@
                             <span id="pwa-installed-badge" class="hidden px-1.5 py-0.5 rounded-md bg-[#ECFDF5] text-[#059669] text-[10px] font-extrabold uppercase tracking-wide shrink-0">App</span>
                         </div>
                         <div class="flex items-center gap-1.5 mt-0.5">
-                            <span id="connection-dot" class="w-2 h-2 rounded-full bg-[#059669] shrink-0"></span>
-                            <p id="sync-status-label" class="text-[13px] font-medium text-[#475569] truncate">Sinkronisasi otomatis aktif</p>
+                            <span id="connection-dot" class="w-2 h-2 rounded-full bg-[#10B981] shrink-0"></span>
+                            <p id="sync-status-label" class="text-[12.5px] font-medium text-[#64748B] truncate">Sinkronisasi otomatis aktif</p>
                         </div>
                     </div>
                 </div>
 
                 <div class="flex items-center gap-1.5 shrink-0">
-                    <button type="button" id="header-install-btn" onclick="triggerPwaInstall()" aria-label="Pasang Aplikasi" class="hidden tap-scale h-10 px-3 rounded-xl bg-[#FFF1F2] hover:bg-[#FFE4E6] text-[#E11D48] border border-[#FECDD3] text-[13px] font-bold flex items-center gap-1.5 cursor-pointer">
+                    <button type="button" id="header-install-btn" onclick="triggerPwaInstall()" aria-label="Pasang Aplikasi" class="hidden tap-scale h-10 px-3 rounded-full bg-[#EDE9FE] hover:bg-[#DDD6FE] text-[#6D28D9] text-[13px] font-bold flex items-center gap-1.5 cursor-pointer">
                         <i class="fa-solid fa-download text-xs"></i>
                         <span>Pasang</span>
                     </button>
 
-                    <button type="button" onclick="syncStorageNow(true)" aria-label="Sinkronkan Data" class="tap-scale h-10 px-3.5 rounded-xl bg-[#F8FAFC] hover:bg-[#F1F5F9] text-[#0F172A] border border-[#CBD5E1] text-[13px] font-bold flex items-center gap-2 cursor-pointer">
-                        <i id="sync-btn-icon" class="fa-solid fa-arrows-rotate text-xs text-[#E11D48]"></i>
+                    <button type="button" onclick="syncStorageNow(true)" aria-label="Sinkronkan Data" class="tap-scale h-10 px-4 rounded-full bg-[#6D28D9] hover:bg-[#5B21B6] text-[#FFFFFF] text-[13px] font-bold flex items-center gap-2 shadow-sm cursor-pointer">
+                        <i id="sync-btn-icon" class="fa-solid fa-arrows-rotate text-xs"></i>
                         <span>Sinkron</span>
                     </button>
                 </div>
             </div>
 
-            <!-- Search Input & Filter Bulan dalam Satu Baris Ringkas -->
+            <!-- Search Input & Tombol Filter -->
             <div class="flex items-center gap-2">
                 <div class="relative flex-1">
                     <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-[#64748B] text-sm"></i>
-                    <input type="text" id="filter-search" oninput="renderMobileList()" onkeydown="handleScanEnterKey(event)" placeholder="Cari TUK, asesor, atau ID berkas..." class="w-full h-11 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl pl-10 pr-9 text-[14px] font-medium text-[#0F172A] placeholder:text-[#64748B] focus:outline-none focus:border-[#E11D48] focus:bg-[#FFFFFF]">
+                    <input type="text" id="filter-search" oninput="renderMobileList()" onkeydown="handleScanEnterKey(event)" placeholder="Ketik nama PIC, TUK, asesor, atau ID..." class="w-full h-11 bg-[#F3F2F8] border border-[#E4E2F0] rounded-2xl pl-10 pr-10 text-[14px] font-medium text-[#0F172A] placeholder:text-[#64748B] focus:outline-none focus:border-[#6D28D9] focus:bg-[#FFFFFF]">
                     <button type="button" onclick="clearSearchInput()" id="btn-clear-search" aria-label="Hapus pencarian" class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full text-[#64748B] hover:text-[#0F172A] flex items-center justify-center cursor-pointer">
                         <i class="fa-solid fa-circle-xmark text-sm"></i>
                     </button>
                 </div>
-                <div class="relative shrink-0">
-                    <input type="month" id="filter-month" onchange="onFilterMonthChange()" aria-label="Filter Bulan" class="h-11 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl px-3 text-[13px] font-bold text-[#0F172A] tabular-nums focus:outline-none focus:border-[#E11D48] focus:bg-[#FFFFFF]">
+                <button type="button" onclick="resetFilters()" title="Reset Filter" class="tap-scale w-11 h-11 rounded-2xl bg-[#6D28D9] hover:bg-[#5B21B6] text-[#FFFFFF] flex items-center justify-center shrink-0 shadow-xs cursor-pointer">
+                    <i class="fa-solid fa-sliders text-sm"></i>
+                </button>
+            </div>
+
+            <!-- Baris Pilih Bulan & Atur Ulang -->
+            <div class="flex items-center justify-between gap-2">
+                <div class="relative inline-flex items-center">
+                    <input type="month" id="filter-month" onchange="onFilterMonthChange()" aria-label="Filter Bulan" class="h-9 min-w-[168px] bg-[#FFFFFF] border border-[#E4E2F0] rounded-xl px-3 text-[13px] font-bold text-[#0F172A] tabular-nums focus:outline-none focus:border-[#6D28D9]">
                 </div>
+                <button type="button" onclick="resetFilters()" class="tap-scale inline-flex items-center gap-1.5 text-[13px] font-bold text-[#6D28D9] py-1 px-2.5 rounded-lg hover:bg-[#EDE9FE] cursor-pointer">
+                    <i class="fa-solid fa-rotate-left text-xs"></i>
+                    <span>Atur ulang</span>
+                </button>
             </div>
         </div>
     </header>
@@ -208,7 +219,7 @@
                 </div>
                 <div class="min-w-0">
                     <div class="text-[14px] font-extrabold text-[#0F172A] truncate">Pasang ke Layar Utama</div>
-                    <p id="pwa-install-subtitle" class="text-[12px] text-[#475569] leading-snug">Buka lebih cepat layaknya aplikasi native &amp; tetap bisa diakses saat offline.</p>
+                    <p id="pwa-install-subtitle" class="text-[12px] text-[#475569] leading-snug">Buka lebih cepat layaknya aplikasi native &amp; bisa diakses saat offline setelah cache siap.</p>
                 </div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
@@ -235,87 +246,93 @@
         <!-- TAB 1: BERANDA & REGISTER BERKAS MUK -->
         <section id="panel-register" class="space-y-4">
 
-            <!-- Ringkasan Angka Utama & Komposisi Skema -->
-            <div class="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-4 space-y-3">
-                <div class="flex items-start justify-between gap-3 pb-3 border-b border-[#E2E8F0]">
+            <!-- 4 Kartu Status Pastel (Sesuai Desain Referensi) -->
+            <div class="grid grid-cols-4 gap-2.5">
+                <button type="button" onclick="setStatusFilter('Berkas Kurang')" class="tap-scale text-left bg-[#FFE4EF] border border-[#FBCFE8] rounded-2xl p-3 space-y-2 cursor-pointer">
+                    <div class="w-7 h-7 rounded-lg bg-[#F43F5E] text-[#FFFFFF] flex items-center justify-center text-xs shadow-2xs">
+                        <i class="fa-solid fa-folder-minus"></i>
+                    </div>
                     <div>
-                        <div class="text-[13px] font-semibold text-[#475569]">Total berkas periode ini</div>
-                        <div class="flex items-baseline gap-2.5 mt-1">
-                            <span id="stat-total" class="text-[28px] font-extrabold text-[#0F172A] tracking-[-0.03em] tabular-nums leading-none">0</span>
-                            <span id="stat-asesi" class="text-[14px] font-bold text-[#E11D48] tabular-nums">0 total asesi</span>
+                        <div id="stat-kurang" class="text-[22px] font-extrabold text-[#E11D48] tabular-nums leading-none">0</div>
+                        <div class="text-[11.5px] font-bold text-[#9F1239] mt-1 flex items-center gap-1">
+                            <span>Kurang</span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-[#F43F5E]"></span>
                         </div>
                     </div>
-                    <button type="button" onclick="resetFilters()" class="tap-scale text-[13px] font-bold text-[#E11D48] py-1.5 px-2.5 rounded-lg hover:bg-[#FFF1F2] cursor-pointer">
-                        Atur ulang
+                </button>
+                <button type="button" onclick="setStatusFilter('Belum Datang')" class="tap-scale text-left bg-[#EDE9FE] border border-[#DDD6FE] rounded-2xl p-3 space-y-2 cursor-pointer">
+                    <div class="w-7 h-7 rounded-lg bg-[#7C3AED] text-[#FFFFFF] flex items-center justify-center text-xs shadow-2xs">
+                        <i class="fa-solid fa-clock"></i>
+                    </div>
+                    <div>
+                        <div id="stat-belum" class="text-[22px] font-extrabold text-[#0F172A] tabular-nums leading-none">0</div>
+                        <div class="text-[11.5px] font-bold text-[#4C1D95] mt-1">Belum</div>
+                    </div>
+                </button>
+                <button type="button" onclick="setStatusFilter('Siap Diarsipkan')" class="tap-scale text-left bg-[#FEF3C7] border border-[#FDE68A] rounded-2xl p-3 space-y-2 cursor-pointer">
+                    <div class="w-7 h-7 rounded-lg bg-[#F59E0B] text-[#FFFFFF] flex items-center justify-center text-xs shadow-2xs">
+                        <i class="fa-solid fa-circle-check"></i>
+                    </div>
+                    <div>
+                        <div id="stat-siap" class="text-[22px] font-extrabold text-[#0F172A] tabular-nums leading-none">0</div>
+                        <div class="text-[11.5px] font-bold text-[#92400E] mt-1">Siap</div>
+                    </div>
+                </button>
+                <button type="button" onclick="setStatusFilter('Sudah Terarsip')" class="tap-scale text-left bg-[#DCFCE7] border border-[#BBF7D0] rounded-2xl p-3 space-y-2 cursor-pointer">
+                    <div class="w-7 h-7 rounded-lg bg-[#10B981] text-[#FFFFFF] flex items-center justify-center text-xs shadow-2xs">
+                        <i class="fa-solid fa-box-archive"></i>
+                    </div>
+                    <div>
+                        <div id="stat-arsip" class="text-[22px] font-extrabold text-[#0F172A] tabular-nums leading-none">0</div>
+                        <div class="text-[11.5px] font-bold text-[#065F46] mt-1">Terarsip</div>
+                    </div>
+                </button>
+            </div>
+
+            <!-- Menu Cepat PIC, Belum Ada PIC & Semua Berkas Bulan Aktif -->
+            <div id="pic-quick-menu-card" class="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-3.5 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="text-[13px] font-extrabold text-[#0F172A] truncate">Menu Pemeriksaan PIC</span>
+                        <span id="pic-menu-month-badge" class="px-2 py-0.5 rounded-md bg-[#F1F5F9] text-[#475569] text-[11px] font-bold shrink-0">Desember</span>
+                    </div>
+                    <button type="button" id="btn-toggle-pic-correction-only" onclick="togglePicCorrectionOnly()" class="hidden tap-scale px-2.5 py-1 rounded-lg bg-[#FFF1F2] text-[#E11D48] border border-[#FECDD3] text-[11px] font-bold cursor-pointer shrink-0">
+                        Hanya sedang dikoreksi
                     </button>
                 </div>
-
-                <!-- Ringkasan Asesi per Skema & Total Asesi -->
-                <div class="bg-[#F8FAFC] rounded-xl p-3 space-y-2">
-                    <div class="flex items-center justify-between text-[13px]">
-                        <span class="font-semibold text-[#475569]">Asesi per skema</span>
-                        <span id="stat-asesi-total-bar" class="font-extrabold text-[#0F172A] tabular-nums">Total: 0 asesi</span>
-                    </div>
-                    <div class="grid grid-cols-3 divide-x divide-[#E2E8F0] pt-2 border-t border-[#E2E8F0] text-center">
-                        <div class="px-1">
-                            <div class="text-[13px] font-semibold text-[#2563EB]">Housekeeper</div>
-                            <div id="stat-hk" class="text-[16px] font-extrabold text-[#0F172A] tabular-nums mt-0.5">0</div>
-                        </div>
-                        <div class="px-1">
-                            <div class="text-[13px] font-semibold text-[#059669]">Caretaker</div>
-                            <div id="stat-ct" class="text-[16px] font-extrabold text-[#0F172A] tabular-nums mt-0.5">0</div>
-                        </div>
-                        <div class="px-1">
-                            <div class="text-[13px] font-semibold text-[#E11D48]">Babysitter</div>
-                            <div id="stat-bs" class="text-[16px] font-extrabold text-[#0F172A] tabular-nums mt-0.5">0</div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Ringkasan Status Arsip (Bisa diketuk langsung sebagai filter cepat) -->
-                <div class="grid grid-cols-4 divide-x divide-[#E2E8F0] pt-1 text-center">
-                    <button type="button" onclick="setStatusFilter('Berkas Kurang')" class="tap-scale px-1 py-1 rounded-lg hover:bg-[#FFF1F2] cursor-pointer">
-                        <div id="stat-kurang" class="text-[16px] font-extrabold text-[#E11D48] tabular-nums">0</div>
-                        <div class="text-[13px] font-medium text-[#475569]">Kurang</div>
-                    </button>
-                    <button type="button" onclick="setStatusFilter('Belum Datang')" class="tap-scale px-1 py-1 rounded-lg hover:bg-[#F8FAFC] cursor-pointer">
-                        <div id="stat-belum" class="text-[16px] font-extrabold text-[#0F172A] tabular-nums">0</div>
-                        <div class="text-[13px] font-medium text-[#475569]">Belum</div>
-                    </button>
-                    <button type="button" onclick="setStatusFilter('Siap Diarsipkan')" class="tap-scale px-1 py-1 rounded-lg hover:bg-[#FFFBEB] cursor-pointer">
-                        <div id="stat-siap" class="text-[16px] font-extrabold text-[#D97706] tabular-nums">0</div>
-                        <div class="text-[13px] font-medium text-[#475569]">Siap</div>
-                    </button>
-                    <button type="button" onclick="setStatusFilter('Sudah Terarsip')" class="tap-scale px-1 py-1 rounded-lg hover:bg-[#ECFDF5] cursor-pointer">
-                        <div id="stat-arsip" class="text-[16px] font-extrabold text-[#059669] tabular-nums">0</div>
-                        <div class="text-[13px] font-medium text-[#475569]">Terarsip</div>
-                    </button>
+                <div id="pic-quick-menu-chips" class="flex flex-wrap gap-1.5"></div>
+                <div id="pic-active-hint" class="hidden text-[12px] font-semibold text-[#92400E] bg-[#FFFBEB] border border-[#FDE68A] rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+                    <span id="pic-active-hint-text"></span>
+                    <button type="button" onclick="togglePicCorrectionOnly()" id="pic-active-hint-btn" class="text-[11px] font-extrabold text-[#B45309] underline cursor-pointer shrink-0">Lihat semua</button>
                 </div>
             </div>
 
             <!-- Segmented Control Filter Status -->
-            <div role="tablist" aria-label="Filter status berkas" class="flex bg-[#E2E8F0]/80 p-1 rounded-xl overflow-x-auto no-scrollbar">
-                <button type="button" role="tab" data-status="all" onclick="setStatusFilter('all')" class="status-seg-btn flex-1 min-w-[68px] py-2 px-2.5 rounded-lg text-[13px] font-bold bg-[#FFFFFF] text-[#0F172A] shadow-sm cursor-pointer">
+            <div role="tablist" aria-label="Filter status berkas" class="flex bg-[#EBE9F4] p-1 rounded-2xl overflow-x-auto no-scrollbar">
+                <button type="button" role="tab" data-status="all" onclick="setStatusFilter('all')" class="status-seg-btn flex-1 min-w-[68px] py-2 px-2.5 rounded-xl text-[13px] font-bold bg-[#6D28D9] text-[#FFFFFF] shadow-sm cursor-pointer">
                     Semua
                 </button>
-                <button type="button" role="tab" data-status="Berkas Kurang" onclick="setStatusFilter('Berkas Kurang')" class="status-seg-btn flex-1 min-w-[74px] py-2 px-2.5 rounded-lg text-[13px] font-semibold text-[#475569] cursor-pointer">
+                <button type="button" role="tab" data-status="Berkas Kurang" onclick="setStatusFilter('Berkas Kurang')" class="status-seg-btn flex-1 min-w-[74px] py-2 px-2.5 rounded-xl text-[13px] font-semibold text-[#475569] cursor-pointer">
                     Kurang
                 </button>
-                <button type="button" role="tab" data-status="Belum Datang" onclick="setStatusFilter('Belum Datang')" class="status-seg-btn flex-1 min-w-[72px] py-2 px-2.5 rounded-lg text-[13px] font-semibold text-[#475569] cursor-pointer">
+                <button type="button" role="tab" data-status="Belum Datang" onclick="setStatusFilter('Belum Datang')" class="status-seg-btn flex-1 min-w-[72px] py-2 px-2.5 rounded-xl text-[13px] font-semibold text-[#475569] cursor-pointer">
                     Belum
                 </button>
-                <button type="button" role="tab" data-status="Siap Diarsipkan" onclick="setStatusFilter('Siap Diarsipkan')" class="status-seg-btn flex-1 min-w-[64px] py-2 px-2.5 rounded-lg text-[13px] font-semibold text-[#475569] cursor-pointer">
+                <button type="button" role="tab" data-status="Siap Diarsipkan" onclick="setStatusFilter('Siap Diarsipkan')" class="status-seg-btn flex-1 min-w-[64px] py-2 px-2.5 rounded-xl text-[13px] font-semibold text-[#475569] cursor-pointer">
                     Siap
                 </button>
-                <button type="button" role="tab" data-status="Sudah Terarsip" onclick="setStatusFilter('Sudah Terarsip')" class="status-seg-btn flex-1 min-w-[76px] py-2 px-2.5 rounded-lg text-[13px] font-semibold text-[#475569] cursor-pointer">
+                <button type="button" role="tab" data-status="Sudah Terarsip" onclick="setStatusFilter('Sudah Terarsip')" class="status-seg-btn flex-1 min-w-[76px] py-2 px-2.5 rounded-xl text-[13px] font-semibold text-[#475569] cursor-pointer">
                     Terarsip
                 </button>
             </div>
 
             <!-- Keterangan Daftar Aktif -->
-            <div class="flex items-center justify-between px-0.5">
-                <h2 id="list-counter-text" class="text-[14px] font-bold text-[#0F172A]">Daftar berkas</h2>
-                <select id="filter-status" onchange="onFilterStatusSelectChange()" aria-label="Pilih filter lanjutan" class="bg-transparent text-[13px] font-bold text-[#475569] focus:outline-none cursor-pointer">
+            <div class="flex items-center justify-between gap-2 px-0.5">
+                <div class="flex items-center gap-2 min-w-0">
+                    <h2 id="list-counter-text" class="text-[15px] font-extrabold text-[#0F172A] tabular-nums">0 berkas</h2>
+                    <span id="list-counter-month" class="px-2.5 py-0.5 rounded-full bg-[#EBE9F4] text-[#475569] text-[11.5px] font-bold truncate">Desember</span>
+                </div>
+                <select id="filter-status" onchange="onFilterStatusSelectChange()" aria-label="Pilih filter lanjutan" class="bg-[#FFFFFF] border border-[#E4E2F0] rounded-xl px-2.5 py-1.5 text-[12px] font-bold text-[#334155] focus:outline-none cursor-pointer">
                     <option value="all">Urutan prioritas</option>
                     <option value="action_needed">Perlu tindakan</option>
                     <option value="Berkas Kurang">Berkas kurang</option>
@@ -416,7 +433,7 @@
                 <div class="flex items-start justify-between gap-3">
                     <div>
                         <h2 class="text-[16px] font-extrabold text-[#0F172A] tracking-[-0.02em]">Aplikasi PWA &amp; Mode Offline</h2>
-                        <p class="text-[13px] text-[#475569] mt-1 leading-relaxed">Pasang aplikasi ke layar utama HP/desktop untuk akses instan tanpa bilah browser dan dukungan cache offline penuh.</p>
+                        <p class="text-[13px] text-[#475569] mt-1 leading-relaxed">Pasang aplikasi ke layar utama HP/desktop untuk akses instan tanpa bilah browser dan dukungan cache offline setelah pemuatan pertama.</p>
                     </div>
                     <span id="pwa-status-chip" class="px-2.5 py-1 rounded-full bg-[#F1F5F9] text-[#475569] text-[11px] font-extrabold shrink-0">Mode Web</span>
                 </div>
@@ -448,17 +465,13 @@
             <div class="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-4 space-y-4">
                 <div>
                     <h2 class="text-[16px] font-extrabold text-[#0F172A] tracking-[-0.02em]">Sinkronisasi data otomatis</h2>
-                    <p id="cloud-last-sync" class="text-[14px] text-[#475569] mt-1 leading-relaxed">Aplikasi mengecek berkas dan jadwal baru setiap 45 detik di latar belakang. Notifikasi kecil hanya muncul apabila ada data baru yang masuk.</p>
+                    <p id="cloud-last-sync" class="text-[14px] text-[#475569] mt-1 leading-relaxed">Aplikasi mengecek berkas baru setiap 45 detik di latar belakang. Notifikasi kecil hanya muncul apabila ada data baru yang masuk.</p>
                 </div>
 
                 <div class="space-y-2.5 pt-1">
                     <button type="button" onclick="syncStorageNow(true)" class="tap-scale w-full h-12 rounded-xl bg-[#E11D48] active:bg-[#BE123C] text-[#FFFFFF] text-[14px] font-bold flex items-center justify-center gap-2 cursor-pointer">
                         <i class="fa-solid fa-arrows-rotate"></i>
                         <span>Sinkronkan seluruh data sekarang</span>
-                    </button>
-                    <button type="button" onclick="importFromJadwalAppsScript(true)" class="tap-scale w-full h-12 rounded-xl bg-[#F8FAFC] active:bg-[#E2E8F0] text-[#0F172A] border border-[#CBD5E1] text-[14px] font-bold flex items-center justify-center gap-2 cursor-pointer">
-                        <i class="fa-solid fa-cloud-arrow-down text-[#475569]"></i>
-                        <span>Tarik jadwal UJK bulan terpilih</span>
                     </button>
                 </div>
 
@@ -479,26 +492,26 @@
     <!-- =====================================================================
          BOTTOM NAVIGATION BAR (NATIVE ANDROID NAVIGATION)
     ====================================================================== -->
-    <nav aria-label="Navigasi utama" class="app-bottom-nav fixed bottom-0 inset-x-0 z-30 bg-[#FFFFFF]/95 backdrop-blur-md border-t border-[#E2E8F0] px-3 pt-2 shadow-[0_-6px_20px_rgba(15,23,42,0.06)]">
+    <nav aria-label="Navigasi utama" class="app-bottom-nav fixed bottom-0 inset-x-0 z-30 bg-[#FFFFFF]/95 backdrop-blur-md border-t border-[#EBEAF2] px-3 pt-2 shadow-[0_-6px_24px_rgba(109,40,217,0.08)]">
         <div class="max-w-xl mx-auto grid grid-cols-4 items-center gap-1">
-            <button type="button" id="mnav-register" onclick="switchTab('register')" class="tap-scale flex flex-col items-center justify-center py-1.5 rounded-xl text-[#E11D48] font-bold text-[13px] cursor-pointer">
+            <button type="button" id="mnav-register" onclick="switchTab('register')" class="tap-scale flex flex-col items-center justify-center py-1 rounded-xl text-[#6D28D9] font-bold text-[12px] cursor-pointer">
                 <i class="fa-solid fa-folder-open text-lg mb-0.5"></i>
                 <span>Berkas</span>
             </button>
-            <button type="button" id="mnav-rekap" onclick="switchTab('rekap')" class="tap-scale flex flex-col items-center justify-center py-1.5 rounded-xl text-[#475569] font-medium text-[13px] cursor-pointer">
-                <i class="fa-solid fa-chart-pie text-lg mb-0.5"></i>
+            <button type="button" id="mnav-rekap" onclick="switchTab('rekap')" class="tap-scale flex flex-col items-center justify-center py-1 rounded-xl text-[#64748B] font-medium text-[12px] cursor-pointer">
+                <i class="fa-solid fa-chart-column text-lg mb-0.5"></i>
                 <span>Rekap</span>
             </button>
-            <button type="button" onclick="openFormModal()" class="tap-scale flex flex-col items-center justify-center py-1.5 rounded-xl text-[#0F172A] font-bold text-[13px] cursor-pointer">
-                <span class="w-8 h-6 rounded-lg bg-[#E11D48] text-[#FFFFFF] flex items-center justify-center mb-0.5">
-                    <i class="fa-solid fa-plus text-sm"></i>
+            <button type="button" onclick="openFormModal()" class="tap-scale flex flex-col items-center justify-center -mt-6 cursor-pointer">
+                <span class="w-12 h-12 rounded-full bg-[#6D28D9] hover:bg-[#5B21B6] text-[#FFFFFF] flex items-center justify-center shadow-lg border-4 border-[#FFFFFF]">
+                    <i class="fa-solid fa-plus text-lg"></i>
                 </span>
-                <span>Input baru</span>
+                <span class="text-[11.5px] font-bold text-[#0F172A] mt-0.5">Input baru</span>
             </button>
-            <button type="button" id="mnav-settings" onclick="switchTab('settings')" class="tap-scale relative flex flex-col items-center justify-center py-1.5 rounded-xl text-[#475569] font-medium text-[13px] cursor-pointer">
-                <i class="fa-solid fa-sliders text-lg mb-0.5"></i>
+            <button type="button" id="mnav-settings" onclick="switchTab('settings')" class="tap-scale relative flex flex-col items-center justify-center py-1 rounded-xl text-[#64748B] font-medium text-[12px] cursor-pointer">
+                <i class="fa-solid fa-gear text-lg mb-0.5"></i>
                 <span>Pengaturan</span>
-                <span id="settings-nav-dot" class="hidden absolute top-1.5 right-6 w-2 h-2 rounded-full bg-[#E11D48]"></span>
+                <span id="settings-nav-dot" class="hidden absolute top-1 right-6 w-2 h-2 rounded-full bg-[#E11D48]"></span>
             </button>
         </div>
     </nav>
@@ -665,13 +678,13 @@
         const MUK_PENDING_PUSH_KEY = 'lsp_arsip_berkas_muk_pending_push_v1';
         const MUK_LAST_PUSH_AT_KEY = 'lsp_arsip_berkas_muk_last_push_at_v1';
         const PWA_BANNER_DISMISSED_KEY = 'lsp_arsip_muk_pwa_banner_dismissed_v1';
-        const LOCKED_MUK_GAS_URL = 'https://script.google.com/macros/s/AKfycbwm1Ytnirup9JNS0DRgPj-PJWA1hQfkoDa4ln8kgMkFwBtczEfescAaeIfwE0gNRfpumQ/exec';
-        const JADWAL_GAS_URL = 'https://script.google.com/macros/s/AKfycbynAEXprD9A4bOnbVtbgPeBX7HWbI2tQpNDRDLBosIY8w8TkRrmkd_GaSwbKX5cPA/exec';
+        const LOCKED_MUK_GAS_URL = 'https://script.google.com/macros/s/AKfycbwJnt0EnB8Y6rU7rhxd8PGsAsMYIeHMNFjAPQA-yvDj2MQS_8hjPXJkjB3pESqSpnlNjQ/exec';
         const AUTO_SYNC_INTERVAL_MS = 45000;
-        // Ditingkatkan ke 8500 ms agar doPost di Google Apps Script selesai menulis sebelum GET berjalan
         const PUSH_SETTLE_DELAY_MS = 8500;
 
         let activeStatusFilter = 'all';
+        let activePicFilter = 'all';
+        let picCorrectionOnly = true;
         let statusDonutChart = null;
         let skemaBarChart = null;
         let isSyncInProgress = false;
@@ -759,7 +772,8 @@
                 iosGuide.classList.remove('hidden');
             }
 
-            const dismissed = localStorage.getItem(PWA_BANNER_DISMISSED_KEY) === '1';
+            let dismissed = false;
+            try { dismissed = localStorage.getItem(PWA_BANNER_DISMISSED_KEY) === '1'; } catch (e) {}
             const canPrompt = Boolean(deferredInstallPrompt);
 
             if (canPrompt) {
@@ -812,10 +826,11 @@
                 return;
             }
 
-            navigator.serviceWorker.register('./sw.js')
+            navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' })
                 .then((reg) => {
                     if (swStatusEl) {
-                        swStatusEl.textContent = 'Aktif (Siap Offline)';
+                        swStatusEl.textContent = reg.active ? 'Aktif (Cache perangkat)' : 'Menyiapkan cache...';
+                        navigator.serviceWorker.ready.then(() => { swStatusEl.textContent = 'Aktif (Cache perangkat)'; });
                         swStatusEl.className = 'font-bold text-[#059669]';
                     }
 
@@ -941,10 +956,113 @@
             return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
         }
 
+        function safeJsArg(value) { return escapeHtml(JSON.stringify(String(value ?? ''))); }
+        function checklistBool(value) { return value === true || value === 1 || /^(true|1|yes|ya)$/i.test(String(value).trim()); }
+        function mukIdKey(id) {
+            const m = String(id ?? '').trim().toUpperCase().match(/^MUK-(\d{8})-(\d+)$/);
+            return m && Number.isSafeInteger(Number(m[2])) && Number(m[2]) > 0
+                ? 'MUK-' + m[1] + '-' + String(Number(m[2])).padStart(3, '0')
+                : '';
+        }
+        function validRecordList(value) {
+            return Array.isArray(value)
+                && value.every((r) => r && mukIdKey(r.id_berkas))
+                && new Set(value.map((r) => mukIdKey(r.id_berkas))).size === value.length;
+        }
+        function recordSignature(value) {
+            return JSON.stringify(
+                value
+                    .map(computeDerivedFields)
+                    .sort((a, b) => a.id_berkas.localeCompare(b.id_berkas))
+                    .map((r) => [r.id_berkas, String(Number(r.no_urut)), r.tanggal_uji, r.tuk, r.asesor, r.housekeeper, r.caretaker, r.babysitter, r.kelengkapan, r.catatan_kurang, r.tgl_datang, r.tgl_arsip, r.penanggung_jawab])
+            );
+        }
+
+        let mukPushRunning = false;
+        let mukPushQueued = false;
+        let mukBaseline = null;
+        let mukRemoteVersion = null;
+
+        async function readMukCloud() {
+            let data;
+            try {
+                const response = await fetch(LOCKED_MUK_GAS_URL + '?_=' + Date.now(), { cache: 'no-store', signal: AbortSignal.timeout(15000) });
+                if (!response.ok) throw Error('HTTP ' + response.status);
+                data = await response.json();
+            } catch (e) {
+                data = await fetchMukJsonp(LOCKED_MUK_GAS_URL);
+            }
+            if (!data?.ok || !validRecordList(data.records)) throw Error('Respons register tidak valid atau ID ganda');
+            mukRemoteVersion = data.version || null;
+            return data.records.map(computeDerivedFields);
+        }
+
+        async function verifiedMukPush() {
+            if (!navigator.onLine) return false;
+            if (mukPushRunning) {
+                mukPushQueued = true;
+                return false;
+            }
+            mukPushRunning = true;
+            try {
+                do {
+                    mukPushQueued = false;
+                    const snapshot = JSON.parse(JSON.stringify(appState.records));
+                    if (!validRecordList(snapshot)) throw Error('ID berkas tidak valid atau ganda');
+                    const expected = recordSignature(snapshot);
+                    const remote = recordSignature(await readMukCloud());
+                    const baseline = mukBaseline;
+                    if (remote !== expected) {
+                        if (baseline === null || baseline !== remote) throw Error('Konflik data cloud. Sinkronkan ulang sebelum mengirim.');
+                        await fetch(LOCKED_MUK_GAS_URL, {
+                            method: 'POST',
+                            mode: 'no-cors',
+                            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                            body: JSON.stringify({ updatedAt: Date.now(), baseVersion: mukRemoteVersion, records: snapshot }),
+                            signal: AbortSignal.timeout(20000)
+                        });
+                        let confirmed = false;
+                        for (const delay of [1000, 2500, 5000]) {
+                            await new Promise((r) => setTimeout(r, delay));
+                            if (recordSignature(await readMukCloud()) === expected) {
+                                confirmed = true;
+                                break;
+                            }
+                        }
+                        if (!confirmed) throw Error('Server belum mengonfirmasi penyimpanan');
+                    }
+                    mukBaseline = expected;
+                    try { localStorage.setItem(MUK_STORAGE_KEY + '_cloud_baseline', expected); } catch (e) {}
+                    if (recordSignature(appState.records) !== expected) {
+                        mukPushQueued = true;
+                    }
+                } while (mukPushQueued);
+
+                setPendingLocalChanges(false);
+                return true;
+            } catch (e) {
+                showToast('Sinkron tertunda: ' + e.message, 'error');
+                return false;
+            } finally {
+                mukPushRunning = false;
+            }
+        }
+
+        function rememberMukBaseline(records) {
+            mukBaseline = recordSignature(records);
+            try { localStorage.setItem(MUK_STORAGE_KEY + '_cloud_baseline', mukBaseline); } catch (e) {}
+        }
+
         function generateIdBerkas(tanggalUji, noUrut) {
             const cleanDate = String(tanggalUji || getIsoOffsetDate(0)).replace(/-/g, '');
-            const seq = String(parseInt(noUrut, 10) || 1).padStart(3, '0');
-            return `MUK-${cleanDate}-${seq}`;
+            let seq = Math.max(1, parseInt(noUrut, 10) || 1);
+            const used = new Set(appState.records.map((r) => mukIdKey(r.id_berkas) || String(r.id_berkas || '').trim().toUpperCase()));
+            let candidate = `MUK-${cleanDate}-${String(seq).padStart(3, '0')}`;
+            while (used.has(mukIdKey(candidate) || candidate)) {
+                seq++;
+                candidate = `MUK-${cleanDate}-${String(seq).padStart(3, '0')}`;
+            }
+            return candidate;
         }
 
         function getKelengkapanMetrics(kelengkapan) {
@@ -959,13 +1077,13 @@
             const ct = Math.max(0, parseInt(raw.caretaker, 10) || 0);
             const bs = Math.max(0, parseInt(raw.babysitter, 10) || 0);
             const kel = {
-                ktp: Boolean(raw.kelengkapan?.ktp),
-                foto: Boolean(raw.kelengkapan?.foto),
-                sk: Boolean(raw.kelengkapan?.sk),
-                serlok: Boolean(raw.kelengkapan?.serlok)
+                ktp: checklistBool(raw.kelengkapan?.ktp),
+                foto: checklistBool(raw.kelengkapan?.foto),
+                sk: checklistBool(raw.kelengkapan?.sk),
+                serlok: checklistBool(raw.kelengkapan?.serlok)
             };
-            const tglDatang = (raw.tgl_datang || '').trim();
-            const tglArsip = (raw.tgl_arsip || '').trim();
+            const tglDatang = String(raw.tgl_datang || '').trim();
+            const tglArsip = String(raw.tgl_arsip || '').trim();
 
             let statusArsip = 'Belum Datang';
             if (tglArsip) statusArsip = 'Sudah Terarsip';
@@ -1025,10 +1143,11 @@
             try {
                 appState.updatedAt = Date.now();
                 localStorage.setItem(MUK_STORAGE_KEY, JSON.stringify(appState));
-            } catch (e) {}
+            } catch (e) { showToast('Gagal menyimpan data lokal: ' + e.message, 'error'); }
         }
 
         function loadAppData() {
+            try { mukBaseline = localStorage.getItem(MUK_STORAGE_KEY + '_cloud_baseline'); } catch (e) {}
             try {
                 const raw = localStorage.getItem(MUK_STORAGE_KEY);
                 if (raw) {
@@ -1042,62 +1161,8 @@
                     }
                 }
             } catch (e) {}
-            appState.records = (appState.records || []).map(computeDerivedFields);
+            appState.records = validRecordList(appState.records) ? appState.records.map(computeDerivedFields) : [];
             setPendingLocalChanges(hasPendingLocalChanges());
-        }
-
-        function loadDemoPreviewData() {
-            const ym = document.getElementById('filter-month')?.value || getCurrentYearMonth();
-            const samples = [
-                {
-                    id_berkas: `MUK-${ym.replace('-', '')}04-001`,
-                    no_urut: 1,
-                    tanggal_uji: `${ym}-04`,
-                    tuk: 'TUK Sewaktu Graha Kompetensi 01',
-                    asesor: 'Sri Wahyuni, S.Pd.',
-                    housekeeper: 12,
-                    caretaker: 6,
-                    babysitter: 4,
-                    kelengkapan: { ktp: true, foto: true, sk: false, serlok: true },
-                    catatan_kurang: 'SK pengantar belum dilampirkan',
-                    tgl_datang: `${ym}-05`,
-                    tgl_arsip: '',
-                    penanggung_jawab: 'Winda Lestari'
-                },
-                {
-                    id_berkas: `MUK-${ym.replace('-', '')}06-002`,
-                    no_urut: 2,
-                    tanggal_uji: `${ym}-06`,
-                    tuk: 'TUK Mandiri Nusantara Cilacap',
-                    asesor: 'Agus Santoso',
-                    housekeeper: 8,
-                    caretaker: 10,
-                    babysitter: 0,
-                    kelengkapan: { ktp: true, foto: true, sk: true, serlok: true },
-                    catatan_kurang: '',
-                    tgl_datang: `${ym}-07`,
-                    tgl_arsip: '',
-                    penanggung_jawab: 'Hayu Aji Septiana'
-                },
-                {
-                    id_berkas: `MUK-${ym.replace('-', '')}08-003`,
-                    no_urut: 3,
-                    tanggal_uji: `${ym}-08`,
-                    tuk: 'TUK Sewaktu Balai Latihan Kerja 02',
-                    asesor: 'Dewi Anggraini',
-                    housekeeper: 0,
-                    caretaker: 7,
-                    babysitter: 9,
-                    kelengkapan: { ktp: true, foto: true, sk: true, serlok: true },
-                    catatan_kurang: '',
-                    tgl_datang: `${ym}-08`,
-                    tgl_arsip: `${ym}-08`,
-                    penanggung_jawab: 'Meliana'
-                }
-            ];
-            appState.records = samples.map(computeDerivedFields);
-            renderAllViews();
-            showToast('Data contoh ditampilkan untuk pratinjau.', 'info');
         }
 
         function fetchMukJsonp(url, action = '', extraParams = '') {
@@ -1164,13 +1229,13 @@
         }
 
         async function pullFromGoogleAppsScript(mode = 'silent') {
-            if (hasPendingLocalChanges()) return;
+            if (hasPendingLocalChanges() || mukPushRunning) return false;
 
             const elapsedSincePush = Date.now() - getLastPushTimestamp();
             if (elapsedSincePush < PUSH_SETTLE_DELAY_MS) {
                 await new Promise((resolve) => setTimeout(resolve, PUSH_SETTLE_DELAY_MS - elapsedSincePush));
             }
-            if (hasPendingLocalChanges()) return;
+            if (hasPendingLocalChanges() || mukPushRunning) return false;
 
             try {
                 let data = null;
@@ -1182,15 +1247,16 @@
                     data = await fetchMukJsonp(LOCKED_MUK_GAS_URL);
                 }
 
-                if (hasPendingLocalChanges()) return;
-                // Pastikan tidak ada push baru yang terjadi selama request GET berjalan
-                if (Date.now() - getLastPushTimestamp() < PUSH_SETTLE_DELAY_MS) return;
+                if (hasPendingLocalChanges() || mukPushRunning) return false;
+                if (Date.now() - getLastPushTimestamp() < PUSH_SETTLE_DELAY_MS) return false;
 
                 if (data && data.ok && Array.isArray(data.records)) {
                     const prevIds = new Set(appState.records.map((r) => r.id_berkas));
                     const prevSig = buildRecordsSignature(appState.records);
 
+                    if (!validRecordList(data.records)) throw Error('Register server tidak valid');
                     const incomingRecords = data.records.map(computeDerivedFields);
+                    rememberMukBaseline(incomingRecords);
                     const nextSig = buildRecordsSignature(incomingRecords);
                     const newBerkasCount = incomingRecords.filter((r) => !prevIds.has(r.id_berkas)).length;
                     const hasChanges = prevSig !== nextSig;
@@ -1213,116 +1279,27 @@
                             showToast('Data berkas MUK diperbarui.', 'info');
                         }
                     }
+                    return true;
                 }
+                return false;
             } catch (err) {
                 const lbl = document.getElementById('sync-status-label');
                 if (lbl && !navigator.onLine) lbl.textContent = 'Offline - Data tersimpan lokal';
                 if (mode === 'manual') showToast('Gagal sinkron: ' + err.message, 'error');
+                return false;
             }
         }
 
         async function pushToGoogleAppsScript() {
-            if (!navigator.onLine) {
-                setPendingLocalChanges(true);
-                return false;
-            }
-            const lbl = document.getElementById('sync-status-label');
-            if (lbl) lbl.textContent = 'Menyimpan ke Google Sheet...';
-            try {
-                await fetch(LOCKED_MUK_GAS_URL, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({ updatedAt: Date.now(), records: appState.records })
-                });
-                setPendingLocalChanges(false);
-                setLastPushTimestamp(Date.now());
-                if (lbl) lbl.textContent = `Tersimpan ${new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}`;
-                return true;
-            } catch (e) {
-                setPendingLocalChanges(true);
-                if (lbl) lbl.textContent = 'Tertunda - Menunggu jaringan';
-                return false;
-            }
+            const ok = await verifiedMukPush();
+            if (ok) setLastPushTimestamp(Date.now());
+            return ok;
         }
 
         async function persistData() {
             saveLocalOnly();
             setPendingLocalChanges(true);
             await pushToGoogleAppsScript();
-        }
-
-        async function importFromJadwalAppsScript(mode = 'silent') {
-            try {
-                const selectedYm = document.getElementById('filter-month')?.value || getCurrentYearMonth();
-                const monthParam = selectedYm ? `&month=${encodeURIComponent(selectedYm)}` : '';
-                let data = null;
-                try {
-                    const resp = await fetch(`${JADWAL_GAS_URL}?action=get_state${monthParam}&_=${Date.now()}`, { redirect: 'follow', cache: 'no-store' });
-                    data = await resp.json();
-                } catch (e) {
-                    data = await fetchMukJsonp(JADWAL_GAS_URL, 'get_state', selectedYm ? `month=${encodeURIComponent(selectedYm)}` : '');
-                }
-
-                const rawSchedules = Array.isArray(data?.schedules) ? data.schedules : (Array.isArray(data) ? data : []);
-                const schedules = selectedYm
-                    ? rawSchedules.filter((sch) => String(sch.date || '').startsWith(selectedYm))
-                    : rawSchedules;
-
-                let added = 0;
-                schedules.forEach((sch) => {
-                    const schDate = String(sch.date || '').trim();
-                    const schTuk = String(sch.tuk || '').trim();
-                    const exists = appState.records.some(
-                        (r) => r.tanggal_uji === schDate && (r.tuk || '').toLowerCase() === schTuk.toLowerCase()
-                    );
-                    if (!exists && schTuk) {
-                        let hk = 0, ct = 0, bs = 0;
-                        (sch.schemes || []).forEach((s) => {
-                            const n = (s.name || '').toLowerCase();
-                            if (n.includes('housekeeper')) hk += parseInt(s.asesi, 10) || 0;
-                            else if (n.includes('caretaker')) ct += parseInt(s.asesi, 10) || 0;
-                            else if (n.includes('babysitter')) bs += parseInt(s.asesi, 10) || 0;
-                        });
-                        const nextNo = appState.records.reduce((m, x) => Math.max(m, Number(x.no_urut) || 0), 0) + 1;
-                        appState.records.unshift(computeDerivedFields({
-                            id_berkas: generateIdBerkas(schDate || getIsoOffsetDate(0), nextNo),
-                            no_urut: nextNo,
-                            tanggal_uji: schDate || getIsoOffsetDate(0),
-                            tuk: schTuk,
-                            asesor: Array.isArray(sch.assessors) ? sch.assessors.join(', ') : (sch.assessors || ''),
-                            housekeeper: hk,
-                            caretaker: ct,
-                            babysitter: bs,
-                            kelengkapan: { ktp: false, foto: false, sk: false, serlok: false },
-                            catatan_kurang: '',
-                            tgl_datang: '',
-                            tgl_arsip: '',
-                            penanggung_jawab: appState.masterPics[0]?.name || ''
-                        }));
-                        added++;
-                    }
-                });
-
-                if (added > 0) {
-                    await persistData();
-                    renderAllViews();
-                }
-
-                const labelBulan = formatMonthLabel(selectedYm);
-                if (mode === 'manual') {
-                    showToast(
-                        added > 0
-                            ? `${added} jadwal baru (${labelBulan}) ditambahkan.`
-                            : `Semua jadwal ${labelBulan} sudah sinkron.`,
-                        added > 0 ? 'success' : 'info'
-                    );
-                } else if (mode === 'auto' && added > 0) {
-                    showToast(`${added} jadwal UJK baru masuk (${labelBulan}).`, 'success');
-                }
-            } catch (err) {
-                if (mode === 'manual') showToast('Gagal menarik jadwal: ' + err.message, 'error');
-            }
         }
 
         async function syncStorageNow(manual = true) {
@@ -1337,7 +1314,6 @@
                     await pushToGoogleAppsScript();
                 }
                 await pullFromGoogleAppsScript(syncMode);
-                await importFromJadwalAppsScript(syncMode);
             } finally {
                 if (icon) icon.classList.remove('fa-spin');
                 isSyncInProgress = false;
@@ -1400,8 +1376,8 @@
                 const btn = document.getElementById('mnav-' + t);
                 if (btn) {
                     btn.className = t === tab
-                        ? 'tap-scale relative flex flex-col items-center justify-center py-1.5 rounded-xl text-[#E11D48] font-bold text-[13px] cursor-pointer'
-                        : 'tap-scale relative flex flex-col items-center justify-center py-1.5 rounded-xl text-[#475569] font-medium text-[13px] cursor-pointer';
+                        ? 'tap-scale relative flex flex-col items-center justify-center py-1 rounded-xl text-[#6D28D9] font-bold text-[12px] cursor-pointer'
+                        : 'tap-scale relative flex flex-col items-center justify-center py-1 rounded-xl text-[#64748B] font-medium text-[12px] cursor-pointer';
                 }
             });
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1421,9 +1397,9 @@
             document.querySelectorAll('.status-seg-btn').forEach((btn) => {
                 const isSelected = btn.getAttribute('data-status') === activeStatusFilter;
                 if (isSelected) {
-                    btn.className = 'status-seg-btn flex-1 min-w-[68px] py-2 px-2.5 rounded-lg text-[13px] font-bold bg-[#FFFFFF] text-[#0F172A] shadow-sm cursor-pointer';
+                    btn.className = 'status-seg-btn flex-1 min-w-[68px] py-2 px-2.5 rounded-xl text-[13px] font-bold bg-[#6D28D9] text-[#FFFFFF] shadow-sm cursor-pointer';
                 } else {
-                    btn.className = 'status-seg-btn flex-1 min-w-[68px] py-2 px-2.5 rounded-lg text-[13px] font-semibold text-[#475569] cursor-pointer';
+                    btn.className = 'status-seg-btn flex-1 min-w-[68px] py-2 px-2.5 rounded-xl text-[13px] font-semibold text-[#475569] cursor-pointer';
                 }
             });
         }
@@ -1442,15 +1418,13 @@
             renderMobileList();
         }
 
-        async function onFilterMonthChange() {
+        function onFilterMonthChange() {
             const ym = document.getElementById('filter-month')?.value || '';
             const rekapPicker = document.getElementById('rekap-month-picker');
             if (rekapPicker && ym) rekapPicker.value = ym;
             renderSummaryStats();
+            renderPicQuickMenu();
             renderMobileList();
-            if (ym) {
-                await importFromJadwalAppsScript('auto');
-            }
         }
 
         function resetFilters() {
@@ -1460,8 +1434,11 @@
             document.getElementById('filter-status').value = 'all';
             document.getElementById('btn-clear-search')?.classList.add('hidden');
             activeStatusFilter = 'all';
+            activePicFilter = 'all';
+            picCorrectionOnly = true;
             updateSegmentedControlUI();
             renderSummaryStats();
+            renderPicQuickMenu();
             renderMobileList();
         }
 
@@ -1496,29 +1473,31 @@
                 else if (r.status_arsip === 'Sudah Terarsip') arsip++;
             });
 
-            document.getElementById('stat-total').textContent = scopedRecords.length;
-            document.getElementById('stat-asesi').textContent = `${totalAsesi} total asesi`;
-            document.getElementById('stat-asesi-total-bar').textContent = `Total: ${totalAsesi} asesi`;
-            document.getElementById('stat-hk').textContent = hk;
-            document.getElementById('stat-ct').textContent = ct;
-            document.getElementById('stat-bs').textContent = bs;
-            document.getElementById('stat-kurang').textContent = kurang;
-            document.getElementById('stat-belum').textContent = belum;
-            document.getElementById('stat-siap').textContent = siap;
-            document.getElementById('stat-arsip').textContent = arsip;
+            const setStat = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+            setStat('stat-kurang', kurang);
+            setStat('stat-belum', belum);
+            setStat('stat-siap', siap);
+            setStat('stat-arsip', arsip);
         }
 
         function getStatusTextDisplay(status) {
-            if (status === 'Sudah Terarsip') return `<span class="px-2.5 py-1 rounded-full bg-[#ECFDF5] text-[12px] font-extrabold text-[#059669] shrink-0">Sudah terarsip</span>`;
-            if (status === 'Siap Diarsipkan') return `<span class="px-2.5 py-1 rounded-full bg-[#FFFBEB] text-[12px] font-extrabold text-[#D97706] shrink-0">Siap arsip</span>`;
-            if (status === 'Berkas Kurang') return `<span class="px-2.5 py-1 rounded-full bg-[#FFF1F2] text-[12px] font-extrabold text-[#E11D48] shrink-0">Berkas kurang</span>`;
-            return `<span class="px-2.5 py-1 rounded-full bg-[#F1F5F9] text-[12px] font-bold text-[#475569] shrink-0">Belum datang</span>`;
+            if (status === 'Sudah Terarsip') return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#DCFCE7] text-[11.5px] font-extrabold text-[#15803D] shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>Sudah terarsip</span>`;
+            if (status === 'Siap Diarsipkan') return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#FEF3C7] text-[11.5px] font-extrabold text-[#B45309] shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-[#F59E0B]"></span>Siap arsip</span>`;
+            if (status === 'Berkas Kurang') return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#FFE4EF] text-[11.5px] font-extrabold text-[#E11D48] shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-[#F43F5E]"></span>Berkas kurang</span>`;
+            return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#EDE9FE] text-[11.5px] font-bold text-[#6D28D9] shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-[#7C3AED]"></span>Belum datang</span>`;
         }
 
         function getProgressBarColorClass(pct) {
-            if (pct >= 100) return 'bg-[#059669]';
-            if (pct >= 50) return 'bg-[#D97706]';
-            return 'bg-[#E11D48]';
+            if (pct >= 100) return 'bg-[#10B981]';
+            if (pct >= 50) return 'bg-gradient-to-r from-[#E11D48] via-[#F59E0B] to-[#FBBF24]';
+            return 'bg-[#F43F5E]';
+        }
+
+        function getNameInitials(name) {
+            const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+            if (parts.length === 0) return '--';
+            if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+            return (parts[0][0] + parts[1][0]).toUpperCase();
         }
 
         function getProgressBadgeClass(pct) {
@@ -1541,9 +1520,7 @@
             const nextKel = { ...prevKel, [itemKey]: nextVal };
             const today = getIsoOffsetDate(0);
 
-            // Jika user mulai mencentang item saat tgl_datang masih kosong, otomatis isi tgl_datang = hari ini
             const nextTglDatang = nextVal && !cur.tgl_datang ? today : cur.tgl_datang;
-            // Jika salah satu item dibatalkan saat status sebelumnya Sudah Terarsip, buka kembali tgl_arsip agar status akurat
             const allFourComplete = nextKel.ktp && nextKel.foto && nextKel.sk && nextKel.serlok;
             const nextTglArsip = !allFourComplete ? '' : cur.tgl_arsip;
 
@@ -1564,21 +1541,139 @@
             await persistData();
         }
 
+        function getAllKnownPicNames() {
+            const map = new Map();
+            (appState.masterPics || []).forEach((p) => {
+                const name = String(p?.name || '').trim();
+                if (name && !map.has(name.toLowerCase())) map.set(name.toLowerCase(), name);
+            });
+            (appState.records || []).forEach((r) => {
+                const name = String(r?.penanggung_jawab || '').trim();
+                if (name && !map.has(name.toLowerCase())) map.set(name.toLowerCase(), name);
+            });
+            return Array.from(map.values()).sort((a, b) => a.localeCompare(b, 'id', { sensitivity: 'base' }));
+        }
+
+        function setPicFilter(picKey) {
+            activePicFilter = picKey || 'all';
+            if (activePicFilter === 'all') {
+                activeStatusFilter = 'all';
+                const sel = document.getElementById('filter-status');
+                if (sel) sel.value = 'all';
+                updateSegmentedControlUI();
+            } else if (activePicFilter !== '__NO_PIC__') {
+                picCorrectionOnly = true;
+            }
+            renderPicQuickMenu();
+            renderMobileList();
+        }
+
+        function togglePicCorrectionOnly() {
+            picCorrectionOnly = !picCorrectionOnly;
+            renderPicQuickMenu();
+            renderMobileList();
+        }
+
+        function renderPicQuickMenu() {
+            const chipsEl = document.getElementById('pic-quick-menu-chips');
+            const monthBadge = document.getElementById('pic-menu-month-badge');
+            const toggleBtn = document.getElementById('btn-toggle-pic-correction-only');
+            if (!chipsEl) return;
+
+            const ym = document.getElementById('filter-month')?.value || '';
+            const monthLabel = formatMonthLabel(ym);
+            if (monthBadge) monthBadge.textContent = monthLabel;
+
+            const monthRecords = ym
+                ? appState.records.filter((r) => String(r.tanggal_uji || '').startsWith(ym))
+                : appState.records;
+
+            const noPicCount = monthRecords.filter((r) => !String(r.penanggung_jawab || '').trim()).length;
+            const picNames = getAllKnownPicNames();
+
+            if (activePicFilter !== 'all' && activePicFilter !== '__NO_PIC__' && !picNames.some((n) => n.toLowerCase() === activePicFilter.toLowerCase())) {
+                activePicFilter = 'all';
+            }
+
+            if (toggleBtn) {
+                const isPicSelected = activePicFilter !== 'all' && activePicFilter !== '__NO_PIC__';
+                toggleBtn.classList.toggle('hidden', !isPicSelected);
+                toggleBtn.textContent = picCorrectionOnly ? 'Hanya sedang dikoreksi' : 'Semua status PIC';
+                toggleBtn.className = picCorrectionOnly
+                    ? 'tap-scale px-2.5 py-1 rounded-lg bg-[#FFF1F2] text-[#E11D48] border border-[#FECDD3] text-[11px] font-bold cursor-pointer shrink-0'
+                    : 'tap-scale px-2.5 py-1 rounded-lg bg-[#F1F5F9] text-[#334155] border border-[#CBD5E1] text-[11px] font-bold cursor-pointer shrink-0';
+            }
+
+            const allActive = activePicFilter === 'all';
+            const noPicActive = activePicFilter === '__NO_PIC__';
+
+            let html = `
+                <button type="button" onclick="setPicFilter('all')" class="tap-scale px-3 py-1.5 rounded-xl text-[12px] font-bold border transition cursor-pointer flex items-center gap-1.5 ${allActive ? 'bg-[#6D28D9] text-[#FFFFFF] border-[#6D28D9]' : 'bg-[#F8FAFC] text-[#334155] border-[#E4E2F0] hover:bg-[#F3F2F8]'}">
+                    <span>Semua (${escapeHtml(monthLabel)})</span>
+                    <span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold tabular-nums ${allActive ? 'bg-[#FFFFFF]/20 text-[#FFFFFF]' : 'bg-[#E2E8F0] text-[#0F172A]'}">${monthRecords.length}</span>
+                </button>
+                <button type="button" onclick="setPicFilter('__NO_PIC__')" class="tap-scale px-3 py-1.5 rounded-xl text-[12px] font-bold border transition cursor-pointer flex items-center gap-1.5 ${noPicActive ? 'bg-[#E11D48] text-[#FFFFFF] border-[#E11D48]' : (noPicCount > 0 ? 'bg-[#FFF1F2] text-[#BE123C] border-[#FECDD3] hover:bg-[#FFE4E6]' : 'bg-[#F8FAFC] text-[#64748B] border-[#CBD5E1]')}">
+                    <span>Belum Ada PIC</span>
+                    <span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold tabular-nums ${noPicActive ? 'bg-[#FFFFFF]/20 text-[#FFFFFF]' : (noPicCount > 0 ? 'bg-[#E11D48] text-[#FFFFFF]' : 'bg-[#E2E8F0] text-[#475569]')}">${noPicCount}</span>
+                </button>`;
+
+            html += picNames.map((name) => {
+                const isSelected = activePicFilter.toLowerCase() === name.toLowerCase();
+                const inCorrection = monthRecords.filter((r) =>
+                    String(r.penanggung_jawab || '').trim().toLowerCase() === name.toLowerCase() &&
+                    r.status_arsip !== 'Sudah Terarsip'
+                ).length;
+                const totalForPic = monthRecords.filter((r) =>
+                    String(r.penanggung_jawab || '').trim().toLowerCase() === name.toLowerCase()
+                ).length;
+
+                return `
+                    <button type="button" onclick="setPicFilter(${safeJsArg(name)})" class="tap-scale px-3 py-1.5 rounded-xl text-[12px] font-bold border transition cursor-pointer flex items-center gap-1.5 ${isSelected ? 'bg-[#6D28D9] text-[#FFFFFF] border-[#6D28D9]' : 'bg-[#F8FAFC] text-[#0F172A] border-[#E4E2F0] hover:bg-[#F3F2F8]'}">
+                        <i class="fa-solid fa-user-check text-[10px] ${isSelected ? 'text-[#FFFFFF]' : 'text-[#64748B]'}"></i>
+                        <span>${escapeHtml(name)}</span>
+                        <span title="${inCorrection} sedang dikoreksi / ${totalForPic} total" class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold tabular-nums ${isSelected ? 'bg-[#FFFFFF]/20 text-[#FFFFFF]' : (inCorrection > 0 ? 'bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A]' : 'bg-[#E2E8F0] text-[#475569]')}">${inCorrection}</span>
+                    </button>`;
+            }).join('');
+
+            chipsEl.innerHTML = html;
+        }
+
         function renderMobileList() {
             const kw = (document.getElementById('filter-search')?.value || '').trim().toLowerCase();
             document.getElementById('btn-clear-search')?.classList.toggle('hidden', kw.length === 0);
             const ym = document.getElementById('filter-month')?.value || '';
             const st = document.getElementById('filter-status')?.value || 'all';
 
+            const picNames = getAllKnownPicNames();
+            const matchedTypedPic = kw
+                ? picNames.find((n) => n.toLowerCase().includes(kw)) || ''
+                : '';
+            const isTypedPicMode = Boolean(kw && matchedTypedPic && activePicFilter === 'all' && st === 'all');
+
             const filtered = appState.records
                 .filter((r) => {
                     if (ym && !String(r.tanggal_uji || '').startsWith(ym)) return false;
+
+                    if (activePicFilter === '__NO_PIC__') {
+                        if (String(r.penanggung_jawab || '').trim() !== '') return false;
+                    } else if (activePicFilter !== 'all') {
+                        if (String(r.penanggung_jawab || '').trim().toLowerCase() !== activePicFilter.toLowerCase()) return false;
+                        if (picCorrectionOnly && st === 'all' && r.status_arsip === 'Sudah Terarsip') return false;
+                    }
+
                     if (st === 'action_needed') {
                         if (r.status_arsip !== 'Berkas Kurang' && r.status_arsip !== 'Belum Datang') return false;
                     } else if (st !== 'all' && r.status_arsip !== st) {
                         return false;
                     }
+
                     if (!kw) return true;
+                    if (isTypedPicMode) {
+                        const picMatch = String(r.penanggung_jawab || '').trim().toLowerCase().includes(kw);
+                        if (!picMatch) return false;
+                        if (picCorrectionOnly && r.status_arsip === 'Sudah Terarsip') return false;
+                        return true;
+                    }
                     return [r.id_berkas, r.tuk, r.asesor, r.penanggung_jawab, r.catatan_kurang].join(' ').toLowerCase().includes(kw);
                 })
                 .sort((a, b) => {
@@ -1586,7 +1681,30 @@
                     return wa !== wb ? wa - wb : (Number(a.no_urut) || 0) - (Number(b.no_urut) || 0);
                 });
 
-            document.getElementById('list-counter-text').textContent = `${filtered.length} berkas (${formatMonthLabel(ym)})`;
+            const hintBox = document.getElementById('pic-active-hint');
+            const hintText = document.getElementById('pic-active-hint-text');
+            const hintBtn = document.getElementById('pic-active-hint-btn');
+            if (hintBox && hintText && hintBtn) {
+                if (activePicFilter === '__NO_PIC__') {
+                    hintBox.classList.remove('hidden');
+                    hintText.textContent = `Menampilkan ${filtered.length} berkas yang belum memiliki PIC.`;
+                    hintBtn.classList.add('hidden');
+                } else if (activePicFilter !== 'all' || isTypedPicMode) {
+                    const targetPic = activePicFilter !== 'all' ? activePicFilter : matchedTypedPic;
+                    hintBox.classList.remove('hidden');
+                    hintText.textContent = picCorrectionOnly
+                        ? `Berkas sedang dikoreksi atas nama PIC ${targetPic}: ${filtered.length} berkas.`
+                        : `Semua status berkas atas nama PIC ${targetPic}: ${filtered.length} berkas.`;
+                    hintBtn.classList.remove('hidden');
+                    hintBtn.textContent = picCorrectionOnly ? 'Lihat semua status' : 'Hanya sedang dikoreksi';
+                } else {
+                    hintBox.classList.add('hidden');
+                }
+            }
+            const cntEl = document.getElementById('list-counter-text');
+            if (cntEl) cntEl.textContent = `${filtered.length} berkas`;
+            const mBadgeEl = document.getElementById('list-counter-month');
+            if (mBadgeEl) mBadgeEl.textContent = formatMonthLabel(ym);
             const box = document.getElementById('mobile-cards-container');
             if (!box) return;
 
@@ -1594,9 +1712,11 @@
                 box.innerHTML = `
                     <div class="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-6 text-center space-y-3">
                         <p class="text-[14px] text-[#475569]">Tidak ada berkas MUK pada ${escapeHtml(formatMonthLabel(ym))}.</p>
-                        <button type="button" onclick="loadDemoPreviewData()" class="tap-scale h-10 px-4 rounded-xl bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-[#CBD5E1] text-[13px] font-bold text-[#0F172A] cursor-pointer">
-                            Muat contoh data berkas
-                        </button>
+                        <div class="flex flex-wrap items-center justify-center gap-2">
+                            <button type="button" onclick="openFormModal()" class="tap-scale h-10 px-4 rounded-xl bg-[#E11D48] text-[#FFFFFF] text-[13px] font-bold cursor-pointer">
+                                Input berkas baru
+                            </button>
+                        </div>
                     </div>`;
                 return;
             }
@@ -1608,17 +1728,17 @@
                 const badgeColor = getProgressBadgeClass(pct);
 
                 const checklistButtons = [
-                    { key: 'ktp', label: 'KTP', ok: Boolean(kel.ktp) },
-                    { key: 'foto', label: 'Foto', ok: Boolean(kel.foto) },
-                    { key: 'sk', label: 'SK', ok: Boolean(kel.sk) },
-                    { key: 'serlok', label: 'Serlok', ok: Boolean(kel.serlok) }
+                    { key: 'ktp', label: 'KTP', icon: 'fa-id-card', ok: Boolean(kel.ktp) },
+                    { key: 'foto', label: 'Foto', icon: 'fa-image', ok: Boolean(kel.foto) },
+                    { key: 'sk', label: 'SK', icon: 'fa-file-signature', ok: Boolean(kel.sk) },
+                    { key: 'serlok', label: 'Serlok', icon: 'fa-location-dot', ok: Boolean(kel.serlok) }
                 ].map((it) => it.ok
-                    ? `<button type="button" onclick="toggleCardChecklistItem('${escapeHtml(r.id_berkas)}', '${it.key}')" aria-pressed="true" class="tap-scale py-2 px-2 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] text-[#059669] text-[12px] font-extrabold flex items-center justify-center gap-1 cursor-pointer">
-                           <i class="fa-solid fa-circle-check text-xs"></i>
+                    ? `<button type="button" onclick="toggleCardChecklistItem(${safeJsArg(r.id_berkas)}, '${it.key}')" aria-pressed="true" class="tap-scale py-2 px-2 rounded-xl bg-[#DCFCE7] border border-[#BBF7D0] text-[#15803D] text-[12px] font-extrabold flex items-center justify-center gap-1 cursor-pointer">
+                           <i class="fa-solid fa-circle-check text-xs text-[#10B981]"></i>
                            <span>${it.label}</span>
                        </button>`
-                    : `<button type="button" onclick="toggleCardChecklistItem('${escapeHtml(r.id_berkas)}', '${it.key}')" aria-pressed="false" class="tap-scale py-2 px-2 rounded-xl bg-[#F8FAFC] border border-[#CBD5E1] text-[#64748B] text-[12px] font-bold flex items-center justify-center gap-1 cursor-pointer">
-                           <i class="fa-regular fa-circle text-xs text-[#94A3B8]"></i>
+                    : `<button type="button" onclick="toggleCardChecklistItem(${safeJsArg(r.id_berkas)}, '${it.key}')" aria-pressed="false" class="tap-scale py-2 px-2 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-[#64748B] text-[12px] font-bold flex items-center justify-center gap-1 cursor-pointer">
+                           <i class="fa-regular fa-circle text-xs text-[#CBD5E1]"></i>
                            <span>${it.label}</span>
                        </button>`
                 ).join('');
@@ -1626,48 +1746,74 @@
                 const hkVal = Number(r.housekeeper) || 0;
                 const ctVal = Number(r.caretaker) || 0;
                 const bsVal = Number(r.babysitter) || 0;
+                const asesorInitials = getNameInitials(r.asesor);
+                const picInitials = getNameInitials(r.penanggung_jawab);
 
                 return `
-                    <article class="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-4 space-y-3">
-                        <div class="flex items-start justify-between gap-3">
+                    <article class="bg-[#FFFFFF] border border-[#EBEAF2] rounded-3xl p-4 shadow-[0_2px_12px_rgba(109,40,217,0.04)] space-y-3">
+                        <div class="flex items-start justify-between gap-2.5">
                             <div class="min-w-0">
                                 <h3 class="text-[16px] font-extrabold text-[#0F172A] leading-snug">${escapeHtml(r.tuk)}</h3>
-                                <div class="text-[13px] font-medium text-[#475569] tabular-nums mt-0.5">${escapeHtml(r.id_berkas)} · Uji ${escapeHtml(formatDisplayDate(r.tanggal_uji))}</div>
+                                <div class="flex items-center gap-1.5 text-[12.5px] font-medium text-[#64748B] tabular-nums mt-1">
+                                    <i class="fa-regular fa-file-lines text-[#94A3B8]"></i>
+                                    <span>${escapeHtml(r.id_berkas)} · Uji ${escapeHtml(formatDisplayDate(r.tanggal_uji))}</span>
+                                </div>
                             </div>
                             ${getStatusTextDisplay(r.status_arsip)}
                         </div>
 
-                        <div class="text-[13px] text-[#475569]">Asesor: <span class="font-bold text-[#0F172A]">${escapeHtml(r.asesor || '-')}</span></div>
-
-                        <!-- Nama Skema, Jumlah Asesi per Skema, dan Total Asesi -->
-                        <div class="bg-[#F8FAFC] rounded-xl p-3 space-y-2">
-                            <div class="flex items-center justify-between text-[13px]">
-                                <span class="font-semibold text-[#475569]">Skema &amp; jumlah asesi</span>
-                                <span class="font-extrabold text-[#E11D48] tabular-nums">Total: ${r.total_asesi} asesi</span>
+                        <div class="flex items-center gap-2.5 pt-0.5">
+                            <div class="w-8 h-8 rounded-full bg-[#EDE9FE] text-[#6D28D9] text-[11px] font-extrabold flex items-center justify-center shrink-0">${escapeHtml(asesorInitials)}</div>
+                            <div class="min-w-0">
+                                <div class="text-[11px] font-medium text-[#64748B] leading-none">Asesor</div>
+                                <div class="text-[13px] font-bold text-[#0F172A] truncate mt-0.5">${escapeHtml(r.asesor || '-')}</div>
                             </div>
-                            <div class="grid grid-cols-3 divide-x divide-[#E2E8F0] pt-2 border-t border-[#E2E8F0] text-center">
-                                <div class="px-1">
-                                    <div class="text-[13px] font-semibold ${hkVal > 0 ? 'text-[#2563EB]' : 'text-[#64748B]'}">Housekeeper</div>
-                                    <div class="text-[16px] font-extrabold ${hkVal > 0 ? 'text-[#0F172A]' : 'text-[#94A3B8]'} tabular-nums mt-0.5">${hkVal}</div>
+                        </div>
+
+                        <!-- Skema dan Jumlah Asesi (Sesuai Desain Referensi) -->
+                        <div class="space-y-2 pt-1">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[12px] font-semibold text-[#64748B]">Skema dan jumlah asesi</span>
+                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#F1F0F6] text-[11.5px] font-extrabold text-[#334155] tabular-nums">
+                                    <i class="fa-solid fa-users text-[10px] text-[#64748B]"></i>
+                                    <span>Total ${r.total_asesi} asesi</span>
+                                </span>
+                            </div>
+                            <div class="grid grid-cols-3 gap-1.5">
+                                <div class="rounded-xl px-2 py-2 flex items-center justify-between gap-1 border ${hkVal > 0 ? 'bg-[#EFF6FF] border-[#BFDBFE]' : 'bg-[#F8FAFC] border-[#E2E8F0]'}">
+                                    <div class="flex items-center gap-1 min-w-0">
+                                        <i class="fa-solid fa-house text-[10px] ${hkVal > 0 ? 'text-[#2563EB]' : 'text-[#94A3B8]'} shrink-0"></i>
+                                        <span class="text-[10.5px] font-bold text-[#334155] truncate">Housekeeper</span>
+                                    </div>
+                                    <span class="text-[13px] font-extrabold tabular-nums shrink-0 ${hkVal > 0 ? 'text-[#2563EB]' : 'text-[#94A3B8]'}">${hkVal}</span>
                                 </div>
-                                <div class="px-1">
-                                    <div class="text-[13px] font-semibold ${ctVal > 0 ? 'text-[#059669]' : 'text-[#64748B]'}">Caretaker</div>
-                                    <div class="text-[16px] font-extrabold ${ctVal > 0 ? 'text-[#0F172A]' : 'text-[#94A3B8]'} tabular-nums mt-0.5">${ctVal}</div>
+                                <div class="rounded-xl px-2 py-2 flex items-center justify-between gap-1 border ${ctVal > 0 ? 'bg-[#ECFDF5] border-[#A7F3D0]' : 'bg-[#F8FAFC] border-[#E2E8F0]'}">
+                                    <div class="flex items-center gap-1 min-w-0">
+                                        <i class="fa-solid fa-heart-pulse text-[10px] ${ctVal > 0 ? 'text-[#059669]' : 'text-[#94A3B8]'} shrink-0"></i>
+                                        <span class="text-[10.5px] font-bold text-[#334155] truncate">Caretaker</span>
+                                    </div>
+                                    <span class="text-[13px] font-extrabold tabular-nums shrink-0 ${ctVal > 0 ? 'text-[#059669]' : 'text-[#94A3B8]'}">${ctVal}</span>
                                 </div>
-                                <div class="px-1">
-                                    <div class="text-[13px] font-semibold ${bsVal > 0 ? 'text-[#E11D48]' : 'text-[#64748B]'}">Babysitter</div>
-                                    <div class="text-[16px] font-extrabold ${bsVal > 0 ? 'text-[#0F172A]' : 'text-[#94A3B8]'} tabular-nums mt-0.5">${bsVal}</div>
+                                <div class="rounded-xl px-2 py-2 flex items-center justify-between gap-1 border ${bsVal > 0 ? 'bg-[#FFF1F2] border-[#FECDD3]' : 'bg-[#F8FAFC] border-[#E2E8F0]'}">
+                                    <div class="flex items-center gap-1 min-w-0">
+                                        <i class="fa-solid fa-baby text-[10px] ${bsVal > 0 ? 'text-[#E11D48]' : 'text-[#94A3B8]'} shrink-0"></i>
+                                        <span class="text-[10.5px] font-bold text-[#334155] truncate">Babysitter</span>
+                                    </div>
+                                    <span class="text-[13px] font-extrabold tabular-nums shrink-0 ${bsVal > 0 ? 'text-[#E11D48]' : 'text-[#94A3B8]'}">${bsVal}</span>
                                 </div>
                             </div>
                         </div>
 
                         <!-- Indikator Persentase & Chip Interaktif Kelengkapan 4 Item Wajib -->
-                        <div class="space-y-2 pt-0.5">
+                        <div class="space-y-2 pt-1 border-t border-[#F1F0F6]">
                             <div class="flex items-center justify-between text-[12px]">
-                                <span class="font-semibold text-[#475569]">Kelengkapan berkas (ketuk untuk ubah)</span>
-                                <span class="px-2 py-0.5 rounded-full font-extrabold tabular-nums ${badgeColor}">${pct}% (${checkedCount}/4)</span>
+                                <span class="font-bold text-[#334155] flex items-center gap-1.5">
+                                    <i class="fa-solid fa-clipboard-check text-[#E11D48]"></i>
+                                    <span>Kelengkapan berkas</span>
+                                </span>
+                                <span class="font-extrabold text-[#0F172A] tabular-nums">${pct}% <span class="text-[#64748B] font-semibold">${checkedCount}/4</span></span>
                             </div>
-                            <div class="w-full h-2 bg-[#E2E8F0] rounded-full overflow-hidden">
+                            <div class="w-full h-2 bg-[#EFEEF5] rounded-full overflow-hidden">
                                 <div class="progress-fill h-full rounded-full ${barColor}" style="width: ${pct}%"></div>
                             </div>
                             <div class="grid grid-cols-4 gap-1.5 pt-0.5">
@@ -1675,13 +1821,19 @@
                             </div>
                         </div>
 
-                        ${r.catatan_kurang ? `<div class="pl-3 border-l-2 border-[#D97706] text-[13px] font-semibold text-[#92400E]">${escapeHtml(r.catatan_kurang)}</div>` : ''}
+                        ${r.catatan_kurang ? `<div class="pl-3 border-l-2 border-[#F59E0B] text-[12.5px] font-semibold text-[#92400E]">${escapeHtml(r.catatan_kurang)}</div>` : ''}
 
-                        <div class="pt-3 border-t border-[#E2E8F0] flex items-center justify-between gap-2">
-                            <span class="text-[13px] text-[#475569] truncate">PIC: <strong class="text-[#0F172A]">${escapeHtml(r.penanggung_jawab || '-')}</strong></span>
+                        <div class="pt-3 border-t border-[#F1F0F6] flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <div class="w-8 h-8 rounded-full bg-[#FFEDD5] text-[#C2410C] text-[11px] font-extrabold flex items-center justify-center shrink-0">${escapeHtml(picInitials)}</div>
+                                <div class="min-w-0">
+                                    <div class="text-[10.5px] font-medium text-[#64748B] leading-none">PIC</div>
+                                    <div class="text-[13px] font-bold text-[#0F172A] truncate mt-0.5">${escapeHtml(r.penanggung_jawab || '-')}</div>
+                                </div>
+                            </div>
                             <div class="flex items-center gap-2 shrink-0">
-                                ${r.status_arsip !== 'Sudah Terarsip' ? `<button type="button" onclick="quickMarkArchived('${escapeHtml(r.id_berkas)}')" class="tap-scale h-9 px-3.5 rounded-xl bg-[#059669] active:bg-[#047857] text-[#FFFFFF] text-[13px] font-bold cursor-pointer">Arsipkan</button>` : ''}
-                                <button type="button" onclick="openFormModal('${escapeHtml(r.id_berkas)}')" aria-label="Edit berkas" class="tap-scale w-9 h-9 rounded-xl bg-[#F8FAFC] active:bg-[#E2E8F0] text-[#0F172A] border border-[#CBD5E1] flex items-center justify-center cursor-pointer">
+                                ${r.status_arsip !== 'Sudah Terarsip' ? `<button type="button" onclick="quickMarkArchived(${safeJsArg(r.id_berkas)})" class="tap-scale h-9 px-3.5 rounded-xl bg-[#10B981] hover:bg-[#059669] text-[#FFFFFF] text-[12.5px] font-bold inline-flex items-center gap-1.5 cursor-pointer"><i class="fa-solid fa-box-archive text-xs"></i><span>Arsipkan</span></button>` : ''}
+                                <button type="button" onclick="openFormModal(${safeJsArg(r.id_berkas)})" aria-label="Edit berkas" class="tap-scale w-9 h-9 rounded-xl bg-[#FFFFFF] hover:bg-[#F5F3FF] text-[#6D28D9] border border-[#DDD6FE] flex items-center justify-center cursor-pointer">
                                     <i class="fa-solid fa-pen text-xs"></i>
                                 </button>
                             </div>
@@ -1774,6 +1926,7 @@
                                     beginAtZero: true,
                                     ticks: {
                                         precision: 0,
+                                        stepSize: 1,
                                         color: '#475569',
                                         font: { family: 'Plus Jakarta Sans', size: 13, weight: '600' }
                                     },
@@ -1876,9 +2029,12 @@
             const today = getIsoOffsetDate(0);
             const tglDatangEl = document.getElementById('field-tgl-datang');
             const tglArsipEl = document.getElementById('field-tgl-arsip');
-            if (tglDatangEl && !tglDatangEl.value) tglDatangEl.value = today;
+            if (!tglDatangEl?.value || tglDatangEl.value > today || !['ktp', 'foto', 'sk', 'serlok'].every((k) => document.getElementById('chk-' + k)?.checked)) {
+                showToast('Lengkapi checklist dan tanggal datang dahulu.', 'error');
+                return;
+            }
             if (tglArsipEl) tglArsipEl.value = today;
-            checkAllRequiredItems();
+            updateFormLivePreview();
         }
 
         function normalizeNumberInput(el) {
@@ -1906,6 +2062,14 @@
         }
 
         function updateFormLivePreview() {
+            const origId = document.getElementById('edit-record-original-id')?.value || '';
+            if (!origId) {
+                const tglUji = document.getElementById('field-tanggal-uji')?.value || getIsoOffsetDate(0);
+                const nextNo = appState.records.reduce((m, x) => Math.max(m, Number(x.no_urut) || 0), 0) + 1;
+                const idEl = document.getElementById('field-id-berkas');
+                if (idEl) idEl.value = generateIdBerkas(tglUji, nextNo);
+            }
+
             const hk = Math.max(0, parseInt(document.getElementById('field-hk')?.value, 10) || 0);
             const ct = Math.max(0, parseInt(document.getElementById('field-ct')?.value, 10) || 0);
             const bs = Math.max(0, parseInt(document.getElementById('field-bs')?.value, 10) || 0);
@@ -2034,10 +2198,10 @@
             triggerHaptic(25);
             resetDeleteButtonState();
             appState.records = appState.records.filter((r) => r.id_berkas !== origId);
-            await persistData();
             renderAllViews();
             closeFormModal();
             showToast(`Berkas ${origId} berhasil dihapus.`, 'info');
+            await persistData();
         }
 
         async function saveBerkasForm(e) {
@@ -2068,6 +2232,21 @@
                 penanggung_jawab: document.getElementById('field-pic').value.trim()
             });
 
+            let idAdjusted = false;
+            if (!origId) {
+                const usedIds = new Set(appState.records.map((r) => mukIdKey(r.id_berkas)));
+                if (!mukIdKey(rec.id_berkas) || usedIds.has(mukIdKey(rec.id_berkas))) {
+                    rec.id_berkas = generateIdBerkas(rec.tanggal_uji, rec.no_urut);
+                    idAdjusted = true;
+                }
+            } else if (!mukIdKey(rec.id_berkas) || appState.records.filter((r) => mukIdKey(r.id_berkas) === mukIdKey(rec.id_berkas)).length > (mukIdKey(origId) === mukIdKey(rec.id_berkas) ? 1 : 0)) {
+                showToast('ID berkas tidak valid atau sudah digunakan berkas lain.', 'error');
+                return;
+            }
+            if (rec.tgl_arsip && (!rec.tgl_datang || rec.tgl_arsip < rec.tgl_datang || !Object.values(rec.kelengkapan).every(Boolean))) {
+                showToast('Arsip memerlukan berkas lengkap dan tanggal yang valid.', 'error');
+                return;
+            }
             if (origId) {
                 const idx = appState.records.findIndex((r) => r.id_berkas === origId);
                 if (idx >= 0) appState.records[idx] = rec;
@@ -2076,10 +2255,10 @@
                 appState.records.unshift(rec);
             }
 
-            await persistData();
             renderAllViews();
             closeFormModal();
-            showToast(`Berkas ${rec.id_berkas} tersimpan.`, 'success');
+            showToast(idAdjusted ? `ID disesuaikan otomatis ke ${rec.id_berkas} untuk mencegah duplikat.` : `Berkas ${rec.id_berkas} tersimpan di perangkat.`, 'success');
+            await persistData();
         }
 
         async function quickMarkArchived(idBerkas) {
@@ -2088,15 +2267,17 @@
             if (idx < 0) return;
             const today = getIsoOffsetDate(0);
             const cur = appState.records[idx];
+            if (!cur.tgl_datang || cur.tgl_datang > today || !Object.values(cur.kelengkapan).every(Boolean)) {
+                showToast('Lengkapi dokumen dan tanggal datang terlebih dahulu.', 'error');
+                return;
+            }
             appState.records[idx] = computeDerivedFields({
                 ...cur,
-                kelengkapan: { ktp: true, foto: true, sk: true, serlok: true },
-                tgl_datang: cur.tgl_datang || today,
                 tgl_arsip: today
             });
-            await persistData();
             renderAllViews();
             showToast(`${idBerkas} ditandai Sudah Terarsip.`, 'success');
+            await persistData();
         }
 
         function handleScanEnterKey(e) {
@@ -2115,6 +2296,7 @@
 
         function renderAllViews() {
             renderSummaryStats();
+            renderPicQuickMenu();
             renderMobileList();
             renderMonthlyRecap();
         }

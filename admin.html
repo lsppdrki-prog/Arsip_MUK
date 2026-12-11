@@ -87,7 +87,6 @@
             body.printing-asesor-a4 header,
             body.printing-asesor-a4 nav,
             body.printing-asesor-a4 #muk-top-summary-wrapper,
-            body.printing-asesor-a4 #jadwal-top-summary-wrapper,
             body.printing-asesor-a4 #rekap-controls-bar,
             body.printing-asesor-a4 #rekap-kpi-grid,
             body.printing-asesor-a4 #rekap-charts-grid,
@@ -238,10 +237,6 @@
                     <i class="fa-solid fa-table-list w-4 text-center"></i>
                     <span>Register Berkas MUK</span>
                 </button>
-                <button type="button" id="nav-jadwal" onclick="switchTab('jadwal')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-[#CBD5E1] hover:bg-[#24293B] hover:text-[#FFFFFF] transition cursor-pointer">
-                    <i class="fa-solid fa-calendar-days w-4 text-center text-[#FB7185]"></i>
-                    <span>Jadwal UJK</span>
-                </button>
                 <button type="button" id="nav-master" onclick="switchTab('master')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-[#CBD5E1] hover:bg-[#24293B] hover:text-[#FFFFFF] transition cursor-pointer">
                     <i class="fa-solid fa-address-book w-4 text-center text-[#A78BFA]"></i>
                     <span>Master Asesor & TUK</span>
@@ -344,13 +339,6 @@
                         <i class="fa-solid fa-barcode absolute left-3 top-1/2 -translate-y-1/2 text-[#64748B] text-sm"></i>
                         <input type="text" id="barcode-quick-scan" onkeydown="handleBarcodeScanKey(event)" placeholder="Scan / Cari ID Berkas..." class="w-full min-h-[40px] bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl pl-9 pr-3 py-1.5 text-xs font-mono font-bold text-[#0F172A] focus:outline-none focus:border-[#E11D48] focus:bg-[#FFFFFF]">
                     </div>
-                    <div class="flex items-center gap-1.5 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl px-2 py-1">
-                        <input type="date" id="jadwal-pull-date" title="Pilih Tanggal UJK untuk ditarik (kosongkan untuk semua tanggal)" class="min-h-[30px] bg-[#FFFFFF] border border-[#E2E8F0] rounded-lg px-2 py-1 text-[11px] font-bold text-[#334155] focus:outline-none">
-                        <button type="button" onclick="importFromJadwalAppsScript(true)" title="Tarik Jadwal UJK sesuai tanggal yang dipilih" class="min-h-[32px] px-2.5 py-1 rounded-lg bg-[#334155] hover:bg-[#1E293B] text-[#FFFFFF] text-xs font-extrabold cursor-pointer transition shrink-0">
-                            <i id="jadwal-pull-icon" class="fa-solid fa-cloud-arrow-down mr-1"></i>
-                            <span>Tarik Jadwal</span>
-                        </button>
-                    </div>
                     <button type="button" onclick="syncStorageNow(true)" title="Sinkronkan Data" class="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#ECFDF5] hover:bg-[#D1FAE5] text-[#059669] border border-[#A7F3D0] text-xs font-extrabold cursor-pointer transition shrink-0">
                         <i id="sync-btn-icon" class="fa-solid fa-arrows-rotate sm:mr-1"></i>
                         <span class="hidden sm:inline">Sinkron</span>
@@ -447,56 +435,6 @@
             </section>
             </div>
 
-            <!-- RINGKASAN ATAS KHUSUS MENU JADWAL UJK (SESUAI PERIODE UJI) -->
-            <div id="jadwal-top-summary-wrapper" class="hidden space-y-4">
-                <section class="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl px-4 py-3 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <div class="flex items-center gap-2.5">
-                        <span class="w-8 h-8 rounded-xl bg-[#FFF1F2] text-[#E11D48] border border-[#FECDD3] flex items-center justify-center shrink-0">
-                            <i class="fa-solid fa-calendar-check text-sm"></i>
-                        </span>
-                        <div>
-                            <div class="text-xs sm:text-sm font-black text-[#0F172A]">
-                                Ringkasan Jadwal UJK • <span id="jadwal-top-period-label" class="text-[#E11D48]">Semua Tanggal</span>
-                            </div>
-                            <div class="text-[11px] text-[#64748B]">
-                                Total jadwal, total peserta, dan skema yang diuji dihitung otomatis sesuai Periode Uji terpilih
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                <section class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-                    <div class="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-4 shadow-2xs">
-                        <div class="flex items-center justify-between text-xs font-bold text-[#64748B]">
-                            <span>Total Jadwal UJK</span>
-                            <span class="w-8 h-8 rounded-xl bg-[#FFF1F2] text-[#E11D48] flex items-center justify-center"><i class="fa-solid fa-calendar-days"></i></span>
-                        </div>
-                        <div id="jstat-total-jadwal" class="font-mono text-3xl font-black text-[#0F172A] mt-2">0</div>
-                        <div id="jstat-jadwal-sub" class="text-[11px] font-semibold text-[#64748B] mt-1">Sesuai periode uji</div>
-                    </div>
-
-                    <div class="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-4 shadow-2xs">
-                        <div class="flex items-center justify-between text-xs font-bold text-[#64748B]">
-                            <span>Total Peserta UJK</span>
-                            <span class="w-8 h-8 rounded-xl bg-[#EEF2FF] text-[#4F46E5] flex items-center justify-center"><i class="fa-solid fa-users"></i></span>
-                        </div>
-                        <div id="jstat-total-peserta" class="font-mono text-3xl font-black text-[#4F46E5] mt-2">0</div>
-                        <div class="text-[11px] font-semibold text-[#64748B] mt-1">Total seluruh asesi terjadwal</div>
-                    </div>
-
-                    <div class="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-4 shadow-2xs">
-                        <div class="flex items-center justify-between text-xs font-bold text-[#64748B]">
-                            <span>Total Skema yang Diuji</span>
-                            <span class="w-8 h-8 rounded-xl bg-[#ECFDF5] text-[#059669] flex items-center justify-center"><i class="fa-solid fa-layer-group"></i></span>
-                        </div>
-                        <div class="flex items-baseline gap-2 mt-2">
-                            <span id="jstat-total-skema" class="font-mono text-3xl font-black text-[#059669]">0</span>
-                            <span class="text-xs font-extrabold text-[#059669]">Skema Aktif</span>
-                        </div>
-                        <div id="jstat-skema-breakdown" class="flex flex-wrap gap-1.5 mt-1.5 text-[10px] font-extrabold"></div>
-                    </div>
-                </section>
-            </div>
 
             <!-- =============================================================
                  TAB 1: TABEL DATA REGISTER BERKAS MUK, PENCARIAN & FILTER
@@ -650,187 +588,6 @@
                 <div id="register-mobile-cards" class="md:hidden space-y-3"></div>
             </section>
 
-            <!-- =============================================================
-                 TAB: TABEL REKAP JADWAL UJK (SESUAI DESAIN REFERENSI)
-            ============================================================== -->
-            <section id="panel-jadwal" class="hidden bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-4 sm:p-6 shadow-2xs space-y-4">
-                <!-- Header Atas -->
-                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                    <div>
-                        <div class="flex items-center gap-2.5">
-                            <h2 class="text-base sm:text-lg font-black text-[#0F172A]">Tabel Rekap Jadwal UJK</h2>
-                            <span id="jadwal-count-badge" class="px-2.5 py-0.5 rounded-full bg-[#FFF1F2] text-[#E11D48] border border-[#FECDD3] text-xs font-extrabold">
-                                0 Jadwal
-                            </span>
-                        </div>
-                        <div class="flex flex-wrap items-center gap-2 mt-1">
-                            <p class="text-xs text-[#64748B]">
-                                Kelola jadwal pelaksanaan uji kompetensi, cetak laporan, atau kirim info WhatsApp dalam satu klik
-                            </p>
-                            <button type="button" id="jadwal-autosync-toggle" onclick="toggleJadwalAutoSync()" title="Klik untuk mengaktifkan/menonaktifkan sinkronisasi otomatis" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0] text-[11px] font-extrabold cursor-pointer transition">
-                                <span id="jadwal-autosync-dot" class="w-2 h-2 rounded-full bg-[#059669] animate-pulse"></span>
-                                <span id="jadwal-autosync-label">Auto-Sinkron Aktif</span>
-                                <span id="jadwal-autosync-time" class="font-mono text-[10px] text-[#047857]"></span>
-                            </button>
-                        </div>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-                        <div class="inline-flex items-center bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-1">
-                            <button type="button" id="jadwal-view-card-btn" onclick="setJadwalViewMode('card')" class="px-2.5 py-1 rounded-lg text-xs font-bold text-[#475569] hover:text-[#0F172A] cursor-pointer transition">
-                                <i class="fa-solid fa-grip mr-1"></i>Kartu
-                            </button>
-                            <button type="button" id="jadwal-view-table-btn" onclick="setJadwalViewMode('table')" class="px-2.5 py-1 rounded-lg bg-[#FFFFFF] shadow-xs text-xs font-extrabold text-[#E11D48] cursor-pointer transition">
-                                <i class="fa-solid fa-table-list mr-1"></i>Tabel
-                            </button>
-                        </div>
-                        <button type="button" onclick="syncJadwalOnlyFromCloud(true)" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#334155] hover:bg-[#1E293B] text-[#FFFFFF] text-xs font-extrabold cursor-pointer transition">
-                            <i id="jadwal-tab-sync-icon" class="fa-solid fa-cloud-arrow-down"></i> Tarik
-                        </button>
-                        <button type="button" onclick="pushJadwalToAppsScript(true)" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#ECFDF5] hover:bg-[#D1FAE5] text-[#059669] border border-[#A7F3D0] text-xs font-extrabold cursor-pointer transition">
-                            <i id="jadwal-push-sync-icon" class="fa-solid fa-cloud-arrow-up"></i> Sinkron
-                        </button>
-                        <button type="button" onclick="printJadwalUjkList()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FFFBEB] hover:bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A] text-xs font-extrabold cursor-pointer transition">
-                            <i class="fa-solid fa-print"></i> Cetak List
-                        </button>
-                        <button type="button" onclick="openJadwalFormModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-[#FFFFFF] text-xs font-extrabold shadow-xs cursor-pointer transition">
-                            <i class="fa-solid fa-plus"></i> Tambah Jadwal
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Baris Pill Status Sesi -->
-                <div class="flex flex-wrap items-center gap-2">
-                    <button type="button" id="jadwal-status-pill-all" onclick="setJadwalStatusPreset('all')" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#0F172A] text-[#FFFFFF] text-xs font-extrabold cursor-pointer transition">
-                        <span>Semua</span>
-                        <span id="jadwal-pill-count-all" class="px-1.5 py-0.2 rounded-full bg-[#FFFFFF]/20 text-[11px] font-mono">0</span>
-                    </button>
-                    <button type="button" id="jadwal-status-pill-today" onclick="setJadwalStatusPreset('today')" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F8FAFC] hover:bg-[#F1F5F9] text-[#334155] border border-[#E2E8F0] text-xs font-bold cursor-pointer transition">
-                        <span>Berlangsung / Hari Ini</span>
-                        <span id="jadwal-pill-count-today" class="px-1.5 py-0.2 rounded-full bg-[#E2E8F0] text-[#334155] text-[11px] font-mono">0</span>
-                    </button>
-                    <button type="button" id="jadwal-status-pill-upcoming" onclick="setJadwalStatusPreset('upcoming')" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F8FAFC] hover:bg-[#F1F5F9] text-[#334155] border border-[#E2E8F0] text-xs font-bold cursor-pointer transition">
-                        <span>Terjadwal</span>
-                        <span id="jadwal-pill-count-upcoming" class="px-1.5 py-0.2 rounded-full bg-[#E2E8F0] text-[#334155] text-[11px] font-mono">0</span>
-                    </button>
-                    <button type="button" id="jadwal-status-pill-done" onclick="setJadwalStatusPreset('done')" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F8FAFC] hover:bg-[#F1F5F9] text-[#334155] border border-[#E2E8F0] text-xs font-bold cursor-pointer transition">
-                        <span>Selesai</span>
-                        <span id="jadwal-pill-count-done" class="px-1.5 py-0.2 rounded-full bg-[#E2E8F0] text-[#334155] text-[11px] font-mono">0</span>
-                    </button>
-                </div>
-
-                <!-- Baris Periode Tanggal -->
-                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-3.5 py-2.5">
-                    <div class="flex flex-wrap items-center gap-1.5">
-                        <span class="text-[11px] font-extrabold text-[#64748B] mr-1">
-                            <i class="fa-regular fa-calendar mr-1"></i>Periode:
-                        </span>
-                        <button type="button" id="jadwal-period-2days" onclick="setJadwalPeriodPreset('2days')" class="px-3 py-1 rounded-lg bg-[#FFFFFF] hover:bg-[#F1F5F9] text-[#334155] border border-[#CBD5E1] text-xs font-bold cursor-pointer transition">
-                            2 Hari Terakhir
-                        </button>
-                        <button type="button" id="jadwal-period-today" onclick="setJadwalPeriodPreset('today')" class="px-3 py-1 rounded-lg bg-[#FFFFFF] hover:bg-[#F1F5F9] text-[#334155] border border-[#CBD5E1] text-xs font-bold cursor-pointer transition">
-                            Hari Ini
-                        </button>
-                        <button type="button" id="jadwal-period-today_tomorrow" onclick="setJadwalPeriodPreset('today_tomorrow')" class="px-3 py-1 rounded-lg bg-[#FFFFFF] hover:bg-[#F1F5F9] text-[#334155] border border-[#CBD5E1] text-xs font-bold cursor-pointer transition">
-                            Hari Ini &amp; Besok
-                        </button>
-                        <button type="button" id="jadwal-period-this_month" onclick="setJadwalPeriodPreset('this_month')" class="px-3 py-1 rounded-lg bg-[#0F172A] text-[#FFFFFF] text-xs font-extrabold cursor-pointer transition">
-                            Bulan Ini
-                        </button>
-                        <button type="button" id="jadwal-period-all" onclick="setJadwalPeriodPreset('all')" class="px-3 py-1 rounded-lg bg-[#FFFFFF] hover:bg-[#F1F5F9] text-[#334155] border border-[#CBD5E1] text-xs font-bold cursor-pointer transition">
-                            Semua Tanggal
-                        </button>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-1.5 text-xs">
-                        <input type="date" id="jadwal-period-from" onchange="handleJadwalCustomDateInput()" title="Dari Tanggal" class="min-h-[34px] bg-[#FFFFFF] border border-[#CBD5E1] rounded-lg px-2.5 py-1 text-xs font-bold text-[#0F172A]">
-                        <span class="text-[#64748B] font-bold">s/d</span>
-                        <input type="date" id="jadwal-period-to" onchange="handleJadwalCustomDateInput()" title="Sampai Tanggal" class="min-h-[34px] bg-[#FFFFFF] border border-[#CBD5E1] rounded-lg px-2.5 py-1 text-xs font-bold text-[#0F172A]">
-                    </div>
-                </div>
-
-                <!-- Baris Pencarian, Filter Skema, Status Register & Urutan -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5">
-                    <div class="lg:col-span-5 relative">
-                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8] text-xs"></i>
-                        <input type="text" id="jadwal-filter-search" oninput="renderJadwalUjkTable()" placeholder="Cari nama TUK, asesor kompetensi, atau skema..." class="w-full min-h-[40px] bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl pl-9 pr-3 py-1.5 text-xs font-semibold text-[#0F172A] focus:outline-none focus:border-[#E11D48]">
-                    </div>
-                    <div class="lg:col-span-2">
-                        <select id="jadwal-filter-skema" onchange="renderJadwalUjkTable()" class="w-full min-h-[40px] bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-3 py-1.5 text-xs font-bold text-[#0F172A] cursor-pointer focus:outline-none focus:border-[#E11D48]">
-                            <option value="all">Semua Skema</option>
-                            <option value="housekeeper">Housekeeper</option>
-                            <option value="caretaker">Caretaker 1</option>
-                            <option value="babysitter">Babysitter 1</option>
-                        </select>
-                    </div>
-                    <div class="lg:col-span-2">
-                        <select id="jadwal-filter-sync" onchange="renderJadwalUjkTable()" class="w-full min-h-[40px] bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-3 py-1.5 text-xs font-bold text-[#0F172A] cursor-pointer focus:outline-none focus:border-[#E11D48]">
-                            <option value="all">Semua Status Register</option>
-                            <option value="unsynced">Belum Masuk Register</option>
-                            <option value="synced">Sudah Masuk Register</option>
-                        </select>
-                    </div>
-                    <div class="lg:col-span-3 relative">
-                        <i class="fa-solid fa-arrow-down-short-wide absolute left-3 top-1/2 -translate-y-1/2 text-[#64748B] text-xs pointer-events-none"></i>
-                        <select id="jadwal-sort-select" onchange="renderJadwalUjkTable()" title="Urutkan Jadwal UJK" class="w-full min-h-[40px] bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl pl-8 pr-3 py-1.5 text-xs font-bold text-[#0F172A] cursor-pointer focus:outline-none focus:border-[#E11D48]">
-                            <option value="date_desc">Tanggal Terbaru (TUK A–Z)</option>
-                            <option value="date_asc">Tanggal Terlama (TUK A–Z)</option>
-                            <option value="tuk_asc">Nama TUK (A → Z)</option>
-                            <option value="tuk_desc">Nama TUK (Z → A)</option>
-                        </select>
-                    </div>
-                </div>
-
-                <!-- Baris Terpilih & Aksi Massal -->
-                <div class="flex flex-wrap items-center justify-between gap-2 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-3.5 py-2">
-                    <div class="flex items-center gap-2 text-xs">
-                        <span class="font-bold text-[#E11D48]"><i class="fa-solid fa-check-double mr-1"></i>Terpilih: <strong id="jadwal-selected-count">0</strong> jadwal</span>
-                        <button type="button" onclick="resetJadwalSelection()" class="px-2.5 py-1 rounded-lg bg-[#FFFFFF] hover:bg-[#F1F5F9] border border-[#CBD5E1] text-[11px] font-bold text-[#334155] cursor-pointer">
-                            Reset Pilihan
-                        </button>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-1.5">
-                        <button type="button" onclick="downloadJadwalExcelTemplate()" title="Download Template Excel Jadwal UJK" class="px-3 py-1.5 rounded-lg bg-[#FFFFFF] hover:bg-[#F1F5F9] text-[#334155] border border-[#CBD5E1] text-xs font-extrabold cursor-pointer">
-                            <i class="fa-solid fa-file-arrow-down text-[#059669] mr-1"></i>Template Excel
-                        </button>
-                        <label for="jadwal-excel-import-input" title="Import Jadwal UJK dari File Excel (.xlsx/.csv)" class="px-3 py-1.5 rounded-lg bg-[#ECFDF5] hover:bg-[#D1FAE5] text-[#059669] border border-[#A7F3D0] text-xs font-extrabold cursor-pointer">
-                            <i class="fa-solid fa-file-excel mr-1"></i>Import Excel
-                            <input type="file" id="jadwal-excel-import-input" accept=".xlsx,.xls,.csv" onchange="handleJadwalExcelImport(event)" class="hidden">
-                        </label>
-                        <button type="button" onclick="exportJadwalToExcel()" title="Export Jadwal UJK ke Excel" class="px-3 py-1.5 rounded-lg bg-[#FFFBEB] hover:bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A] text-xs font-extrabold cursor-pointer">
-                            <i class="fa-solid fa-file-export mr-1"></i>Export Excel
-                        </button>
-                        <button type="button" onclick="pushSelectedJadwalToRegister()" class="px-3 py-1.5 rounded-lg bg-[#059669] hover:bg-[#047857] text-[#FFFFFF] text-xs font-extrabold cursor-pointer">
-                            <i class="fa-solid fa-file-import mr-1"></i>Masuk Register Terpilih
-                        </button>
-                        <button type="button" onclick="deleteSelectedJadwal()" class="px-3 py-1.5 rounded-lg bg-[#FEF2F2] hover:bg-[#FEE2E2] text-[#DC2626] border border-[#FECACA] text-xs font-extrabold cursor-pointer">
-                            <i class="fa-solid fa-trash-can mr-1"></i>Hapus Terpilih
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Table UJK (Desktop) -->
-                <div id="jadwal-table-container" class="hidden md:block overflow-x-auto border border-[#E2E8F0] rounded-2xl">
-                    <table class="w-full text-left border-collapse min-w-[960px]">
-                        <thead>
-                            <tr class="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[11px] font-extrabold uppercase tracking-wider text-[#475569]">
-                                <th class="py-3.5 px-3 w-10 text-center">
-                                    <input type="checkbox" id="jadwal-cb-all" onchange="toggleSelectAllJadwal(this.checked)" class="w-4 h-4 rounded accent-[#4F46E5] cursor-pointer">
-                                </th>
-                                <th class="py-3.5 px-3 w-[230px]">TUK &amp; TANGGAL UJK</th>
-                                <th class="py-3.5 px-3 w-[230px]">RINCIAN SKEMA &amp; ASESI</th>
-                                <th class="py-3.5 px-3 w-[90px] text-center">TOTAL</th>
-                                <th class="py-3.5 px-3 w-[210px]">ASESOR KOMPETENSI</th>
-                                <th class="py-3.5 px-3 w-[125px] text-center">STATUS SESI</th>
-                                <th class="py-3.5 px-4 w-[160px] text-right">AKSI CEPAT</th>
-                            </tr>
-                        </thead>
-                        <tbody id="jadwal-ujk-tbody" class="text-xs divide-y divide-[#E2E8F0]"></tbody>
-                    </table>
-                </div>
-
-                <!-- Tampilan Kartu Jadwal UJK (Mobile & Mode Kartu) -->
-                <div id="jadwal-ujk-mobile-cards" class="grid grid-cols-1 md:hidden gap-3"></div>
-
-            </section>
 
             <!-- =============================================================
                  TAB: MASTER ASESOR & TUK (IMPORT EXCEL)
@@ -955,7 +712,7 @@
                                 <option value="all">Semua Bulan</option>
                             </select>
                             <input type="month" id="rekap-month-picker" onchange="handleRekapMonthPickerChange(this.value)" class="min-h-[40px] bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl px-3 py-1.5 text-xs font-extrabold text-[#0F172A]">
-                            <button type="button" onclick="loadJadwalDashboardFromGas(true)" class="min-h-[40px] px-3.5 py-2 rounded-xl bg-[#0F172A] hover:bg-[#1E293B] text-[#FFFFFF] text-xs font-extrabold cursor-pointer">
+                            <button type="button" onclick="syncStorageNow(true)" class="min-h-[40px] px-3.5 py-2 rounded-xl bg-[#0F172A] hover:bg-[#1E293B] text-[#FFFFFF] text-xs font-extrabold cursor-pointer">
                                 <i class="fa-solid fa-arrows-rotate mr-1"></i> Muat Ulang Data
                             </button>
                             <button type="button" onclick="printRekapAsesorA4()" class="min-h-[40px] px-3.5 py-2 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-[#FFFFFF] text-xs font-extrabold cursor-pointer">
@@ -999,18 +756,20 @@
                         </div>
                     </div>
 
-                    <!-- Grafik Batang Chart.js dari Data Jadwal UJK (Bulan Terpilih) -->
+                    <!-- Grafik Batang Chart.js dari Data Register MUK (Bulan Terpilih) -->
                     <div id="rekap-charts-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
                         <!-- Grafik 1: Jumlah Asesi per Asesor (Per Bulan) -->
                         <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-4 space-y-3">
                             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                                 <div>
                                     <div class="text-xs sm:text-sm font-black text-[#0F172A]">Grafik Jumlah Asesi per Asesor (Per Bulan)</div>
-                                    <div id="rekap-chart-asesor-sub" class="text-[11px] text-[#64748B]">Data Jadwal UJK • Pembagian bilangan bulat merata tanpa pecahan</div>
+                                    <div id="rekap-chart-asesor-sub" class="text-[11px] text-[#64748B]">Data Register MUK • Estimasi pembagian merata per asesor</div>
                                 </div>
                             </div>
-                            <div class="relative h-80 bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl p-2.5">
-                                <canvas id="rekap-chart-asesor"></canvas>
+                            <div class="max-h-96 overflow-y-auto bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl p-2.5">
+                                <div id="rekap-chart-asesor-wrap" class="relative" style="height: 300px;">
+                                    <canvas id="rekap-chart-asesor"></canvas>
+                                </div>
                             </div>
                         </div>
 
@@ -1019,15 +778,17 @@
                             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                                 <div>
                                     <div class="text-xs sm:text-sm font-black text-[#0F172A]">Grafik Jumlah TUK Terbanyak</div>
-                                    <div id="rekap-chart-tuk-sub" class="text-[11px] text-[#64748B]">Data Jadwal UJK • Diurutkan dari terbanyak hingga paling sedikit</div>
+                                    <div id="rekap-chart-tuk-sub" class="text-[11px] text-[#64748B]">Data Register MUK • Diurutkan dari terbanyak hingga paling sedikit</div>
                                 </div>
                                 <select id="rekap-tuk-metric" onchange="renderMonthlyRecap()" title="Metrik TUK" class="min-h-[34px] bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-2.5 py-1 text-xs font-bold text-[#0F172A] cursor-pointer">
                                     <option value="asesi">Berdasarkan Jumlah Asesi</option>
-                                    <option value="jadwal">Berdasarkan Jumlah Sesi / Kemunculan</option>
+                                    <option value="paket">Berdasarkan Jumlah Sesi / Kemunculan</option>
                                 </select>
                             </div>
-                            <div class="relative h-80 bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl p-2.5">
-                                <canvas id="rekap-chart-tuk"></canvas>
+                            <div class="max-h-96 overflow-y-auto bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl p-2.5">
+                                <div id="rekap-chart-tuk-wrap" class="relative" style="height: 300px;">
+                                    <canvas id="rekap-chart-tuk"></canvas>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -1052,7 +813,7 @@
                                         <th class="py-2.5 px-3 border border-[#E2E8F0] w-12 text-center">No</th>
                                         <th class="py-2.5 px-3 border border-[#E2E8F0]">Nama Asesor</th>
                                         <th class="py-2.5 px-3 border border-[#E2E8F0] w-36 text-center">Bulan</th>
-                                        <th class="py-2.5 px-3 border border-[#E2E8F0] w-32 text-center">Jumlah Jadwal</th>
+                                        <th class="py-2.5 px-3 border border-[#E2E8F0] w-32 text-center">Jumlah Paket Uji</th>
                                         <th class="py-2.5 px-3 border border-[#E2E8F0] w-32 text-center">Jumlah Asesi</th>
                                     </tr>
                                 </thead>
@@ -1152,10 +913,6 @@
                                 <label class="block text-xs font-bold text-[#334155] mb-1">URL Sinkronisasi Data Register MUK (Terkunci Permanen)</label>
                                 <input type="url" id="setting-gas-url" readonly class="w-full min-h-[42px] bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-3 py-2 text-xs font-mono font-bold text-[#334155]">
                             </div>
-                            <div>
-                                <label class="block text-xs font-bold text-[#334155] mb-1">URL Tarik &amp; Sinkronisasi Jadwal UJK (Terkunci Permanen)</label>
-                                <input type="url" id="setting-jadwal-gas-url" readonly class="w-full min-h-[42px] bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-3 py-2 text-xs font-mono font-bold text-[#334155]">
-                            </div>
                         </div>
                     </div>
 
@@ -1165,9 +922,6 @@
                         </button>
                         <button type="button" onclick="syncStorageNow(true)" class="min-h-[42px] px-4 py-2 rounded-xl bg-[#059669] hover:bg-[#047857] text-[#FFFFFF] text-xs font-extrabold cursor-pointer">
                             <i class="fa-solid fa-plug-circle-check mr-1.5"></i> Sinkronkan Sekarang
-                        </button>
-                        <button type="button" onclick="resetDemoSampleData()" class="min-h-[42px] px-4 py-2 rounded-xl bg-[#F8FAFC] hover:bg-[#F1F5F9] text-[#64748B] border border-[#E2E8F0] text-xs font-bold cursor-pointer">
-                            <i class="fa-solid fa-rotate-left mr-1.5"></i> Muat Data Contoh Register
                         </button>
                     </div>
                 </div>
@@ -1287,9 +1041,9 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-bold text-[#334155] mb-1">Tarik Cepat Nama TUK dari Jadwal</label>
-                        <select id="select-tuk-from-jadwal" onchange="handleTukDropdownSelect()" class="w-full min-h-[40px] bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl px-3 py-1.5 text-xs font-bold text-[#334155]">
-                            <option value="">-- Pilih Cepat TUK / Jadwal UJK --</option>
+                        <label class="block text-xs font-bold text-[#334155] mb-1">Pilih Cepat Nama TUK dari Master</label>
+                        <select id="select-tuk-from-master" onchange="handleTukDropdownSelect()" class="w-full min-h-[40px] bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl px-3 py-1.5 text-xs font-bold text-[#334155]">
+                            <option value="">-- Pilih Cepat TUK --</option>
                         </select>
                     </div>
                     <div>
@@ -1300,8 +1054,8 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-bold text-[#334155] mb-1">Pilih Cepat Asesor dari Jadwal</label>
-                        <select id="select-asesor-from-jadwal" onchange="handleAsesorDropdownSelect()" class="w-full min-h-[40px] bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl px-3 py-1.5 text-xs font-bold text-[#334155]">
+                        <label class="block text-xs font-bold text-[#334155] mb-1">Pilih Cepat Asesor dari Master</label>
+                        <select id="select-asesor-from-master" onchange="handleAsesorDropdownSelect()" class="w-full min-h-[40px] bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl px-3 py-1.5 text-xs font-bold text-[#334155]">
                             <option value="">-- Pilih Cepat Asesor Kompetensi --</option>
                         </select>
                     </div>
@@ -1458,76 +1212,6 @@
         </div>
     </div>
 
-    <!-- MODAL TAMBAH / EDIT JADWAL UJK (MULTI ASESOR PER TUK) -->
-    <datalist id="master-asesor-datalist"></datalist>
-    <div id="jadwal-form-modal" class="hidden fixed inset-0 z-50 bg-[#0F172A]/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-        <div class="w-full max-w-lg bg-[#FFFFFF] border border-[#CBD5E1] rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl max-h-[90vh] overflow-y-auto space-y-4">
-            <div class="flex items-center justify-between pb-3 border-b border-[#E2E8F0]">
-                <div>
-                    <h3 id="jadwal-modal-title" class="text-base font-black text-[#0F172A]">Tambah Jadwal UJK Baru</h3>
-                    <p class="text-xs text-[#64748B]">Satu TUK dapat memiliki 1 atau lebih Asesor Kompetensi.</p>
-                </div>
-                <button type="button" onclick="closeJadwalFormModal()" class="w-9 h-9 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-center cursor-pointer text-[#475569]">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-            <form onsubmit="saveJadwalForm(event)" class="space-y-3.5">
-                <input type="hidden" id="edit-jadwal-index" value="-1">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-bold text-[#334155] mb-1">Tanggal Uji Kompetensi</label>
-                        <input type="date" id="jadwal-field-date" required class="w-full min-h-[40px] bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-3 py-1.5 text-xs font-bold">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-[#334155] mb-1">Pilih Cepat Master TUK</label>
-                        <select id="jadwal-select-tuk-master" onchange="if(this.value){ document.getElementById('jadwal-field-tuk').value = this.value; }" class="w-full min-h-[40px] bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl px-3 py-1.5 text-xs font-bold text-[#334155]">
-                            <option value="">-- Pilih Master TUK --</option>
-                        </select>
-                    </div>
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-[#334155] mb-1">Nama TUK</label>
-                    <input type="text" id="jadwal-field-tuk" required placeholder="Contoh: Bintang Indo Corpora Kebumen" class="w-full min-h-[40px] bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-3 py-1.5 text-xs font-bold">
-                </div>
-                <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-3.5 space-y-2.5">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-black text-[#0F172A]">
-                            <i class="fa-solid fa-users text-[#E11D48] mr-1"></i>Asesor Kompetensi (Bisa &gt; 1)
-                        </span>
-                        <button type="button" onclick="addJadwalAsesorRow('')" class="px-2.5 py-1 rounded-lg bg-[#FFF1F2] hover:bg-[#FFE4E6] text-[#E11D48] border border-[#FECDD3] text-[11px] font-extrabold cursor-pointer">
-                            <i class="fa-solid fa-user-plus mr-1"></i>Tambah Asesor
-                        </button>
-                    </div>
-                    <div id="jadwal-asesor-rows" class="space-y-2"></div>
-                </div>
-                <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-3.5 space-y-2">
-                    <div class="text-xs font-black text-[#0F172A]">Jumlah Asesi per Skema</div>
-                    <div class="grid grid-cols-3 gap-2.5">
-                        <div>
-                            <label class="block text-[11px] font-extrabold text-[#2563EB] mb-1">Housekeeper</label>
-                            <input type="number" id="jadwal-field-hk" min="0" value="0" class="w-full min-h-[38px] bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-2.5 py-1 text-xs font-mono font-bold">
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-extrabold text-[#059669] mb-1">Caretaker 1</label>
-                            <input type="number" id="jadwal-field-ct" min="0" value="0" class="w-full min-h-[38px] bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-2.5 py-1 text-xs font-mono font-bold">
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-extrabold text-[#E11D48] mb-1">Babysitter 1</label>
-                            <input type="number" id="jadwal-field-bs" min="0" value="0" class="w-full min-h-[38px] bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-2.5 py-1 text-xs font-mono font-bold">
-                        </div>
-                    </div>
-                </div>
-                <div class="flex gap-2.5 pt-1">
-                    <button type="button" onclick="closeJadwalFormModal()" class="flex-1 min-h-[42px] rounded-xl bg-[#F8FAFC] border border-[#CBD5E1] text-xs font-extrabold text-[#475569] cursor-pointer">
-                        Batal
-                    </button>
-                    <button type="submit" class="flex-1 min-h-[42px] rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-[#FFFFFF] text-xs font-extrabold shadow-xs cursor-pointer">
-                        <i class="fa-solid fa-floppy-disk mr-1.5"></i> Simpan Jadwal UJK
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
 
     <!-- MODAL TAMBAH / EDIT MASTER ASESOR -->
     <div id="master-asesor-modal" class="hidden fixed inset-0 z-50 bg-[#0F172A]/75 backdrop-blur-xs flex items-center justify-center p-4">
@@ -1595,6 +1279,25 @@
         </div>
     </div>
 
+    <!-- MODAL KONFIRMASI IN-PAGE (PENGGANTI CONFIRM NATIVE) -->
+    <div id="confirm-action-modal" class="hidden fixed inset-0 z-50 bg-[#0F172A]/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-[#FFFFFF] w-full max-w-sm rounded-2xl shadow-2xl border border-[#E2E8F0] overflow-hidden">
+            <div class="px-5 py-4 border-b border-[#E2E8F0] flex items-center justify-between bg-[#F8FAFC]">
+                <h3 id="confirm-modal-title" class="text-sm font-black text-[#0F172A]">Konfirmasi Tindakan</h3>
+                <button type="button" onclick="closeConfirmModal()" class="w-8 h-8 rounded-lg hover:bg-[#E2E8F0] text-[#64748B] flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-4">
+                <p id="confirm-modal-message" class="text-xs font-semibold text-[#334155] leading-relaxed"></p>
+                <div class="flex gap-2">
+                    <button type="button" onclick="closeConfirmModal()" class="flex-1 min-h-[40px] rounded-xl bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-[#CBD5E1] text-xs font-extrabold text-[#475569] cursor-pointer">Batal</button>
+                    <button type="button" id="confirm-modal-ok-btn" class="flex-1 min-h-[40px] rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-[#FFFFFF] text-xs font-extrabold cursor-pointer">Ya, Lanjutkan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- AREA KHUSUS CETAK (@media print) -->
     <div id="print-mount-area" class="hidden"></div>
 
@@ -1603,14 +1306,10 @@
 
     <!-- BOTTOM NAVIGATION BAR KHUSUS HP -->
     <nav aria-label="Navigasi Bawah HP" class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#FFFFFF]/95 backdrop-blur-md border-t border-[#E2E8F0] px-2 py-1.5 shadow-[0_-8px_24px_rgba(15,23,42,0.08)]">
-        <div class="grid grid-cols-6 items-center text-center gap-0.5">
+        <div class="grid grid-cols-5 items-center text-center gap-0.5">
             <button type="button" id="mnav-register" onclick="switchTab('register')" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-[#E11D48] font-extrabold text-[10px] cursor-pointer">
                 <i class="fa-solid fa-table-list text-base mb-0.5"></i>
                 <span>Register</span>
-            </button>
-            <button type="button" id="mnav-jadwal" onclick="switchTab('jadwal')" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-[#64748B] font-bold text-[10px] cursor-pointer">
-                <i class="fa-solid fa-calendar-days text-base mb-0.5"></i>
-                <span>Jadwal</span>
             </button>
             <button type="button" onclick="openFormModal()" aria-label="Catat Berkas Baru" class="flex flex-col items-center justify-center -mt-5 cursor-pointer">
                 <span class="w-12 h-12 rounded-2xl bg-[#E11D48] text-[#FFFFFF] shadow-lg flex items-center justify-center text-lg border-4 border-[#FFFFFF]">
@@ -1639,14 +1338,12 @@
         ===================================================================== */
         const MUK_STORAGE_KEY = 'lsp_arsip_berkas_muk_v1';
         const MUK_SESSION_KEY = 'lsp_arsip_muk_logged_in_v1';
-        const LOCKED_MUK_GAS_URL = 'https://script.google.com/macros/s/AKfycbwm1Ytnirup9JNS0DRgPj-PJWA1hQfkoDa4ln8kgMkFwBtczEfescAaeIfwE0gNRfpumQ/exec';
-        const JADWAL_GAS_URL = 'https://script.google.com/macros/s/AKfycbynAEXprD9A4bOnbVtbgPeBX7HWbI2tQpNDRDLBosIY8w8TkRrmkd_GaSwbKX5cPA/exec';
+        const LOCKED_MUK_GAS_URL = 'https://script.google.com/macros/s/AKfycbwJnt0EnB8Y6rU7rhxd8PGsAsMYIeHMNFjAPQA-yvDj2MQS_8hjPXJkjB3pESqSpnlNjQ/exec';
 
         let selectedRowIds = new Set();
         let topCardsMonthFilter = 'all';
         let activeQuickViewPreset = 'priority';
         let activePeriodPreset = 'all';
-        let jadwalRefList = [];
         let currentLabelRecords = [];
         let qrCameraStream = null;
         let qrScanInterval = null;
@@ -1664,8 +1361,6 @@
         let appState = {
             updatedAt: 0,
             records: [],
-            jadwalList: [],
-            jadwalAutoSync: true,
             masterTuks: [],
             masterAsesors: [],
             masterPics: [
@@ -1772,25 +1467,85 @@
                 .replace(/"/g, '&quot;');
         }
 
+        function safeJsArg(value) { return escapeHtml(JSON.stringify(String(value ?? ''))); }
+        function checklistBool(value) { return value === true || value === 1 || /^(true|1|yes|ya)$/i.test(String(value).trim()); }
+        function mukIdKey(id) { const m = String(id ?? '').trim().toUpperCase().match(/^MUK-(\d{8})-(\d+)$/); return m && Number.isSafeInteger(Number(m[2])) && Number(m[2]) > 0 ? 'MUK-' + m[1] + '-' + String(Number(m[2])).padStart(3,'0') : ''; }
+        function validRecordList(value) { return Array.isArray(value) && value.every(r => r && mukIdKey(r.id_berkas)) && new Set(value.map(r => mukIdKey(r.id_berkas))).size === value.length; }
+        function recordSignature(value) { return JSON.stringify(value.map(computeDerivedFields).sort((a,b) => a.id_berkas.localeCompare(b.id_berkas)).map(r => [r.id_berkas,String(Number(r.no_urut)),r.tanggal_uji,r.tuk,r.asesor,r.housekeeper,r.caretaker,r.babysitter,r.kelengkapan,r.catatan_kurang,r.tgl_datang,r.tgl_arsip,r.penanggung_jawab])); }
+        let mukPushRunning = false;
+        let mukPushQueued = false;
+        let mukBaseline = null;
+        let mukRemoteVersion = null;
+        async function readMukCloud() {
+            let data;
+            try { const response = await fetch(LOCKED_MUK_GAS_URL + '?_=' + Date.now(), {cache:'no-store', signal: AbortSignal.timeout(15000)}); if (!response.ok) throw Error('HTTP ' + response.status); data = await response.json(); }
+            catch(e) { data = await fetchMukJsonp(LOCKED_MUK_GAS_URL); }
+            if (!data?.ok || !validRecordList(data.records)) throw Error('Respons register tidak valid atau ID ganda');
+            mukRemoteVersion = data.version || null;
+            return data.records.map(computeDerivedFields);
+        }
+        async function verifiedMukPush() {
+            if (!navigator.onLine) return false;
+            if (mukPushRunning) { mukPushQueued = true; return false; }
+            mukPushRunning = true;
+            let lastOk = false;
+            try {
+                do {
+                    mukPushQueued = false;
+                    const snapshot = JSON.parse(JSON.stringify(appState.records));
+                    if (!validRecordList(snapshot)) throw Error('ID berkas tidak valid atau ganda');
+                    const expected = recordSignature(snapshot);
+                    const remote = recordSignature(await readMukCloud());
+                    const baseline = mukBaseline;
+                    if (remote !== expected) {
+                        if (baseline === null || baseline !== remote) throw Error('Konflik data cloud. Backup data lokal dan rekonsiliasi sebelum mengirim.');
+                        await fetch(LOCKED_MUK_GAS_URL, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({updatedAt:Date.now(),baseVersion:mukRemoteVersion,records:snapshot}), signal:AbortSignal.timeout(20000)});
+                        let confirmed = false;
+                        for (const delay of [1000,2500,5000]) { await new Promise(r => setTimeout(r,delay)); if (recordSignature(await readMukCloud()) === expected) { confirmed = true; break; } }
+                        if (!confirmed) throw Error('Server belum mengonfirmasi penyimpanan');
+                    }
+                    mukBaseline = expected;
+                    try { localStorage.setItem(MUK_STORAGE_KEY + '_cloud_baseline', expected); } catch(e) {}
+                    if (recordSignature(appState.records) !== expected) {
+                        mukPushQueued = true;
+                        lastOk = false;
+                    } else {
+                        setMukDirty(false);
+                        lastOk = true;
+                    }
+                } while (mukPushQueued && navigator.onLine);
+                return lastOk;
+            } catch(e) { showToast('Sinkron tertunda: ' + e.message,'error'); return false; }
+            finally { mukPushRunning = false; }
+        }
+        function setMukDirty(flag) { try { localStorage.setItem('lsp_arsip_berkas_muk_pending_push_v1',flag?'1':'0'); } catch(e) { showToast('Penyimpanan antrean gagal','error'); } }
+        function mukDirty() { try { return localStorage.getItem('lsp_arsip_berkas_muk_pending_push_v1') === '1'; } catch(e) { return true; } }
+        function rememberMukBaseline(records) { mukBaseline = recordSignature(records); try { localStorage.setItem(MUK_STORAGE_KEY + '_cloud_baseline',mukBaseline); } catch(e) {} }
         function generateIdBerkas(tanggalUji, noUrut) {
             const cleanDate = String(tanggalUji || getIsoOffsetDate(0)).replace(/-/g, '');
-            const seq = String(parseInt(noUrut, 10) || 1).padStart(3, '0');
-            return `MUK-${cleanDate}-${seq}`;
+            let seq = Math.max(1, parseInt(noUrut, 10) || 1);
+            const used = new Set(appState.records.map(r => mukIdKey(r.id_berkas) || String(r.id_berkas || '').trim().toUpperCase()));
+            let candidate = `MUK-${cleanDate}-${String(seq).padStart(3, '0')}`;
+            while (used.has(mukIdKey(candidate) || candidate)) {
+                seq++;
+                candidate = `MUK-${cleanDate}-${String(seq).padStart(3, '0')}`;
+            }
+            return candidate;
         }
 
         function computeDerivedFields(raw) {
-            const hk = parseInt(raw.housekeeper, 10) || 0;
-            const ct = parseInt(raw.caretaker, 10) || 0;
-            const bs = parseInt(raw.babysitter, 10) || 0;
+            const hk = Math.max(0, parseInt(raw.housekeeper, 10) || 0);
+            const ct = Math.max(0, parseInt(raw.caretaker, 10) || 0);
+            const bs = Math.max(0, parseInt(raw.babysitter, 10) || 0);
             const total = hk + ct + bs;
             const kel = {
-                ktp: Boolean(raw.kelengkapan?.ktp),
-                foto: Boolean(raw.kelengkapan?.foto),
-                sk: Boolean(raw.kelengkapan?.sk),
-                serlok: Boolean(raw.kelengkapan?.serlok)
+                ktp: checklistBool(raw.kelengkapan?.ktp),
+                foto: checklistBool(raw.kelengkapan?.foto),
+                sk: checklistBool(raw.kelengkapan?.sk),
+                serlok: checklistBool(raw.kelengkapan?.serlok)
             };
-            const tglDatang = (raw.tgl_datang || '').trim();
-            const tglArsip = (raw.tgl_arsip || '').trim();
+            const tglDatang = String(raw.tgl_datang || '').trim();
+            const tglArsip = String(raw.tgl_arsip || '').trim();
 
             let statusArsip = 'Belum Datang';
             if (tglArsip) statusArsip = 'Sudah Terarsip';
@@ -1867,11 +1622,12 @@
                 appState.updatedAt = Date.now();
                 localStorage.setItem(MUK_STORAGE_KEY, JSON.stringify(appState));
             } catch (e) {
-                console.warn('Gagal menyimpan ke localStorage:', e);
+                showToast('Gagal menyimpan data lokal: ' + e.message, 'error');
             }
         }
 
         function loadAppData() {
+            try { mukBaseline = localStorage.getItem(MUK_STORAGE_KEY + '_cloud_baseline'); } catch(e) {}
             try {
                 const raw = localStorage.getItem(MUK_STORAGE_KEY);
                 if (raw) {
@@ -1903,13 +1659,10 @@
                 }
             }
 
-            if (!Array.isArray(appState.records) || appState.records.length === 0) {
-                appState.records = getDefaultSampleRecords();
+            if (!validRecordList(appState.records)) {
+                appState.records = [];
             } else {
                 appState.records = appState.records.map(computeDerivedFields);
-            }
-            if (!Array.isArray(appState.jadwalList) || appState.jadwalList.length === 0) {
-                appState.jadwalList = getDefaultSampleJadwalList();
             }
             if (!Array.isArray(appState.masterTuks) || appState.masterTuks.length === 0) {
                 appState.masterTuks = getDefaultMasterTuks();
@@ -1917,7 +1670,6 @@
             if (!Array.isArray(appState.masterAsesors) || appState.masterAsesors.length === 0) {
                 appState.masterAsesors = getDefaultMasterAsesors();
             }
-            jadwalRefList = appState.jadwalList;
             saveLocalOnly();
         }
 
@@ -1963,7 +1715,7 @@
         }
 
         async function pullFromGoogleAppsScript(showNotif = false) {
-            if (!hasValidMukGasUrl() || appState.storage?.mode !== 'gas') return false;
+            if (!hasValidMukGasUrl() || appState.storage?.mode !== 'gas' || mukDirty() || mukPushRunning) return false;
             try {
                 let data = null;
                 try {
@@ -1979,11 +1731,12 @@
                 }
 
                 if (data && data.ok && Array.isArray(data.records)) {
-                    if (data.records.length > 0) {
+                    if (validRecordList(data.records) && !mukDirty() && !mukPushRunning) {
+                        rememberMukBaseline(data.records);
                         appState.records = data.records.map(computeDerivedFields);
                         saveLocalOnly();
                         renderAllViews();
-                    }
+                    } else return false;
                     const subEl = document.getElementById('storage-status-sub');
                     if (subEl) subEl.textContent = `Tersinkron (${new Date().toLocaleTimeString('id-ID')} WIB)`;
                     if (showNotif) showToast(`Sinkronisasi berhasil (${appState.records.length} berkas).`, 'success');
@@ -1998,41 +1751,25 @@
 
         async function pushToGoogleAppsScript(showNotif = false) {
             if (!hasValidMukGasUrl() || appState.storage?.mode !== 'gas') return false;
-            try {
-                const payload = JSON.stringify({
-                    updatedAt: Date.now(),
-                    records: appState.records
-                });
-                await fetch(LOCKED_MUK_GAS_URL, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: payload
-                });
-                const subEl = document.getElementById('storage-status-sub');
-                if (subEl) subEl.textContent = `Terkirim ke Cloud (${new Date().toLocaleTimeString('id-ID')} WIB)`;
-                if (showNotif) showToast('Data berhasil dikirim ke Google Sheets.', 'success');
-                return true;
-            } catch (err) {
-                if (showNotif) showToast('Gagal mengirim ke Google Sheets: ' + err.message, 'error');
-                return false;
-            }
+            const ok = await verifiedMukPush();
+            if (showNotif && ok) showToast('Penyimpanan server terverifikasi.', 'success');
+            return ok;
         }
 
         async function persistData(syncToCloud = true) {
             saveLocalOnly();
             if (syncToCloud && appState.storage?.mode === 'gas') {
+                setMukDirty(true);
                 await pushToGoogleAppsScript(false);
             }
         }
 
         async function syncStorageNow(manual = true) {
             const icon = document.getElementById('sync-btn-icon');
-            if (icon) icon.classList.add('fa-spin');
-            await pushToGoogleAppsScript(false);
-            await pullFromGoogleAppsScript(manual);
-            await syncJadwalOnlyFromCloud(false);
-            if (icon) icon.classList.remove('fa-spin');
+            if (icon?.classList.contains('fa-spin')) return;
+            icon?.classList.add('fa-spin');
+            try { if (mukDirty() && !(await pushToGoogleAppsScript(manual))) return; await pullFromGoogleAppsScript(manual);  }
+            finally { icon?.classList.remove('fa-spin'); }
         }
 
         function showToast(message, type = 'info') {
@@ -2106,9 +1843,9 @@
         }
 
         function switchTab(tab) {
-            document.getElementById('muk-top-summary-wrapper')?.classList.toggle('hidden', tab === 'jadwal' || tab === 'master' || tab === 'settings');
-            document.getElementById('jadwal-top-summary-wrapper')?.classList.toggle('hidden', tab !== 'jadwal');
-            ['register', 'jadwal', 'master', 'rekap', 'settings'].forEach((t) => {
+            if (!['register','master','rekap','settings'].includes(tab)) tab = 'register';
+            document.getElementById('muk-top-summary-wrapper')?.classList.toggle('hidden', tab === 'master' || tab === 'settings');
+            ['register', 'master', 'rekap', 'settings'].forEach((t) => {
                 document.getElementById('panel-' + t)?.classList.toggle('hidden', t !== tab);
                 const navBtn = document.getElementById('nav-' + t);
                 if (navBtn) {
@@ -2123,12 +1860,6 @@
                         : 'flex flex-col items-center justify-center py-1.5 rounded-xl text-[#64748B] font-bold text-[10px] cursor-pointer';
                 }
             });
-            if (tab === 'jadwal') {
-                renderJadwalUjkTable();
-                if (appState.jadwalAutoSync !== false) {
-                    syncJadwalOnlyFromCloud(false);
-                }
-            }
             if (tab === 'master') {
                 renderMasterAsesorTable();
                 renderMasterTukTable();
@@ -2361,8 +2092,8 @@
             ).join(' ');
 
             const noteHtml = r.catatan_kurang
-                ? `<button type="button" onclick="openQuickNoteModal('${escapeHtml(r.id_berkas)}')" class="mt-1.5 w-full text-left px-2 py-1 rounded-lg bg-[#FFFBEB] border border-[#FDE68A] text-[10px] font-bold text-[#92400E] hover:bg-[#FEF3C7] cursor-pointer"><i class="fa-solid fa-note-sticky mr-1 text-[#D97706]"></i>${escapeHtml(r.catatan_kurang)}</button>`
-                : `<button type="button" onclick="openQuickNoteModal('${escapeHtml(r.id_berkas)}')" class="mt-1.5 inline-flex items-center text-[10px] font-bold text-[#64748B] hover:text-[#0F172A] cursor-pointer"><i class="fa-regular fa-note-sticky mr-1"></i>+ Tambah catatan</button>`;
+                ? `<button type="button" onclick="openQuickNoteModal(${safeJsArg(r.id_berkas)})" class="mt-1.5 w-full text-left px-2 py-1 rounded-lg bg-[#FFFBEB] border border-[#FDE68A] text-[10px] font-bold text-[#92400E] hover:bg-[#FEF3C7] cursor-pointer"><i class="fa-solid fa-note-sticky mr-1 text-[#D97706]"></i>${escapeHtml(r.catatan_kurang)}</button>`
+                : `<button type="button" onclick="openQuickNoteModal(${safeJsArg(r.id_berkas)})" class="mt-1.5 inline-flex items-center text-[10px] font-bold text-[#64748B] hover:text-[#0F172A] cursor-pointer"><i class="fa-regular fa-note-sticky mr-1"></i>+ Tambah catatan</button>`;
 
             return `<div class="flex flex-wrap gap-1">${pills}</div>${noteHtml}`;
         }
@@ -2410,13 +2141,13 @@
                                 : 'bg-[#FFFFFF] hover:bg-[#F8FAFC]';
 
                         const archiveBtn = r.status_arsip !== 'Sudah Terarsip'
-                            ? `<button type="button" onclick="quickMarkArchived('${escapeHtml(r.id_berkas)}')" class="px-2.5 py-1.5 rounded-lg bg-[#059669] hover:bg-[#047857] text-[#FFFFFF] text-[11px] font-extrabold cursor-pointer"><i class="fa-solid fa-check mr-1"></i>Arsipkan</button>`
+                            ? `<button type="button" onclick="quickMarkArchived(${safeJsArg(r.id_berkas)})" class="px-2.5 py-1.5 rounded-lg bg-[#059669] hover:bg-[#047857] text-[#FFFFFF] text-[11px] font-extrabold cursor-pointer"><i class="fa-solid fa-check mr-1"></i>Arsipkan</button>`
                             : '';
 
                         return `
                             <tr class="${rowBg} transition">
                                 <td class="py-3.5 px-3 text-center align-top">
-                                    <input type="checkbox" ${checked} onchange="toggleRowSelection('${escapeHtml(r.id_berkas)}', this.checked)" class="w-4 h-4 rounded accent-[#E11D48] cursor-pointer mt-1">
+                                    <input type="checkbox" ${checked} onchange="toggleRowSelection(${safeJsArg(r.id_berkas)}, this.checked)" class="w-4 h-4 rounded accent-[#E11D48] cursor-pointer mt-1">
                                 </td>
                                 <td class="py-3.5 px-3 align-top">
                                     <div class="font-mono font-black text-[#4F46E5] text-xs">#${r.no_urut} • ${escapeHtml(r.id_berkas)}</div>
@@ -2449,18 +2180,18 @@
                                     <div class="flex flex-col items-end gap-1.5">
                                         <div class="inline-flex items-center gap-1.5">
                                             ${archiveBtn}
-                                            <button type="button" onclick="sendMukWhatsAppNotice('${escapeHtml(r.id_berkas)}')" title="Kirim Pengingat WhatsApp" class="w-8 h-8 rounded-lg bg-[#16A34A] hover:bg-[#15803D] text-[#FFFFFF] flex items-center justify-center cursor-pointer">
+                                            <button type="button" onclick="sendMukWhatsAppNotice(${safeJsArg(r.id_berkas)})" title="Kirim Pengingat WhatsApp" class="w-8 h-8 rounded-lg bg-[#16A34A] hover:bg-[#15803D] text-[#FFFFFF] flex items-center justify-center cursor-pointer">
                                                 <i class="fa-brands fa-whatsapp text-sm"></i>
                                             </button>
                                         </div>
                                         <div class="inline-flex items-center gap-1">
-                                            <button type="button" onclick="openSingleBarcodePreview('${escapeHtml(r.id_berkas)}')" title="Cetak Label QR" class="px-2 py-1 rounded-lg bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A] text-[11px] font-extrabold cursor-pointer">
+                                            <button type="button" onclick="openSingleBarcodePreview(${safeJsArg(r.id_berkas)})" title="Cetak Label QR" class="px-2 py-1 rounded-lg bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A] text-[11px] font-extrabold cursor-pointer">
                                                 <i class="fa-solid fa-qrcode mr-1"></i>Label
                                             </button>
-                                            <button type="button" onclick="openFormModal('${escapeHtml(r.id_berkas)}')" title="Edit Berkas" class="w-7 h-7 rounded-lg bg-[#EEF2FF] text-[#4F46E5] border border-[#C7D2FE] flex items-center justify-center cursor-pointer">
+                                            <button type="button" onclick="openFormModal(${safeJsArg(r.id_berkas)})" title="Edit Berkas" class="w-7 h-7 rounded-lg bg-[#EEF2FF] text-[#4F46E5] border border-[#C7D2FE] flex items-center justify-center cursor-pointer">
                                                 <i class="fa-solid fa-pen-to-square text-xs"></i>
                                             </button>
-                                            <button type="button" onclick="deleteRecord('${escapeHtml(r.id_berkas)}')" title="Hapus Berkas" class="w-7 h-7 rounded-lg bg-[#FEF2F2] text-[#DC2626] border border-[#FECACA] flex items-center justify-center cursor-pointer">
+                                            <button type="button" onclick="deleteRecord(${safeJsArg(r.id_berkas)})" title="Hapus Berkas" class="w-7 h-7 rounded-lg bg-[#FEF2F2] text-[#DC2626] border border-[#FECACA] flex items-center justify-center cursor-pointer">
                                                 <i class="fa-solid fa-trash-can text-xs"></i>
                                             </button>
                                         </div>
@@ -2486,13 +2217,19 @@
                         <div class="pt-2 border-t border-[#E2E8F0] flex items-center justify-between gap-2">
                             <span class="text-[11px] font-bold text-[#475569]">PIC: ${escapeHtml(r.penanggung_jawab || '-')}</span>
                             <div class="flex items-center gap-1.5">
-                                ${r.status_arsip !== 'Sudah Terarsip' ? `<button type="button" onclick="quickMarkArchived('${escapeHtml(r.id_berkas)}')" class="px-2.5 py-1.5 rounded-lg bg-[#059669] text-[#FFFFFF] text-xs font-extrabold cursor-pointer">Arsipkan</button>` : ''}
-                                <button type="button" onclick="sendMukWhatsAppNotice('${escapeHtml(r.id_berkas)}')" class="w-8 h-8 rounded-lg bg-[#16A34A] text-[#FFFFFF] flex items-center justify-center cursor-pointer"><i class="fa-brands fa-whatsapp"></i></button>
-                                <button type="button" onclick="openSingleBarcodePreview('${escapeHtml(r.id_berkas)}')" class="w-8 h-8 rounded-lg bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A] flex items-center justify-center cursor-pointer"><i class="fa-solid fa-qrcode"></i></button>
-                                <button type="button" onclick="openFormModal('${escapeHtml(r.id_berkas)}')" class="w-8 h-8 rounded-lg bg-[#EEF2FF] text-[#4F46E5] flex items-center justify-center cursor-pointer"><i class="fa-solid fa-pen"></i></button>
+                                ${r.status_arsip !== 'Sudah Terarsip' ? `<button type="button" onclick="quickMarkArchived(${safeJsArg(r.id_berkas)})" class="px-2.5 py-1.5 rounded-lg bg-[#059669] text-[#FFFFFF] text-xs font-extrabold cursor-pointer">Arsipkan</button>` : ''}
+                                <button type="button" onclick="sendMukWhatsAppNotice(${safeJsArg(r.id_berkas)})" class="w-8 h-8 rounded-lg bg-[#16A34A] text-[#FFFFFF] flex items-center justify-center cursor-pointer"><i class="fa-brands fa-whatsapp"></i></button>
+                                <button type="button" onclick="openSingleBarcodePreview(${safeJsArg(r.id_berkas)})" class="w-8 h-8 rounded-lg bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A] flex items-center justify-center cursor-pointer"><i class="fa-solid fa-qrcode"></i></button>
+                                <button type="button" onclick="openFormModal(${safeJsArg(r.id_berkas)})" class="w-8 h-8 rounded-lg bg-[#EEF2FF] text-[#4F46E5] flex items-center justify-center cursor-pointer"><i class="fa-solid fa-pen"></i></button>
                             </div>
                         </div>
                     </div>`).join('');
+            }
+            const cbAll = document.getElementById('cb-select-all');
+            if (cbAll) {
+                const selectedVisible = list.filter((r) => selectedRowIds.has(r.id_berkas)).length;
+                cbAll.checked = list.length > 0 && selectedVisible === list.length;
+                cbAll.indeterminate = selectedVisible > 0 && selectedVisible < list.length;
             }
             updateSelectedBarcodeCounter();
         }
@@ -2500,6 +2237,13 @@
         function toggleRowSelection(id, checked) {
             if (checked) selectedRowIds.add(id);
             else selectedRowIds.delete(id);
+            const list = getFilteredRecords();
+            const cbAll = document.getElementById('cb-select-all');
+            if (cbAll) {
+                const selectedVisible = list.filter((r) => selectedRowIds.has(r.id_berkas)).length;
+                cbAll.checked = list.length > 0 && selectedVisible === list.length;
+                cbAll.indeterminate = selectedVisible > 0 && selectedVisible < list.length;
+            }
             updateSelectedBarcodeCounter();
         }
 
@@ -2533,23 +2277,17 @@
         }
 
         function handleTukDropdownSelect() {
-            const sel = document.getElementById('select-tuk-from-jadwal');
+            const sel = document.getElementById('select-tuk-from-master');
             if (!sel || !sel.value) return;
             if (sel.value.startsWith('MASTER:')) {
                 document.getElementById('field-tuk').value = sel.value.slice(7);
                 updateFormLivePreview();
                 return;
             }
-            const found = jadwalRefList[parseInt(sel.value, 10)];
-            if (!found) return;
-            document.getElementById('field-tuk').value = found.tuk || '';
-            if (found.date) document.getElementById('field-tanggal-uji').value = found.date;
-            if (Array.isArray(found.assessors)) document.getElementById('field-asesor').value = found.assessors.join(', ');
-            updateFormLivePreview();
         }
 
         function handleAsesorDropdownSelect() {
-            const sel = document.getElementById('select-asesor-from-jadwal');
+            const sel = document.getElementById('select-asesor-from-master');
             const inp = document.getElementById('field-asesor');
             if (!sel || !inp || !sel.value) return;
             const cur = inp.value.split(',').map((s) => s.trim()).filter(Boolean);
@@ -2600,7 +2338,7 @@
 
             if (editId) {
                 const r = appState.records.find((x) => x.id_berkas === editId);
-                if (!r) return;
+                if (!r) { showToast(`Berkas ${editId} tidak ditemukan.`, 'warning'); return; }
                 if (title) title.textContent = `Edit Berkas MUK (${r.id_berkas})`;
                 if (origEl) origEl.value = r.id_berkas;
                 document.getElementById('field-id-berkas').value = r.id_berkas;
@@ -2670,6 +2408,18 @@
                 penanggung_jawab: document.getElementById('field-pic').value.trim()
             });
 
+            let idAdjusted = false;
+            if (!origId) {
+                const usedIds = new Set(appState.records.map(r => mukIdKey(r.id_berkas)));
+                if (!mukIdKey(rec.id_berkas) || usedIds.has(mukIdKey(rec.id_berkas))) {
+                    rec.id_berkas = generateIdBerkas(rec.tanggal_uji, rec.no_urut);
+                    idAdjusted = true;
+                }
+            } else if (!mukIdKey(rec.id_berkas) || appState.records.filter(r => mukIdKey(r.id_berkas) === mukIdKey(rec.id_berkas)).length > (mukIdKey(origId) === mukIdKey(rec.id_berkas) ? 1 : 0)) {
+                showToast('ID berkas tidak valid atau sudah digunakan berkas lain.', 'error');
+                return;
+            }
+            if (rec.tgl_arsip && (!rec.tgl_datang || rec.tgl_arsip < rec.tgl_datang || !Object.values(rec.kelengkapan).every(Boolean))) { showToast('Arsip memerlukan berkas lengkap dan tanggal yang valid.', 'error'); return; }
             if (origId) {
                 const idx = appState.records.findIndex((r) => r.id_berkas === origId);
                 if (idx >= 0) appState.records[idx] = rec;
@@ -2681,7 +2431,7 @@
             await persistData(true);
             renderAllViews();
             closeFormModal();
-            showToast(`Berkas ${rec.id_berkas} berhasil disimpan.`, 'success');
+            showToast(idAdjusted ? `ID disesuaikan otomatis ke ${rec.id_berkas} untuk mencegah duplikat.` : `Berkas ${rec.id_berkas} disimpan di perangkat.`, 'success');
         }
 
         async function quickMarkArchived(idBerkas) {
@@ -2689,10 +2439,9 @@
             if (idx < 0) return;
             const today = getIsoOffsetDate(0);
             const cur = appState.records[idx];
+            if (!cur.tgl_datang || cur.tgl_datang > today || !Object.values(cur.kelengkapan).every(Boolean)) { showToast('Lengkapi dokumen dan tanggal datang terlebih dahulu.', 'error'); return; }
             appState.records[idx] = computeDerivedFields({
                 ...cur,
-                kelengkapan: { ktp: true, foto: true, sk: true, serlok: true },
-                tgl_datang: cur.tgl_datang || today,
                 tgl_arsip: today
             });
             await persistData(true);
@@ -2700,12 +2449,42 @@
             showToast(`Berkas ${idBerkas} ditandai Sudah Terarsip.`, 'success');
         }
 
-        async function deleteRecord(idBerkas) {
-            appState.records = appState.records.filter((r) => r.id_berkas !== idBerkas);
-            selectedRowIds.delete(idBerkas);
-            await persistData(true);
-            renderAllViews();
-            showToast(`Berkas ${idBerkas} dihapus.`, 'info');
+        let pendingConfirmAction = null;
+        function openConfirmModal(title, message, onConfirm, confirmLabel = 'Ya, Lanjutkan') {
+            const modal = document.getElementById('confirm-action-modal');
+            const titleEl = document.getElementById('confirm-modal-title');
+            const msgEl = document.getElementById('confirm-modal-message');
+            const okBtn = document.getElementById('confirm-modal-ok-btn');
+            if (!modal || !okBtn) return;
+            if (titleEl) titleEl.textContent = title || 'Konfirmasi';
+            if (msgEl) msgEl.textContent = message || '';
+            okBtn.textContent = confirmLabel || 'Ya, Lanjutkan';
+            pendingConfirmAction = onConfirm;
+            okBtn.onclick = async () => {
+                const fn = pendingConfirmAction;
+                closeConfirmModal();
+                if (typeof fn === 'function') await fn();
+            };
+            modal.classList.remove('hidden');
+        }
+        function closeConfirmModal() {
+            pendingConfirmAction = null;
+            document.getElementById('confirm-action-modal')?.classList.add('hidden');
+        }
+
+        function deleteRecord(idBerkas) {
+            openConfirmModal(
+                'Hapus Berkas MUK',
+                `Apakah Anda yakin ingin menghapus berkas ${idBerkas}? Tindakan ini akan disinkronkan ke cloud.`,
+                async () => {
+                    appState.records = appState.records.filter((r) => r.id_berkas !== idBerkas);
+                    selectedRowIds.delete(idBerkas);
+                    await persistData(true);
+                    renderAllViews();
+                    showToast(`Berkas ${idBerkas} dihapus.`, 'info');
+                },
+                'Hapus Berkas'
+            );
         }
 
         function openQuickNoteModal(idBerkas) {
@@ -2821,99 +2600,17 @@
         }
 
         /* =====================================================================
-           6. TARIK JADWAL DARI APPS SCRIPT & SCANNER BARCODE / QR KAMERA HP
+           6. MASTER REFERENSI & SCANNER BARCODE / QR KAMERA HP
         ===================================================================== */
-        async function importFromJadwalAppsScript(showNotif = true) {
-            const icon = document.getElementById('jadwal-pull-icon');
-            if (icon) icon.classList.add('fa-spin');
-            const filterDate = document.getElementById('jadwal-pull-date')?.value || '';
-
-            try {
-                let data = null;
-                try {
-                    const resp = await fetch(`${JADWAL_GAS_URL}?action=get_state&_=${Date.now()}`, { redirect: 'follow' });
-                    if (!resp.ok) throw new Error('HTTP ' + resp.status);
-                    data = await resp.json();
-                } catch (e) {
-                    data = await fetchMukJsonp(JADWAL_GAS_URL, 'get_state');
-                }
-
-                const schedules = Array.isArray(data?.schedules) ? data.schedules : [];
-                jadwalRefList = schedules;
-                appState.jadwalList = schedules;
-                saveLocalOnly();
-                populateJadwalReferenceDropdowns();
-                renderJadwalUjkTable();
-
-                const filtered = filterDate
-                    ? schedules.filter((s) => String(s.date || '').trim() === filterDate)
-                    : schedules;
-
-                let addedCount = 0;
-                filtered.forEach((sch) => {
-                    const exists = appState.records.some(
-                        (r) => r.tanggal_uji === sch.date && r.tuk.toLowerCase() === String(sch.tuk || '').trim().toLowerCase()
-                    );
-                    if (!exists && sch.tuk) {
-                        let hk = 0, ct = 0, bs = 0;
-                        if (Array.isArray(sch.schemes)) {
-                            sch.schemes.forEach((s) => {
-                                const n = (s.name || '').toLowerCase();
-                                if (n.includes('housekeeper')) hk += parseInt(s.asesi, 10) || 0;
-                                else if (n.includes('caretaker')) ct += parseInt(s.asesi, 10) || 0;
-                                else if (n.includes('babysitter')) bs += parseInt(s.asesi, 10) || 0;
-                            });
-                        }
-                        const nextNo = appState.records.reduce((m, x) => Math.max(m, Number(x.no_urut) || 0), 0) + 1;
-                        appState.records.unshift(computeDerivedFields({
-                            id_berkas: generateIdBerkas(sch.date || getIsoOffsetDate(0), nextNo),
-                            no_urut: nextNo,
-                            tanggal_uji: sch.date || getIsoOffsetDate(0),
-                            tuk: String(sch.tuk).trim(),
-                            asesor: Array.isArray(sch.assessors) ? sch.assessors.join(', ') : '',
-                            housekeeper: hk,
-                            caretaker: ct,
-                            babysitter: bs,
-                            kelengkapan: { ktp: false, foto: false, sk: false, serlok: false },
-                            catatan_kurang: '',
-                            tgl_datang: '',
-                            tgl_arsip: '',
-                            penanggung_jawab: appState.masterPics[0]?.name || ''
-                        }));
-                        addedCount++;
-                    }
-                });
-
-                if (addedCount > 0) {
-                    await persistData(true);
-                    renderAllViews();
-                }
-                if (showNotif) {
-                    showToast(
-                        addedCount > 0
-                            ? `Berhasil menarik ${addedCount} jadwal UJK baru ke Register MUK.`
-                            : 'Tidak ada jadwal baru untuk tanggal tersebut.',
-                        addedCount > 0 ? 'success' : 'info'
-                    );
-                }
-            } catch (err) {
-                if (showNotif) showToast('Gagal menarik jadwal UJK: ' + err.message, 'error');
-            } finally {
-                if (icon) icon.classList.remove('fa-spin');
-            }
-        }
-
-        function populateJadwalReferenceDropdowns() {
-            const tukSel = document.getElementById('select-tuk-from-jadwal');
+        function populateMasterReferenceDropdowns() {
+            const tukSel = document.getElementById('select-tuk-from-master');
             if (tukSel) {
-                const jadwalOpts = jadwalRefList.map((s, idx) => `<option value="${idx}">${escapeHtml(s.tuk)} (${escapeHtml(formatDisplayDateDDMMYYYY(s.date))})</option>`).join('');
                 const masterTukOpts = (appState.masterTuks || []).map((t) => `<option value="MASTER:${escapeHtml(t.nama)}">[Master TUK] ${escapeHtml(t.nama)}</option>`).join('');
-                tukSel.innerHTML = `<option value="">-- Pilih Cepat TUK / Jadwal UJK --</option>` + jadwalOpts + masterTukOpts;
+                tukSel.innerHTML = `<option value="">-- Pilih Cepat TUK --</option>` + masterTukOpts;
             }
-            const asrSel = document.getElementById('select-asesor-from-jadwal');
+            const asrSel = document.getElementById('select-asesor-from-master');
             if (asrSel) {
                 const names = new Set();
-                jadwalRefList.forEach((s) => (s.assessors || []).forEach((a) => names.add(a)));
                 (appState.masterAsesors || []).forEach((a) => { if (a.nama) names.add(a.nama); });
                 asrSel.innerHTML = `<option value="">-- Pilih Cepat Asesor Kompetensi --</option>` +
                     Array.from(names).sort().map((n) => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
@@ -3087,9 +2784,6 @@
             (appState.records || []).forEach((r) => {
                 if (r.tanggal_uji && String(r.tanggal_uji).length >= 7) months.add(String(r.tanggal_uji).slice(0, 7));
             });
-            (jadwalRefList || []).forEach((s) => {
-                if (s.date && String(s.date).length >= 7) months.add(String(s.date).slice(0, 7));
-            });
             months.add(getIsoOffsetDate(0).slice(0, 7));
             const sorted = Array.from(months).sort().reverse();
             dd.innerHTML = `<option value="all">Semua Bulan</option>` +
@@ -3116,28 +2810,6 @@
             renderMonthlyRecap();
         }
 
-        function loadJadwalDashboardFromGas(showNotif = false) {
-            if (typeof google !== 'undefined' && google.script && google.script.run) {
-                google.script.run
-                    .withSuccessHandler((res) => {
-                        if (res && Array.isArray(res.schedules) && res.schedules.length > 0) {
-                            jadwalRefList = res.schedules;
-                            appState.jadwalList = res.schedules;
-                            saveLocalOnly();
-                        }
-                        renderMonthlyRecap();
-                        renderJadwalUjkTable();
-                        if (showNotif) showToast('Data dashboard berhasil dimuat dari Google Sheets.', 'success');
-                    })
-                    .withFailureHandler(() => {
-                        renderMonthlyRecap();
-                        if (showNotif) showToast('Menggunakan data lokal / fallback.', 'warning');
-                    })
-                    .getJadwalUjkDashboardData();
-            } else {
-                syncJadwalOnlyFromCloud(showNotif);
-            }
-        }
 
         function printRekapAsesorA4() {
             document.body.classList.add('printing-asesor-a4');
@@ -3210,15 +2882,14 @@
                 ? `${(sumProcessDays / countProcessDays).toFixed(1)} Hari`
                 : '- Hari';
 
-            renderMonthlyJadwalCharts(ym);
+            renderMonthlyRegisterCharts(ym);
         }
 
         let rekapAsesorChartInstance = null;
         let rekapTukChartInstance = null;
 
-        function renderMonthlyJadwalCharts(ym) {
-            const jadwalMonthList = (Array.isArray(jadwalRefList) ? jadwalRefList : [])
-                .filter((sch) => ym === 'all' || String(sch.date || '').startsWith(ym));
+        function renderMonthlyRegisterCharts(ym) {
+            const registerMonthList = (appState.records || []).filter(r => ym === 'all' || String(r.tanggal_uji || '').startsWith(ym));
 
             const periodeLabel = formatMonthLabelId(ym);
             const pEl = document.getElementById('print-asesor-periode');
@@ -3227,11 +2898,10 @@
             const asesorTotals = {};
             const tukTotals = {};
 
-            jadwalMonthList.forEach((sch) => {
-                const counts = extractSchemeCountsFromJadwal(sch);
-                const assessors = Array.isArray(sch.assessors) && sch.assessors.length > 0
-                    ? sch.assessors
-                    : ['Belum Ditentukan'];
+            registerMonthList.forEach((sch) => {
+                const counts = {total: Math.max(0, Number(sch.total_asesi) || 0)};
+                const assessors = [...new Set(String(sch.asesor || '').split(',').map(x => x.trim()).filter(Boolean))];
+                if (!assessors.length) assessors.push('Belum Ditentukan');
 
                 // Bagi jumlah asesi secara merata dalam bentuk bilangan bulat tanpa pecahan
                 const shares = distributeAsesiEvenly(counts.total, assessors.length);
@@ -3254,21 +2924,21 @@
             );
             const asrSub = document.getElementById('rekap-chart-asesor-sub');
             if (asrSub) {
-                asrSub.textContent = `${periodeLabel} • ${jadwalMonthList.length} Jadwal UJK • ${sortedAsesors.length} Asesor`;
+                asrSub.textContent = `${periodeLabel} • ${registerMonthList.length} Paket MUK • ${sortedAsesors.length} Asesor • Estimasi pembagian merata`;
             }
 
             const a4Tbody = document.getElementById('rekap-asesor-a4-tbody');
             const a4Tfoot = document.getElementById('rekap-asesor-a4-tfoot');
             if (a4Tbody && a4Tfoot) {
                 if (sortedAsesors.length === 0) {
-                    a4Tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-[#64748B] border border-[#E2E8F0]">Belum ada data jadwal asesor pada periode ini.</td></tr>`;
+                    a4Tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-[#64748B] border border-[#E2E8F0]">Belum ada data register asesor pada periode ini.</td></tr>`;
                     a4Tfoot.innerHTML = '';
                 } else {
-                    let sumJadwal = 0;
+                    let sumPaket = 0;
                     let sumAsesi = 0;
                     a4Tbody.innerHTML = sortedAsesors.map((name, i) => {
                         const d = asesorTotals[name];
-                        sumJadwal += d.sesi;
+                        sumPaket += d.sesi;
                         sumAsesi += d.asesi;
                         return `
                             <tr class="bg-[#FFFFFF] hover:bg-[#F8FAFC]">
@@ -3282,13 +2952,15 @@
                     a4Tfoot.innerHTML = `
                         <tr class="bg-[#F8FAFC] font-black text-[#0F172A]">
                             <td colspan="3" class="py-2.5 px-3 border border-[#E2E8F0] text-right uppercase text-[11px]">Total</td>
-                            <td class="py-2.5 px-3 border border-[#E2E8F0] text-center font-mono">${sumJadwal}</td>
+                            <td class="py-2.5 px-3 border border-[#E2E8F0] text-center font-mono">${sumPaket}</td>
                             <td class="py-2.5 px-3 border border-[#E2E8F0] text-center font-mono text-[#E11D48]">${sumAsesi}</td>
                         </tr>`;
                 }
             }
             if (typeof Chart === 'undefined') return;
 
+            const asrWrap = document.getElementById('rekap-chart-asesor-wrap');
+            if (asrWrap) asrWrap.style.height = `${Math.max(280, sortedAsesors.length * 36)}px`;
             const ctxAsr = document.getElementById('rekap-chart-asesor')?.getContext('2d');
             if (ctxAsr) {
                 if (rekapAsesorChartInstance) { rekapAsesorChartInstance.destroy(); rekapAsesorChartInstance = null; }
@@ -3338,8 +3010,8 @@
             // 2. Grafik Jumlah TUK Terbanyak (Per Bulan)
             const metric = document.getElementById('rekap-tuk-metric')?.value || 'asesi';
             const sortedTuks = Object.keys(tukTotals).sort((a, b) => {
-                const vA = metric === 'jadwal' ? tukTotals[a].sesi : tukTotals[a].asesi;
-                const vB = metric === 'jadwal' ? tukTotals[b].sesi : tukTotals[b].asesi;
+                const vA = metric === 'paket' ? tukTotals[a].sesi : tukTotals[a].asesi;
+                const vB = metric === 'paket' ? tukTotals[b].sesi : tukTotals[b].asesi;
                 return vB - vA || a.localeCompare(b, 'id', { sensitivity: 'base' });
             });
             const tukSub = document.getElementById('rekap-chart-tuk-sub');
@@ -3347,6 +3019,8 @@
                 tukSub.textContent = `${periodeLabel} • ${sortedTuks.length} TUK Aktif (Urut Terbanyak)`;
             }
 
+            const tukWrap = document.getElementById('rekap-chart-tuk-wrap');
+            if (tukWrap) tukWrap.style.height = `${Math.max(280, sortedTuks.length * 36)}px`;
             const ctxTuk = document.getElementById('rekap-chart-tuk')?.getContext('2d');
             if (ctxTuk) {
                 if (rekapTukChartInstance) { rekapTukChartInstance.destroy(); rekapTukChartInstance = null; }
@@ -3355,8 +3029,8 @@
                     data: {
                         labels: sortedTuks.length > 0 ? sortedTuks : ['Tidak ada data'],
                         datasets: [{
-                            label: metric === 'jadwal' ? 'Jumlah Sesi / Kemunculan TUK' : 'Jumlah Asesi',
-                            data: sortedTuks.length > 0 ? sortedTuks.map((k) => metric === 'jadwal' ? tukTotals[k].sesi : tukTotals[k].asesi) : [0],
+                            label: metric === 'paket' ? 'Jumlah Sesi / Kemunculan TUK' : 'Jumlah Asesi',
+                            data: sortedTuks.length > 0 ? sortedTuks.map((k) => metric === 'paket' ? tukTotals[k].sesi : tukTotals[k].asesi) : [0],
                             backgroundColor: '#0F172A',
                             hoverBackgroundColor: '#4F46E5',
                             borderRadius: 6,
@@ -3383,7 +3057,7 @@
                                 beginAtZero: true,
                                 title: {
                                     display: true,
-                                    text: metric === 'jadwal' ? 'Jumlah Sesi / Kemunculan TUK' : 'Jumlah Asesi (Orang)',
+                                    text: metric === 'paket' ? 'Jumlah Sesi / Kemunculan TUK' : 'Jumlah Asesi (Orang)',
                                     font: { size: 11, weight: 'bold' }
                                 },
                                 ticks: { stepSize: 1, precision: 0 }
@@ -3399,17 +3073,20 @@
         }
 
         function printMonthlyRecap() {
-            const ym = document.getElementById('rekap-month-picker')?.value || getIsoOffsetDate(0).slice(0, 7);
-            const list = appState.records.filter((r) => String(r.tanggal_uji || '').startsWith(ym));
+            const ym = activeRekapMonthFilter || 'all';
+            const list = ym === 'all'
+                ? appState.records
+                : appState.records.filter((r) => String(r.tanggal_uji || '').startsWith(ym));
+            const periodeText = ym === 'all' ? 'Semua Bulan' : formatMonthLabelId(ym);
             const mount = document.getElementById('print-mount-area');
             if (!mount) return;
             if (list.length === 0) {
-                showToast('Tidak ada data pada bulan tersebut untuk dicetak.', 'warning');
+                showToast('Tidak ada data pada periode tersebut untuk dicetak.', 'warning');
                 return;
             }
             mount.innerHTML = `
                 <div style="font-family:Arial,sans-serif; color:#000000;">
-                    <h2 style="font-size:15px; font-weight:900; margin:0 0 4px 0;">REKAPITULASI BULANAN ARSIP BERKAS MUK (${escapeHtml(ym)})</h2>
+                    <h2 style="font-size:15px; font-weight:900; margin:0 0 4px 0;">REKAPITULASI BULANAN ARSIP BERKAS MUK (${escapeHtml(periodeText)})</h2>
                     <div style="font-size:11px; margin-bottom:10px;">LSP Pekerja Domestik Ratu Kompetensi Indonesia • Total Paket: <strong>${list.length} Berkas</strong></div>
                     <table style="width:100%; border-collapse:collapse; font-size:11px;">
                         <thead>
@@ -3439,15 +3116,22 @@
         }
 
         function exportMonthlyRecapCSV() {
-            const ym = document.getElementById('rekap-month-picker')?.value || getIsoOffsetDate(0).slice(0, 7);
-            const list = appState.records.filter((r) => String(r.tanggal_uji || '').startsWith(ym));
+            const ym = activeRekapMonthFilter || 'all';
+            const list = ym === 'all'
+                ? appState.records
+                : appState.records.filter((r) => String(r.tanggal_uji || '').startsWith(ym));
+            if (list.length === 0) {
+                showToast('Tidak ada data pada periode tersebut untuk diekspor.', 'warning');
+                return;
+            }
             const headers = ['id_berkas', 'tanggal_uji', 'tuk', 'asesor', 'housekeeper', 'caretaker', 'babysitter', 'total_asesi', 'status_arsip', 'tgl_datang', 'tgl_arsip', 'penanggung_jawab'];
             const rows = [headers.join(',')].concat(
                 list.map((r) => headers.map((h) => `"${String(r[h] ?? '').replace(/"/g, '""')}"`).join(','))
             );
+            const suffix = ym === 'all' ? 'Semua_Bulan' : ym;
             const a = document.createElement('a');
             a.href = URL.createObjectURL(new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' }));
-            a.download = `Rekap_Bulanan_Arsip_MUK_${ym}.csv`;
+            a.download = `Rekap_Bulanan_Arsip_MUK_${suffix}.csv`;
             a.click();
         }
 
@@ -3512,24 +3196,47 @@
                     const lowerName = file.name.toLowerCase();
                     if (lowerName.endsWith('.json')) {
                         const parsed = JSON.parse(raw);
-                        if (Array.isArray(parsed.records)) {
-                            appState.records = parsed.records.map(computeDerivedFields);
-                            await persistData(true);
-                            renderAllViews();
-                            showToast('Backup JSON berhasil diimpor.', 'success');
-                        }
+                        if (!validRecordList(parsed.records)) throw new Error('Format JSON tidak valid atau terdapat ID berkas ganda.');
+                        openConfirmModal(
+                            'Impor Backup JSON',
+                            `Ganti seluruh register saat ini (${appState.records.length} berkas) dengan ${parsed.records.length} berkas dari backup JSON?`,
+                            async () => {
+                                appState.records = parsed.records.map(computeDerivedFields);
+                                await persistData(true);
+                                renderAllViews();
+                                showToast('Backup JSON berhasil diimpor.', 'success');
+                            },
+                            'Ganti Register'
+                        );
                     } else if (lowerName.endsWith('.csv')) {
-                        const lines = raw.split(/\r?\n/).filter((l) => l.trim().length > 0);
+                        const lines = (raw.replace(/^\uFEFF/, '').match(/(?:"(?:[^"]|"")*"|[^"\r\n])+|\r?\n/g) || []).filter(l => l.trim());
                         if (lines.length < 2) throw new Error('File CSV kosong.');
                         const headers = parseCsvLine(lines[0]).map((h) => h.trim());
                         const imported = [];
+                        const usedCsvIds = new Set();
                         for (let i = 1; i < lines.length; i++) {
                             const cols = parseCsvLine(lines[i]);
                             const rowObj = {};
                             headers.forEach((h, idx) => { rowObj[h] = (cols[idx] || '').trim(); });
                             if (!rowObj.tuk && !rowObj.id_berkas) continue;
+                            const cleanTgl = String(rowObj.tanggal_uji || getIsoOffsetDate(0)).replace(/-/g, '');
+                            let idBerkas = (rowObj.id_berkas || '').trim();
+                            if (!idBerkas) {
+                                let seq = Math.max(1, parseInt(rowObj.no_urut, 10) || i);
+                                let candidate = `MUK-${cleanTgl}-${String(seq).padStart(3, '0')}`;
+                                while (usedCsvIds.has(mukIdKey(candidate))) {
+                                    seq++;
+                                    candidate = `MUK-${cleanTgl}-${String(seq).padStart(3, '0')}`;
+                                }
+                                idBerkas = candidate;
+                            }
+                            const normKey = mukIdKey(idBerkas) || idBerkas.toUpperCase();
+                            if (usedCsvIds.has(normKey)) {
+                                throw new Error(`ID berkas ganda terdeteksi di CSV: ${idBerkas}`);
+                            }
+                            usedCsvIds.add(normKey);
                             imported.push(computeDerivedFields({
-                                id_berkas: rowObj.id_berkas || generateIdBerkas(rowObj.tanggal_uji, i),
+                                id_berkas: idBerkas,
                                 no_urut: parseInt(rowObj.no_urut, 10) || i,
                                 tanggal_uji: rowObj.tanggal_uji || getIsoOffsetDate(0),
                                 tuk: rowObj.tuk || '',
@@ -3550,10 +3257,18 @@
                             }));
                         }
                         if (imported.length > 0) {
-                            appState.records = imported;
-                            await persistData(true);
-                            renderAllViews();
-                            showToast(`${imported.length} berkas MUK berhasil diimpor dari CSV.`, 'success');
+                            if (!validRecordList(imported)) throw new Error('Terdapat ID berkas ganda di dalam file CSV.');
+                            openConfirmModal(
+                                'Impor Data CSV',
+                                `Ganti seluruh register saat ini (${appState.records.length} berkas) dengan ${imported.length} berkas dari file CSV?`,
+                                async () => {
+                                    appState.records = imported;
+                                    await persistData(true);
+                                    renderAllViews();
+                                    showToast(`${imported.length} berkas MUK berhasil diimpor dari CSV.`, 'success');
+                                },
+                                'Ganti Register'
+                            );
                         }
                     }
                 } catch (err) {
@@ -3589,10 +3304,8 @@
 
             const modeSel = document.getElementById('setting-storage-mode');
             const urlInp = document.getElementById('setting-gas-url');
-            const jadwalUrlInp = document.getElementById('setting-jadwal-gas-url');
             if (modeSel) modeSel.value = appState.storage?.mode || 'gas';
             if (urlInp) urlInp.value = LOCKED_MUK_GAS_URL;
-            if (jadwalUrlInp) jadwalUrlInp.value = JADWAL_GAS_URL;
         }
 
         function addMasterPic(e) {
@@ -3644,16 +3357,10 @@
             showToast('Akun login Admin MUK diperbarui.', 'success');
         }
 
-        async function resetDemoSampleData() {
-            appState.records = getDefaultSampleRecords();
-            await persistData(true);
-            renderAllViews();
-            showToast('Data contoh register dimuat ulang.', 'info');
-        }
-
         function setupDynamicPwaManifest() {
             try {
                 const baseHref = window.location.href.split('?')[0];
+                const iconHref = document.getElementById('app-favicon')?.href || '';
                 const manifest = {
                     name: 'Sistem Pemantau Arsip Berkas MUK',
                     short_name: 'Arsip MUK',
@@ -3661,10 +3368,10 @@
                     display: 'standalone',
                     background_color: '#F4F6FA',
                     theme_color: '#E11D48',
-                    icons: [
-                        { src: document.getElementById('app-favicon')?.href || 'piggy-bank.png', sizes: '192x192', type: 'image/png' },
-                        { src: document.getElementById('app-favicon')?.href || 'piggy-bank.png', sizes: '512x512', type: 'image/png' }
-                    ]
+                    icons: iconHref ? [
+                        { src: iconHref, sizes: '192x192', type: 'image/png' },
+                        { src: iconHref, sizes: '512x512', type: 'image/png' }
+                    ] : []
                 };
                 const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
                 const link = document.getElementById('pwa-manifest-link');
@@ -3692,12 +3399,8 @@
         }
 
         /* =====================================================================
-           9. MANAJEMEN TABEL REKAP JADWAL UJK & MASTER ASESOR / TUK (EXCEL)
+           9. MANAJEMEN MASTER ASESOR / TUK (EXCEL)
         ===================================================================== */
-        let jadwalViewMode = 'table';
-        let jadwalStatusPreset = 'all';
-        let jadwalPeriodPreset = 'all';
-        let selectedJadwalIndices = new Set();
 
         function getDefaultMasterTuks() {
             return [{"nama": "BLKLN Disnakerin Cilacap", "jenis": "TUK Sewaktu", "alamat": "Cilumpang, Gumilir, Kec. Cilacap Utara, Kabupaten Cilacap, Jawa Tengah 53232"}, {"nama": "Bintang Indo Corpora Kebumen", "jenis": "TUK Sewaktu", "alamat": "Jl.Pahlawan Gg Bogowonto No 4 Kutosari, Kebumen, Jawa Tengah 54311."}, {"nama": "Bintang Indo Corpora Cilacap", "jenis": "TUK Sewaktu", "alamat": "Jl. Badak No.454, Limbangan, Mertasinga, Kec. Cilacap Utara, Kabupaten Cilacap, Jawa Tengah 53274"}, {"nama": "Sumber Training Center Blitar", "jenis": "TUK Sewaktu", "alamat": ""}, {"nama": "Bintang Indo Corpora Subang 1 Binong", "jenis": "TUK Sewaktu", "alamat": ""}, {"nama": "Bintang Indo Corpora Tangerang", "jenis": "TUK Sewaktu", "alamat": ""}, {"nama": "Bintang Indo Corpora Cirebon", "jenis": "TUK Sewaktu", "alamat": ""}, {"nama": "Derman Insan Mandiri", "jenis": "TUK Sewaktu", "alamat": ""}, {"nama": "Sukma Mandiri Sukses", "jenis": "TUK Sewaktu", "alamat": ""}, {"nama": "Timuraya Jaya Lestari Cilacap", "jenis": "TUK Sewaktu", "alamat": ""}, {"nama": "Putra Bragas Mandiri Cilacap", "jenis": "TUK Sewaktu", "alamat": ""}, {"nama": "Nusantara Workforce", "jenis": "TUK Sewaktu", "alamat": ""}, {"nama": "Kranji Karya Sejahtera", "jenis": "TUK Sewaktu", "alamat": ""}, {"nama": "Bintang Indo Corpora Sumberjaya Panjalin", "jenis": "TUK Sewaktu", "alamat": ""}, {"nama": "Bintang Indo Corpora Brebes Larangan", "jenis": "TUK Sewaktu", "alamat": ""}];
@@ -3705,233 +3408,6 @@
 
         function getDefaultMasterAsesors() {
             return [{"nama": "Ade Dudih", "no_met": "MET.000.000269 2024", "skema": "Semua Skema (Housekeeper, Caretaker 1, Babysitter 1)"}, {"nama": "Adelya Putri Larasati", "no_met": "MET.000.002800 2025", "skema": "Semua Skema (Housekeeper, Caretaker 1, Babysitter 1)"}, {"nama": "Afif Nafingatus Safikoh", "no_met": "MET.000.007083 2026", "skema": "Semua Skema (Housekeeper, Caretaker 1, Babysitter 1)"}, {"nama": "Aldo Arie Santo", "no_met": "MET.000.008103 2025", "skema": "Semua Skema (Housekeeper, Caretaker 1, Babysitter 1)"}, {"nama": "Amalia Solihah", "no_met": "MET.000.002550 2025", "skema": "Semua Skema (Housekeeper, Caretaker 1, Babysitter 1)"}, {"nama": "Amir Syarifudin", "no_met": "MET.000.001760 2023", "skema": "Semua Skema (Housekeeper, Caretaker 1, Babysitter 1)"}, {"nama": "Anisa Ulfa Aulia", "no_met": "MET.000.002549 2025", "skema": "Semua Skema (Housekeeper, Caretaker 1, Babysitter 1)"}, {"nama": "Anjeli Sukma Dewi", "no_met": "MET.000.002286 2026", "skema": "Semua Skema (Housekeeper, Caretaker 1, Babysitter 1)"}, {"nama": "Arbi Okti Dewi Nur Cholifatillah", "no_met": "MET.000.005288 2024", "skema": "Semua Skema (Housekeeper, Caretaker 1, Babysitter 1)"}, {"nama": "Ardine Nur Rizky", "no_met": "MET.000.007080 2026", "skema": "Semua Skema (Housekeeper, Caretaker 1, Babysitter 1)"}, {"nama": "Cahyani Pramudhita", "no_met": "MET.000.002285 2026", "skema": "Semua Skema (Housekeeper, Caretaker 1, Babysitter 1)"}, {"nama": "Dian Naryati", "no_met": "MET.000.007076 2026", "skema": "Semua Skema (Housekeeper, Caretaker 1, Babysitter 1)"}, {"nama": "Eka Widiono", "no_met": "MET.000.007078 2026", "skema": "Semua Skema (Housekeeper, Caretaker 1, Babysitter 1)"}, {"nama": "Faisal Rizki Rafi Pratama", "no_met": "MET.000.002281 2026", "skema": "Semua Skema (Housekeeper, Caretaker 1, Babysitter 1)"}, {"nama": "Fitri Setiyani", "no_met": "MET.000.002548 2025", "skema": "Semua Skema (Housekeeper, Caretaker 1, Babysitter 1)"}, {"nama": "Hayu Aji Septiana", "no_met": "MET.000.002552 2025", "skema": "Semua Skema (Housekeeper, Caretaker 1, Babysitter 1)"}, {"nama": "Izzul Haq Agustiansyah", "no_met": "MET.000.002288 2026", "skema": "Semua Skema (Housekeeper, Caretaker 1, Babysitter 1)"}, {"nama": "Kayla Wulansari Wijaya", "no_met": "MET.000.002553 2025", "skema": "Semua Skema (Housekeeper, Caretaker 1, Babysitter 1)"}, {"nama": "Khaeron", "no_met": "MET.000.002554 2025", "skema": "Semua Skema (Housekeeper, Caretaker 1, Babysitter 1)"}, {"nama": "Kharisma Putri Sholekha", "no_met": "MET.000.002556 2025", "skema": "Semua Skema (Housekeeper, Caretaker 1, Babysitter 1)"}, {"nama": "Kongkong Yuda Anggraito", "no_met": "MET.000.005982 2025", "skema": "Semua Skema (Housekeeper, Caretaker 1, Babysitter 1)"}, {"nama": "Leli Nurlaeli", "no_met": "MET.000.002316 2010", "skema": "Semua Skema (Housekeeper, Caretaker 1, Babysitter 1)"}, {"nama": "Luthfiana Dewi", "no_met": "MET.000.002282 2026", "skema": "Semua Skema (Housekeeper, Caretaker 1, Babysitter 1)"}, {"nama": "Mei Arum Safira", "no_met": "MET.000.002551 2025", "skema": "Semua Skema (Housekeeper, Caretaker 1, Babysitter 1)"}, {"nama": "Mita Indriati", "no_met": "MET.000.007082 2026", "skema": "Semua Skema (Housekeeper, Caretaker 1, Babysitter 1)"}, {"nama": "Neneng Fiftin Yulia", "no_met": "MET.000.000098 2011", "skema": "Semua Skema (Housekeeper, Caretaker 1, Babysitter 1)"}, {"nama": "Putri Dewi Lestari", "no_met": "MET.000.002283 2026", "skema": "Semua Skema (Housekeeper, Caretaker 1, Babysitter 1)"}, {"nama": "Qorina Hasna", "no_met": "MET.000.002284 2026", "skema": "Semua Skema (Housekeeper, Caretaker 1, Babysitter 1)"}, {"nama": "Rhivo Essay Rama Yuherman", "no_met": "MET.000.008058 2023", "skema": "Semua Skema (Housekeeper, Caretaker 1, Babysitter 1)"}, {"nama": "Romdiyatun Fitri", "no_met": "MET.000.002278 2026", "skema": "Semua Skema (Housekeeper, Caretaker 1, Babysitter 1)"}, {"nama": "Rudiyanti", "no_met": "MET.000.002568 2012", "skema": "Semua Skema (Housekeeper, Caretaker 1, Babysitter 1)"}, {"nama": "Shintha Siti Nurhaliza", "no_met": "MET.000.002799 2025", "skema": "Semua Skema (Housekeeper, Caretaker 1, Babysitter 1)"}, {"nama": "Siti Fitriani", "no_met": "MET.000.007077 2026", "skema": "Semua Skema (Housekeeper, Caretaker 1, Babysitter 1)"}, {"nama": "Siti Komaryatun, S.si.t", "no_met": "MET.000.000095 2021", "skema": "Semua Skema (Housekeeper, Caretaker 1, Babysitter 1)"}, {"nama": "Siti Romelah", "no_met": "MET.000.001939 2013", "skema": "Semua Skema (Housekeeper, Caretaker 1, Babysitter 1)"}, {"nama": "Sopwan Nulhakim", "no_met": "MET.000.005286 2024", "skema": "Semua Skema (Housekeeper, Caretaker 1, Babysitter 1)"}, {"nama": "Sri Giyani", "no_met": "MET.000.001091 2015", "skema": "Semua Skema (Housekeeper, Caretaker 1, Babysitter 1)"}, {"nama": "Sutiknyo, Sh", "no_met": "MET.000.002555 2025", "skema": "Semua Skema (Housekeeper, Caretaker 1, Babysitter 1)"}, {"nama": "Syafa Agil Revalina", "no_met": "MET.000.002280 2026", "skema": "Semua Skema (Housekeeper, Caretaker 1, Babysitter 1)"}, {"nama": "Titi Dwi Leksani", "no_met": "MET.000.005287 2024", "skema": "Semua Skema (Housekeeper, Caretaker 1, Babysitter 1)"}, {"nama": "Tunjiyah", "no_met": "MET.000.002279 2026", "skema": "Semua Skema (Housekeeper, Caretaker 1, Babysitter 1)"}, {"nama": "Tutriyah", "no_met": "MET.000.002287 2026", "skema": "Semua Skema (Housekeeper, Caretaker 1, Babysitter 1)"}, {"nama": "Wiwit Tri Nurhayati", "no_met": "MET.000.000272 2013", "skema": "Semua Skema (Housekeeper, Caretaker 1, Babysitter 1)"}];
-        }
-
-        function getDefaultSampleJadwalList() {
-            const d1 = getIsoOffsetDate(-3);
-            const d2 = getIsoOffsetDate(0);
-            const d3 = getIsoOffsetDate(2);
-            return [
-                {
-                    id: 'UJK-942064',
-                    date: d1,
-                    tuk: 'Bintang Indo Corpora Kebumen',
-                    assessors: ['Siti Romelah'],
-                    schemes: [
-                        { name: 'Housekeeper', asesi: 7 },
-                        { name: 'Babysitter 1', asesi: 1 }
-                    ]
-                },
-                {
-                    id: 'UJK-900665',
-                    date: d1,
-                    tuk: 'Bintang Indo Corpora Sumberjaya Panjalin',
-                    assessors: ['Leli Nurlaeli'],
-                    schemes: [
-                        { name: 'Housekeeper', asesi: 6 },
-                        { name: 'Babysitter 1', asesi: 2 }
-                    ]
-                },
-                {
-                    id: 'UJK-910121',
-                    date: d2,
-                    tuk: 'Bintang Indo Corpora Brebes Larangan',
-                    assessors: ['Sri Giyani', 'Arbi Okti Dewi Nur Cholifatillah'],
-                    schemes: [
-                        { name: 'Housekeeper', asesi: 12 },
-                        { name: 'Caretaker 1', asesi: 8 }
-                    ]
-                },
-                {
-                    id: 'UJK-925410',
-                    date: d3,
-                    tuk: 'BLKLN Disnakerin Cilacap',
-                    assessors: ['Amalia Solihah'],
-                    schemes: [
-                        { name: 'Housekeeper', asesi: 8 },
-                        { name: 'Caretaker 1', asesi: 5 }
-                    ]
-                }
-            ];
-        }
-
-        function formatIndoDateWithDay(isoDate) {
-            if (!isoDate) return '-';
-            const d = new Date(isoDate + 'T00:00:00');
-            if (isNaN(d.getTime())) return isoDate;
-            const bulan = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-            const hari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-            const dd = String(d.getDate()).padStart(2, '0');
-            return `${dd} ${bulan[d.getMonth()]} ${d.getFullYear()} (${hari[d.getDay()]})`;
-        }
-
-        function getJadwalCode(sch, idx) {
-            if (sch?.id) return String(sch.id).startsWith('#') ? sch.id : `#${sch.id}`;
-            const cleanDate = String(sch?.date || '').replace(/-/g, '').slice(-4) || '0000';
-            return `#UJK-${cleanDate}${String(idx + 1).padStart(2, '0')}`;
-        }
-
-        function getJadwalSessionStatus(sch) {
-            const today = getIsoOffsetDate(0);
-            const d = String(sch?.date || '').trim();
-            if (!d) return { key: 'upcoming', label: 'Terjadwal', cls: 'bg-[#EFF6FF] text-[#2563EB] border-[#BFDBFE]' };
-            if (d < today) return { key: 'done', label: 'Selesai UJK', cls: 'bg-[#ECFDF5] text-[#059669] border-[#A7F3D0]' };
-            if (d === today) return { key: 'today', label: 'Berlangsung', cls: 'bg-[#FFFBEB] text-[#D97706] border-[#FDE68A]' };
-            return { key: 'upcoming', label: 'Terjadwal', cls: 'bg-[#EFF6FF] text-[#2563EB] border-[#BFDBFE]' };
-        }
-
-        function extractSchemeCountsFromJadwal(sch) {
-            let hk = 0, ct = 0, bs = 0;
-            if (Array.isArray(sch?.schemes)) {
-                sch.schemes.forEach((s) => {
-                    const n = String(s.name || '').toLowerCase();
-                    const cnt = parseInt(s.asesi, 10) || 0;
-                    if (n.includes('housekeeper')) hk += cnt;
-                    else if (n.includes('caretaker')) ct += cnt;
-                    else if (n.includes('babysitter')) bs += cnt;
-                });
-            }
-            return { hk, ct, bs, total: hk + ct + bs };
-        }
-
-        function isJadwalInRegister(sch) {
-            const schDate = String(sch?.date || '').trim();
-            const schTuk = String(sch?.tuk || '').trim().toLowerCase();
-            return appState.records.some(
-                (r) => String(r.tanggal_uji || '').trim() === schDate && String(r.tuk || '').trim().toLowerCase() === schTuk
-            );
-        }
-
-        function setJadwalViewMode(mode) {
-            jadwalViewMode = mode;
-            const cardBtn = document.getElementById('jadwal-view-card-btn');
-            const tableBtn = document.getElementById('jadwal-view-table-btn');
-            if (cardBtn && tableBtn) {
-                if (mode === 'card') {
-                    cardBtn.className = 'px-2.5 py-1 rounded-lg bg-[#FFFFFF] shadow-xs text-xs font-extrabold text-[#E11D48] cursor-pointer transition';
-                    tableBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold text-[#475569] hover:text-[#0F172A] cursor-pointer transition';
-                } else {
-                    tableBtn.className = 'px-2.5 py-1 rounded-lg bg-[#FFFFFF] shadow-xs text-xs font-extrabold text-[#E11D48] cursor-pointer transition';
-                    cardBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold text-[#475569] hover:text-[#0F172A] cursor-pointer transition';
-                }
-            }
-            renderJadwalUjkTable();
-        }
-
-        function setJadwalStatusPreset(preset) {
-            jadwalStatusPreset = preset;
-            ['all', 'today', 'upcoming', 'done'].forEach((k) => {
-                const btn = document.getElementById('jadwal-status-pill-' + k);
-                if (!btn) return;
-                btn.className = k === preset
-                    ? 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#0F172A] text-[#FFFFFF] text-xs font-extrabold cursor-pointer transition'
-                    : 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F8FAFC] hover:bg-[#F1F5F9] text-[#334155] border border-[#E2E8F0] text-xs font-bold cursor-pointer transition';
-            });
-            renderJadwalUjkTable();
-        }
-
-        function setJadwalPeriodPreset(preset) {
-            jadwalPeriodPreset = preset;
-            const fromEl = document.getElementById('jadwal-period-from');
-            const toEl = document.getElementById('jadwal-period-to');
-            const today = getIsoOffsetDate(0);
-            if (preset === 'all') {
-                if (fromEl) fromEl.value = '';
-                if (toEl) toEl.value = '';
-            } else if (preset === '2days') {
-                if (fromEl) fromEl.value = getIsoOffsetDate(-2);
-                if (toEl) toEl.value = today;
-            } else if (preset === 'today') {
-                if (fromEl) fromEl.value = today;
-                if (toEl) toEl.value = today;
-            } else if (preset === 'today_tomorrow') {
-                if (fromEl) fromEl.value = today;
-                if (toEl) toEl.value = getIsoOffsetDate(1);
-            } else if (preset === 'this_month') {
-                const now = new Date();
-                const yyyy = now.getFullYear();
-                const mm = String(now.getMonth() + 1).padStart(2, '0');
-                const lastDay = String(new Date(yyyy, now.getMonth() + 1, 0).getDate()).padStart(2, '0');
-                if (fromEl) fromEl.value = `${yyyy}-${mm}-01`;
-                if (toEl) toEl.value = `${yyyy}-${mm}-${lastDay}`;
-            }
-            ['2days', 'today', 'today_tomorrow', 'this_month', 'all'].forEach((k) => {
-                const btn = document.getElementById('jadwal-period-' + k);
-                if (!btn) return;
-                btn.className = k === preset
-                    ? 'px-3 py-1 rounded-lg bg-[#0F172A] text-[#FFFFFF] text-xs font-extrabold cursor-pointer transition'
-                    : 'px-3 py-1 rounded-lg bg-[#FFFFFF] hover:bg-[#F1F5F9] text-[#334155] border border-[#CBD5E1] text-xs font-bold cursor-pointer transition';
-            });
-            renderJadwalUjkTable();
-        }
-
-        function handleJadwalCustomDateInput() {
-            jadwalPeriodPreset = 'custom';
-            ['2days', 'today', 'today_tomorrow', 'this_month', 'all'].forEach((k) => {
-                const btn = document.getElementById('jadwal-period-' + k);
-                if (btn) btn.className = 'px-3 py-1 rounded-lg bg-[#FFFFFF] hover:bg-[#F1F5F9] text-[#334155] border border-[#CBD5E1] text-xs font-bold cursor-pointer transition';
-            });
-            renderJadwalUjkTable();
-        }
-
-        function getFilteredJadwalList() {
-            const listAll = Array.isArray(jadwalRefList) ? jadwalRefList : [];
-            const keyword = (document.getElementById('jadwal-filter-search')?.value || '').trim().toLowerCase();
-            const skemaFilter = document.getElementById('jadwal-filter-skema')?.value || 'all';
-            const syncFilter = document.getElementById('jadwal-filter-sync')?.value || 'all';
-            const fromDate = document.getElementById('jadwal-period-from')?.value || '';
-            const toDate = document.getElementById('jadwal-period-to')?.value || '';
-
-            return listAll
-                .map((sch, idx) => ({ sch, idx }))
-                .filter(({ sch }) => {
-                    const st = getJadwalSessionStatus(sch);
-                    if (jadwalStatusPreset !== 'all' && st.key !== jadwalStatusPreset) return false;
-                    if (fromDate && sch.date && sch.date < fromDate) return false;
-                    if (toDate && sch.date && sch.date > toDate) return false;
-
-                    const synced = isJadwalInRegister(sch);
-                    if (syncFilter === 'synced' && !synced) return false;
-                    if (syncFilter === 'unsynced' && synced) return false;
-
-                    const counts = extractSchemeCountsFromJadwal(sch);
-                    if (skemaFilter === 'housekeeper' && counts.hk === 0) return false;
-                    if (skemaFilter === 'caretaker' && counts.ct === 0) return false;
-                    if (skemaFilter === 'babysitter' && counts.bs === 0) return false;
-
-                    if (!keyword) return true;
-                    const hay = [
-                        sch.id,
-                        sch.date,
-                        sch.tuk,
-                        Array.isArray(sch.assessors) ? sch.assessors.join(' ') : '',
-                        Array.isArray(sch.schemes) ? sch.schemes.map((s) => s.name).join(' ') : ''
-                    ].join(' ').toLowerCase();
-                    return hay.includes(keyword);
-                })
-                .sort((a, b) => {
-                    const sortMode = document.getElementById('jadwal-sort-select')?.value || 'date_desc';
-                    const dA = String(a.sch.date || '');
-                    const dB = String(b.sch.date || '');
-                    const tA = String(a.sch.tuk || '').trim();
-                    const tB = String(b.sch.tuk || '').trim();
-
-                    if (sortMode === 'date_asc') {
-                        const cmpD = dA.localeCompare(dB);
-                        return cmpD !== 0 ? cmpD : tA.localeCompare(tB, 'id', { sensitivity: 'base' });
-                    }
-                    if (sortMode === 'tuk_asc') {
-                        const cmpT = tA.localeCompare(tB, 'id', { sensitivity: 'base' });
-                        return cmpT !== 0 ? cmpT : dB.localeCompare(dA);
-                    }
-                    if (sortMode === 'tuk_desc') {
-                        const cmpT = tB.localeCompare(tA, 'id', { sensitivity: 'base' });
-                        return cmpT !== 0 ? cmpT : dB.localeCompare(dA);
-                    }
-                    // Default: date_desc (Tanggal terbaru -> TUK A-Z)
-                    const cmpD = dB.localeCompare(dA);
-                    return cmpD !== 0 ? cmpD : tA.localeCompare(tB, 'id', { sensitivity: 'base' });
-                });
         }
 
         function distributeAsesiEvenly(total, assessorCount) {
@@ -3947,814 +3423,6 @@
             return shares;
         }
 
-        function renderJadwalSummaryCards(filteredList, fromDate, toDate) {
-            let totalPeserta = 0, hkTotal = 0, ctTotal = 0, bsTotal = 0;
-            filteredList.forEach(({ sch }) => {
-                const c = extractSchemeCountsFromJadwal(sch);
-                hkTotal += c.hk;
-                ctTotal += c.ct;
-                bsTotal += c.bs;
-                totalPeserta += c.total;
-            });
-
-            const activeSchemes = [];
-            if (hkTotal > 0) activeSchemes.push(`<span class="px-2 py-0.5 rounded-full bg-[#EFF6FF] text-[#2563EB] border border-[#BFDBFE]">HK: ${hkTotal}</span>`);
-            if (ctTotal > 0) activeSchemes.push(`<span class="px-2 py-0.5 rounded-full bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0]">CT: ${ctTotal}</span>`);
-            if (bsTotal > 0) activeSchemes.push(`<span class="px-2 py-0.5 rounded-full bg-[#FFF1F2] text-[#E11D48] border border-[#FECDD3]">BS: ${bsTotal}</span>`);
-
-            let periodLabel = 'Semua Tanggal';
-            if (fromDate && toDate) {
-                periodLabel = fromDate === toDate
-                    ? formatDisplayDateDDMMYYYY(fromDate)
-                    : `${formatDisplayDateDDMMYYYY(fromDate)} s/d ${formatDisplayDateDDMMYYYY(toDate)}`;
-            } else if (fromDate) {
-                periodLabel = `Mulai ${formatDisplayDateDDMMYYYY(fromDate)}`;
-            } else if (toDate) {
-                periodLabel = `Sampai ${formatDisplayDateDDMMYYYY(toDate)}`;
-            }
-
-            const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-            setTxt('jadwal-top-period-label', periodLabel);
-            setTxt('jstat-total-jadwal', filteredList.length);
-            setTxt('jstat-jadwal-sub', `Periode: ${periodLabel}`);
-            setTxt('jstat-total-peserta', totalPeserta);
-            setTxt('jstat-total-skema', activeSchemes.length);
-            const bdEl = document.getElementById('jstat-skema-breakdown');
-            if (bdEl) {
-                bdEl.innerHTML = activeSchemes.length > 0
-                    ? activeSchemes.join(' ')
-                    : '<span class="text-[#94A3B8]">Belum ada peserta pada periode ini</span>';
-            }
-        }
-
-        function renderJadwalUjkTable() {
-            const listAll = Array.isArray(jadwalRefList) ? jadwalRefList : [];
-            const fromDate = document.getElementById('jadwal-period-from')?.value || '';
-            const toDate = document.getElementById('jadwal-period-to')?.value || '';
-            const periodList = listAll.filter((sch) => {
-                if (fromDate && sch.date && sch.date < fromDate) return false;
-                if (toDate && sch.date && sch.date > toDate) return false;
-                return true;
-            });
-
-            let cntToday = 0, cntUpcoming = 0, cntDone = 0;
-            periodList.forEach((sch) => {
-                const st = getJadwalSessionStatus(sch);
-                if (st.key === 'today') cntToday++;
-                else if (st.key === 'upcoming') cntUpcoming++;
-                else cntDone++;
-            });
-
-            const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-            setTxt('jadwal-pill-count-all', periodList.length);
-            setTxt('jadwal-pill-count-today', cntToday);
-            setTxt('jadwal-pill-count-upcoming', cntUpcoming);
-            setTxt('jadwal-pill-count-done', cntDone);
-
-            const filtered = getFilteredJadwalList();
-            setTxt('jadwal-count-badge', `${filtered.length} Jadwal`);
-            setTxt('jadwal-selected-count', selectedJadwalIndices.size);
-            renderJadwalSummaryCards(filtered, fromDate, toDate);
-
-            const tableCont = document.getElementById('jadwal-table-container');
-            const cardsCont = document.getElementById('jadwal-ujk-mobile-cards');
-            if (tableCont && cardsCont) {
-                if (jadwalViewMode === 'card') {
-                    tableCont.className = 'hidden';
-                    cardsCont.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3';
-                } else {
-                    tableCont.className = 'hidden md:block overflow-x-auto border border-[#E2E8F0] rounded-2xl';
-                    cardsCont.className = 'grid grid-cols-1 md:hidden gap-3';
-                }
-            }
-
-            const tbody = document.getElementById('jadwal-ujk-tbody');
-            if (tbody) {
-                if (filtered.length === 0) {
-                    tbody.innerHTML = `<tr><td colspan="7" class="py-12 text-center text-xs text-[#64748B]">Tidak ada jadwal UJK yang sesuai dengan filter saat ini.</td></tr>`;
-                } else {
-                    tbody.innerHTML = filtered.map(({ sch, idx }) => {
-                        const counts = extractSchemeCountsFromJadwal(sch);
-                        const st = getJadwalSessionStatus(sch);
-                        const synced = isJadwalInRegister(sch);
-                        const checked = selectedJadwalIndices.has(idx) ? 'checked' : '';
-                        const codePill = getJadwalCode(sch, idx);
-                        const assessors = Array.isArray(sch.assessors) && sch.assessors.length > 0 ? sch.assessors : ['-'];
-                        const asesorHtml = assessors.map((a, i) => `
-                            <div class="flex items-start gap-1.5 text-xs">
-                                <span class="w-4 h-4 rounded-full bg-[#F1F5F9] text-[#475569] text-[10px] font-extrabold flex items-center justify-center shrink-0 mt-0.5">${i + 1}</span>
-                                <span class="font-semibold text-[#0F172A]">${escapeHtml(a)}</span>
-                            </div>`).join('');
-
-                        const schemePills = [
-                            counts.hk > 0 ? `<span class="px-2.5 py-1 rounded-full bg-[#EFF6FF] text-[#2563EB] border border-[#BFDBFE] text-[11px] font-bold">Housekeeper ${counts.hk}</span>` : '',
-                            counts.ct > 0 ? `<span class="px-2.5 py-1 rounded-full bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0] text-[11px] font-bold">Caretaker 1 ${counts.ct}</span>` : '',
-                            counts.bs > 0 ? `<span class="px-2.5 py-1 rounded-full bg-[#FFF1F2] text-[#E11D48] border border-[#FECDD3] text-[11px] font-bold">Babysitter 1 ${counts.bs}</span>` : ''
-                        ].filter(Boolean).join(' ');
-
-                        return `
-                            <tr class="bg-[#FFFFFF] hover:bg-[#F8FAFC] transition">
-                                <td class="py-4 px-3 text-center align-top">
-                                    <input type="checkbox" ${checked} onchange="toggleJadwalRowSelect(${idx}, this.checked)" class="w-4 h-4 rounded accent-[#4F46E5] cursor-pointer mt-1">
-                                </td>
-                                <td class="py-4 px-3 align-top space-y-1">
-                                    <div class="font-extrabold text-[#0F172A] text-xs">${escapeHtml(sch.tuk || '-')}</div>
-                                    <div class="text-[11px] text-[#475569] flex items-center gap-1">
-                                        <i class="fa-regular fa-calendar text-[#4F46E5]"></i>
-                                        <span>${escapeHtml(formatIndoDateWithDay(sch.date))}</span>
-                                    </div>
-                                    <div>
-                                        <span class="inline-block px-2 py-0.5 rounded-md bg-[#F8FAFC] border border-[#E2E8F0] font-mono text-[10px] font-bold text-[#64748B]">${escapeHtml(codePill)}</span>
-                                    </div>
-                                </td>
-                                <td class="py-4 px-3 align-top">
-                                    <div class="flex flex-wrap gap-1.5">${schemePills || '<span class="text-[#94A3B8]">-</span>'}</div>
-                                </td>
-                                <td class="py-4 px-3 text-center align-top">
-                                    <span class="inline-block px-3 py-1 rounded-full bg-[#EEF2FF] text-[#4F46E5] border border-[#C7D2FE] text-xs font-extrabold">${counts.total} org</span>
-                                </td>
-                                <td class="py-4 px-3 align-top space-y-1">${asesorHtml}</td>
-                                <td class="py-4 px-3 text-center align-top space-y-1">
-                                    <div>
-                                        <span class="inline-block px-2.5 py-1 rounded-xl border text-[11px] font-extrabold ${st.cls}">${st.label}</span>
-                                    </div>
-                                    <div>
-                                        ${synced
-                                            ? `<span class="text-[10px] font-bold text-[#059669]"><i class="fa-solid fa-check-circle mr-0.5"></i>Di Register</span>`
-                                            : `<span class="text-[10px] font-bold text-[#94A3B8]">Belum Register</span>`}
-                                    </div>
-                                </td>
-                                <td class="py-4 px-4 text-right align-top">
-                                    <div class="inline-flex items-center gap-1.5">
-                                        <button type="button" onclick="openJadwalFormModal(${idx})" title="Edit Jadwal" class="w-8 h-8 rounded-lg bg-[#EEF2FF] hover:bg-[#E0E7FF] text-[#4F46E5] border border-[#C7D2FE] flex items-center justify-center cursor-pointer">
-                                            <i class="fa-solid fa-pen-to-square text-xs"></i>
-                                        </button>
-                                        <button type="button" onclick="sendJadwalWhatsApp(${idx})" title="Kirim Info WhatsApp" class="w-8 h-8 rounded-lg bg-[#16A34A] hover:bg-[#15803D] text-[#FFFFFF] flex items-center justify-center cursor-pointer">
-                                            <i class="fa-brands fa-whatsapp text-sm"></i>
-                                        </button>
-                                        ${synced
-                                            ? `<button type="button" onclick="viewJadwalInRegister(${idx})" title="Lihat di Register MUK" class="w-8 h-8 rounded-lg bg-[#ECFDF5] hover:bg-[#D1FAE5] text-[#059669] border border-[#A7F3D0] flex items-center justify-center cursor-pointer"><i class="fa-solid fa-folder-open text-xs"></i></button>`
-                                            : `<button type="button" onclick="pushSingleJadwalToRegister(${idx})" title="Masukkan ke Register MUK" class="w-8 h-8 rounded-lg bg-[#059669] hover:bg-[#047857] text-[#FFFFFF] flex items-center justify-center cursor-pointer"><i class="fa-solid fa-file-import text-xs"></i></button>`}
-                                        <button type="button" onclick="deleteJadwalItem(${idx})" title="Hapus Jadwal" class="w-8 h-8 rounded-lg bg-[#FEF2F2] hover:bg-[#FEE2E2] text-[#DC2626] border border-[#FECACA] flex items-center justify-center cursor-pointer">
-                                            <i class="fa-solid fa-trash-can text-xs"></i>
-                                        </button>
-                                    </div>
-                                </td>
-                            </tr>`;
-                    }).join('');
-                }
-            }
-
-            if (cardsCont) {
-                cardsCont.innerHTML = filtered.length === 0
-                    ? `<div class="col-span-full py-8 text-center text-xs text-[#64748B]">Tidak ada jadwal UJK ditemukan.</div>`
-                    : filtered.map(({ sch, idx }) => {
-                        const counts = extractSchemeCountsFromJadwal(sch);
-                        const st = getJadwalSessionStatus(sch);
-                        const synced = isJadwalInRegister(sch);
-                        const codePill = getJadwalCode(sch, idx);
-                        const asesorText = Array.isArray(sch.assessors) && sch.assessors.length > 0 ? sch.assessors.join(', ') : '-';
-                        return `
-                            <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-3.5 space-y-2.5">
-                                <div class="flex items-start justify-between gap-2">
-                                    <div>
-                                        <div class="text-sm font-black text-[#0F172A]">${escapeHtml(sch.tuk || '-')}</div>
-                                        <div class="text-[11px] text-[#475569] mt-0.5"><i class="fa-regular fa-calendar text-[#4F46E5] mr-1"></i>${escapeHtml(formatIndoDateWithDay(sch.date))}</div>
-                                        <span class="inline-block mt-1 px-2 py-0.5 rounded bg-[#FFFFFF] border border-[#E2E8F0] font-mono text-[10px] font-bold text-[#64748B]">${escapeHtml(codePill)}</span>
-                                    </div>
-                                    <span class="px-2.5 py-1 rounded-xl border text-[10px] font-extrabold ${st.cls}">${st.label}</span>
-                                </div>
-                                <div class="flex flex-wrap gap-1.5 text-[10px] font-bold">
-                                    ${counts.hk > 0 ? `<span class="px-2 py-0.5 rounded-full bg-[#EFF6FF] text-[#2563EB]">Housekeeper ${counts.hk}</span>` : ''}
-                                    ${counts.ct > 0 ? `<span class="px-2 py-0.5 rounded-full bg-[#ECFDF5] text-[#059669]">Caretaker 1 ${counts.ct}</span>` : ''}
-                                    ${counts.bs > 0 ? `<span class="px-2 py-0.5 rounded-full bg-[#FFF1F2] text-[#E11D48]">Babysitter 1 ${counts.bs}</span>` : ''}
-                                    <span class="px-2 py-0.5 rounded-full bg-[#EEF2FF] text-[#4F46E5]">${counts.total} org</span>
-                                </div>
-                                <div class="text-[11px] text-[#475569]"><strong>Asesor:</strong> ${escapeHtml(asesorText)}</div>
-                                <div class="pt-2 border-t border-[#E2E8F0] flex items-center justify-between gap-2">
-                                    ${synced
-                                        ? `<button type="button" onclick="viewJadwalInRegister(${idx})" class="px-3 py-1.5 rounded-lg bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0] text-xs font-extrabold cursor-pointer">Lihat Register</button>`
-                                        : `<button type="button" onclick="pushSingleJadwalToRegister(${idx})" class="px-3 py-1.5 rounded-lg bg-[#059669] text-[#FFFFFF] text-xs font-extrabold cursor-pointer">Masuk Register</button>`}
-                                    <div class="flex items-center gap-1.5">
-                                        <button type="button" onclick="openJadwalFormModal(${idx})" class="w-8 h-8 rounded-lg bg-[#EEF2FF] text-[#4F46E5] flex items-center justify-center cursor-pointer"><i class="fa-solid fa-pen"></i></button>
-                                        <button type="button" onclick="sendJadwalWhatsApp(${idx})" class="w-8 h-8 rounded-lg bg-[#16A34A] text-[#FFFFFF] flex items-center justify-center cursor-pointer"><i class="fa-brands fa-whatsapp"></i></button>
-                                        <button type="button" onclick="deleteJadwalItem(${idx})" class="w-8 h-8 rounded-lg bg-[#FEF2F2] text-[#DC2626] flex items-center justify-center cursor-pointer"><i class="fa-solid fa-trash"></i></button>
-                                    </div>
-                                </div>
-                            </div>`;
-                    }).join('');
-            }
-        }
-
-        function toggleJadwalRowSelect(idx, checked) {
-            if (checked) selectedJadwalIndices.add(idx);
-            else selectedJadwalIndices.delete(idx);
-            const el = document.getElementById('jadwal-selected-count');
-            if (el) el.textContent = selectedJadwalIndices.size;
-        }
-
-        function toggleSelectAllJadwal(checked) {
-            getFilteredJadwalList().forEach(({ idx }) => {
-                if (checked) selectedJadwalIndices.add(idx);
-                else selectedJadwalIndices.delete(idx);
-            });
-            renderJadwalUjkTable();
-        }
-
-        function resetJadwalSelection() {
-            selectedJadwalIndices.clear();
-            const cbAll = document.getElementById('jadwal-cb-all');
-            if (cbAll) cbAll.checked = false;
-            renderJadwalUjkTable();
-        }
-
-        async function pushSelectedJadwalToRegister() {
-            if (selectedJadwalIndices.size === 0) {
-                showToast('Pilih minimal 1 jadwal UJK terlebih dahulu.', 'warning');
-                return;
-            }
-            let added = 0;
-            selectedJadwalIndices.forEach((idx) => {
-                const sch = jadwalRefList[idx];
-                if (sch && !isJadwalInRegister(sch)) {
-                    const counts = extractSchemeCountsFromJadwal(sch);
-                    const nextNo = appState.records.reduce((m, x) => Math.max(m, Number(x.no_urut) || 0), 0) + 1;
-                    appState.records.unshift(computeDerivedFields({
-                        id_berkas: generateIdBerkas(sch.date || getIsoOffsetDate(0), nextNo),
-                        no_urut: nextNo,
-                        tanggal_uji: sch.date || getIsoOffsetDate(0),
-                        tuk: String(sch.tuk || '').trim(),
-                        asesor: Array.isArray(sch.assessors) ? sch.assessors.join(', ') : '',
-                        housekeeper: counts.hk,
-                        caretaker: counts.ct,
-                        babysitter: counts.bs,
-                        kelengkapan: { ktp: false, foto: false, sk: false, serlok: false },
-                        catatan_kurang: '',
-                        tgl_datang: '',
-                        tgl_arsip: '',
-                        penanggung_jawab: appState.masterPics[0]?.name || ''
-                    }));
-                    added++;
-                }
-            });
-            if (added > 0) {
-                await persistData(true);
-                renderAllViews();
-                showToast(`${added} jadwal berhasil dimasukkan ke Register MUK.`, 'success');
-            } else {
-                showToast('Semua jadwal terpilih sudah ada di Register MUK.', 'info');
-            }
-        }
-
-        function deleteSelectedJadwal() {
-            if (selectedJadwalIndices.size === 0) {
-                showToast('Pilih jadwal yang ingin dihapus terlebih dahulu.', 'warning');
-                return;
-            }
-            const toDelete = Array.from(selectedJadwalIndices).sort((a, b) => b - a);
-            toDelete.forEach((idx) => {
-                if (idx >= 0 && idx < jadwalRefList.length) jadwalRefList.splice(idx, 1);
-            });
-            selectedJadwalIndices.clear();
-            appState.jadwalList = jadwalRefList;
-            saveLocalOnly();
-            pushJadwalToAppsScript(false);
-            populateJadwalReferenceDropdowns();
-            renderJadwalUjkTable();
-            showToast(`${toDelete.length} jadwal UJK dihapus.`, 'info');
-        }
-
-        function sendJadwalWhatsApp(idx) {
-            const sch = jadwalRefList[idx];
-            if (!sch) return;
-            const counts = extractSchemeCountsFromJadwal(sch);
-            const assessors = Array.isArray(sch.assessors) && sch.assessors.length > 0 ? sch.assessors.join(', ') : '-';
-            const text = [
-                `*INFO JADWAL UJK - LSP RKI*`,
-                `TUK: *${sch.tuk}*`,
-                `Tanggal: *${formatIndoDateWithDay(sch.date)}*`,
-                `Asesor: ${assessors}`,
-                `Skema: HK ${counts.hk} | CT ${counts.ct} | BS ${counts.bs} (Total: *${counts.total} org*)`
-            ].join('\n');
-            openWaUrlWithMessage('', text);
-        }
-
-        function printJadwalUjkList() {
-            const list = getFilteredJadwalList();
-            const mount = document.getElementById('print-mount-area');
-            if (!mount) return;
-            if (list.length === 0) {
-                showToast('Tidak ada jadwal UJK untuk dicetak.', 'warning');
-                return;
-            }
-            mount.innerHTML = `
-                <div style="font-family:Arial,sans-serif; color:#000000;">
-                    <h2 style="font-size:15px; font-weight:900; margin:0 0 4px 0;">REKAP JADWAL UJI KOMPETENSI (UJK)</h2>
-                    <div style="font-size:11px; margin-bottom:10px;">LSP Pekerja Domestik Ratu Kompetensi Indonesia • Total: <strong>${list.length} Jadwal</strong></div>
-                    <table style="width:100%; border-collapse:collapse; font-size:11px;">
-                        <thead>
-                            <tr style="background:#F1F5F9;">
-                                <th style="border:1px solid #000; padding:6px;">No</th>
-                                <th style="border:1px solid #000; padding:6px;">TUK &amp; Tanggal UJK</th>
-                                <th style="border:1px solid #000; padding:6px;">Rincian Skema</th>
-                                <th style="border:1px solid #000; padding:6px; text-align:center;">Total</th>
-                                <th style="border:1px solid #000; padding:6px;">Asesor Kompetensi</th>
-                                <th style="border:1px solid #000; padding:6px;">Status Sesi</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            ${list.map(({ sch, idx }, rowNum) => {
-                                const counts = extractSchemeCountsFromJadwal(sch);
-                                const st = getJadwalSessionStatus(sch);
-                                return `
-                                    <tr>
-                                        <td style="border:1px solid #000; padding:6px; text-align:center;">${rowNum + 1}</td>
-                                        <td style="border:1px solid #000; padding:6px;"><strong>${escapeHtml(sch.tuk)}</strong><br><span style="font-size:10px;">${escapeHtml(formatIndoDateWithDay(sch.date))}</span></td>
-                                        <td style="border:1px solid #000; padding:6px;">HK: ${counts.hk} | CT: ${counts.ct} | BS: ${counts.bs}</td>
-                                        <td style="border:1px solid #000; padding:6px; text-align:center;"><strong>${counts.total} org</strong></td>
-                                        <td style="border:1px solid #000; padding:6px;">${escapeHtml((sch.assessors || []).join(', ') || '-')}</td>
-                                        <td style="border:1px solid #000; padding:6px;">${escapeHtml(st.label)}</td>
-                                    </tr>`;
-                            }).join('')}
-                        </tbody>
-                    </table>
-                </div>`;
-            triggerSafePrintMount();
-        }
-
-        let jadwalAutoSyncTimer = null;
-
-        function updateJadwalAutoSyncUI(timeLabel = '') {
-            const enabled = appState.jadwalAutoSync !== false;
-            const btn = document.getElementById('jadwal-autosync-toggle');
-            const dot = document.getElementById('jadwal-autosync-dot');
-            const lbl = document.getElementById('jadwal-autosync-label');
-            const tm = document.getElementById('jadwal-autosync-time');
-            if (btn) {
-                btn.className = enabled
-                    ? 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0] text-[11px] font-extrabold cursor-pointer transition'
-                    : 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#F1F5F9] text-[#64748B] border border-[#CBD5E1] text-[11px] font-bold cursor-pointer transition';
-            }
-            if (dot) {
-                dot.className = enabled
-                    ? 'w-2 h-2 rounded-full bg-[#059669] animate-pulse'
-                    : 'w-2 h-2 rounded-full bg-[#94A3B8]';
-            }
-            if (lbl) lbl.textContent = enabled ? 'Auto-Sinkron Aktif' : 'Auto-Sinkron Nonaktif';
-            if (tm && timeLabel) tm.textContent = `• ${timeLabel}`;
-        }
-
-        function startJadwalAutoSyncLoop() {
-            if (jadwalAutoSyncTimer) {
-                clearInterval(jadwalAutoSyncTimer);
-                jadwalAutoSyncTimer = null;
-            }
-            updateJadwalAutoSyncUI();
-            if (appState.jadwalAutoSync === false) return;
-            jadwalAutoSyncTimer = setInterval(() => {
-                if (document.visibilityState === 'visible' && appState.jadwalAutoSync !== false) {
-                    syncJadwalOnlyFromCloud(false);
-                }
-            }, 45000);
-        }
-
-        function toggleJadwalAutoSync() {
-            appState.jadwalAutoSync = appState.jadwalAutoSync === false;
-            saveLocalOnly();
-            startJadwalAutoSyncLoop();
-            if (appState.jadwalAutoSync) {
-                syncJadwalOnlyFromCloud(false);
-                showToast('Sinkronisasi otomatis Jadwal UJK diaktifkan (setiap 45 detik).', 'success');
-            } else {
-                showToast('Sinkronisasi otomatis Jadwal UJK dimatikan.', 'info');
-            }
-        }
-
-        async function syncJadwalOnlyFromCloud(showNotif = true) {
-            const icon = document.getElementById('jadwal-tab-sync-icon');
-            if (icon) icon.classList.add('fa-spin');
-            try {
-                let data = null;
-                try {
-                    const resp = await fetch(`${JADWAL_GAS_URL}?action=get_state&_=${Date.now()}`, {
-                        method: 'GET',
-                        redirect: 'follow',
-                        cache: 'no-store'
-                    });
-                    if (!resp.ok) throw new Error('HTTP ' + resp.status);
-                    data = await resp.json();
-                } catch (e) {
-                    data = await fetchMukJsonp(JADWAL_GAS_URL, 'get_state');
-                }
-                const schedules = Array.isArray(data)
-                    ? data
-                    : (Array.isArray(data?.schedules)
-                        ? data.schedules
-                        : (Array.isArray(data?.data) ? data.data : []));
-                if (schedules.length > 0) {
-                    selectedJadwalIndices.clear();
-                    const cbAll = document.getElementById('jadwal-cb-all');
-                    if (cbAll) cbAll.checked = false;
-                    jadwalRefList = schedules;
-                    appState.jadwalList = schedules;
-                    saveLocalOnly();
-                    populateJadwalReferenceDropdowns();
-                    renderJadwalUjkTable();
-                    renderMonthlyRecap();
-                }
-                updateJadwalAutoSyncUI(new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
-                if (showNotif) {
-                    showToast(`Berhasil menarik ${schedules.length} jadwal UJK dari Cloud.`, 'success');
-                }
-                return true;
-            } catch (err) {
-                if (showNotif) showToast('Gagal menarik jadwal UJK dari Cloud: ' + err.message, 'error');
-                return false;
-            } finally {
-                if (icon) icon.classList.remove('fa-spin');
-            }
-        }
-
-        async function pushJadwalToAppsScript(showNotif = false) {
-            const icon = document.getElementById('jadwal-push-sync-icon');
-            if (icon) icon.classList.add('fa-spin');
-            try {
-                const payload = JSON.stringify({
-                    action: 'save_state',
-                    updatedAt: Date.now(),
-                    schedules: jadwalRefList
-                });
-                await fetch(JADWAL_GAS_URL, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: payload
-                });
-                updateJadwalAutoSyncUI(new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
-                if (showNotif) showToast('Data Jadwal UJK berhasil dikirim ke Google Apps Script.', 'success');
-                return true;
-            } catch (err) {
-                if (showNotif) showToast('Gagal mengirim Jadwal UJK ke Cloud: ' + err.message, 'error');
-                return false;
-            } finally {
-                if (icon) icon.classList.remove('fa-spin');
-            }
-        }
-
-        async function pushSingleJadwalToRegister(idx) {
-            const sch = jadwalRefList[idx];
-            if (!sch) return;
-            if (isJadwalInRegister(sch)) {
-                showToast('Jadwal UJK ini sudah ada di Register Berkas MUK.', 'info');
-                return;
-            }
-            const counts = extractSchemeCountsFromJadwal(sch);
-            const nextNo = appState.records.reduce((m, x) => Math.max(m, Number(x.no_urut) || 0), 0) + 1;
-            const newRec = computeDerivedFields({
-                id_berkas: generateIdBerkas(sch.date || getIsoOffsetDate(0), nextNo),
-                no_urut: nextNo,
-                tanggal_uji: sch.date || getIsoOffsetDate(0),
-                tuk: String(sch.tuk || '').trim(),
-                asesor: Array.isArray(sch.assessors) ? sch.assessors.join(', ') : '',
-                housekeeper: counts.hk,
-                caretaker: counts.ct,
-                babysitter: counts.bs,
-                kelengkapan: { ktp: false, foto: false, sk: false, serlok: false },
-                catatan_kurang: '',
-                tgl_datang: '',
-                tgl_arsip: '',
-                penanggung_jawab: appState.masterPics[0]?.name || ''
-            });
-            appState.records.unshift(newRec);
-            await persistData(true);
-            renderAllViews();
-            showToast(`Jadwal "${sch.tuk}" berhasil dimasukkan ke Register Berkas MUK.`, 'success');
-        }
-
-        function viewJadwalInRegister(idx) {
-            const sch = jadwalRefList[idx];
-            if (!sch) return;
-            switchTab('register');
-            const searchInp = document.getElementById('filter-search');
-            const dateInp = document.getElementById('filter-exact-date');
-            if (searchInp) searchInp.value = sch.tuk || '';
-            if (dateInp) dateInp.value = sch.date || '';
-            renderRegisterTable();
-        }
-
-        function populateJadwalModalMasterHelpers() {
-            const tukSel = document.getElementById('jadwal-select-tuk-master');
-            if (tukSel) {
-                tukSel.innerHTML = `<option value="">-- Pilih Master TUK --</option>` +
-                    (appState.masterTuks || []).map((t) => `<option value="${escapeHtml(t.nama)}">${escapeHtml(t.nama)}</option>`).join('');
-            }
-            const dl = document.getElementById('master-asesor-datalist');
-            if (dl) {
-                const names = new Set((appState.masterAsesors || []).map((a) => a.nama).filter(Boolean));
-                jadwalRefList.forEach((s) => (s.assessors || []).forEach((a) => names.add(a)));
-                dl.innerHTML = Array.from(names).sort().map((n) => `<option value="${escapeHtml(n)}">`).join('');
-            }
-        }
-
-        function refreshJadwalAsesorRowNumbers() {
-            const container = document.getElementById('jadwal-asesor-rows');
-            if (!container) return;
-            const rows = container.querySelectorAll('.jadwal-asesor-row');
-            rows.forEach((row, idx) => {
-                const badge = row.querySelector('.jadwal-asesor-num');
-                if (badge) badge.textContent = String(idx + 1);
-                const rmBtn = row.querySelector('.jadwal-asesor-remove');
-                if (rmBtn) rmBtn.classList.toggle('hidden', rows.length <= 1);
-            });
-        }
-
-        function addJadwalAsesorRow(val = '') {
-            const container = document.getElementById('jadwal-asesor-rows');
-            if (!container) return;
-            const row = document.createElement('div');
-            row.className = 'jadwal-asesor-row flex items-center gap-2';
-            row.innerHTML = `
-                <span class="jadwal-asesor-num w-6 h-6 rounded-full bg-[#E11D48] text-[#FFFFFF] text-[11px] font-extrabold flex items-center justify-center shrink-0">1</span>
-                <input type="text" list="master-asesor-datalist" value="${escapeHtml(val)}" placeholder="Ketik atau pilih nama Asesor..." class="jadwal-asesor-input flex-1 min-h-[38px] bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-3 py-1.5 text-xs font-bold text-[#0F172A] focus:outline-none focus:border-[#E11D48]">
-                <button type="button" onclick="this.closest('.jadwal-asesor-row').remove(); refreshJadwalAsesorRowNumbers();" title="Hapus Asesor" class="jadwal-asesor-remove w-8 h-8 rounded-lg bg-[#FEF2F2] text-[#DC2626] border border-[#FECACA] flex items-center justify-center cursor-pointer shrink-0">
-                    <i class="fa-solid fa-xmark text-xs"></i>
-                </button>`;
-            container.appendChild(row);
-            refreshJadwalAsesorRowNumbers();
-        }
-
-        function openJadwalFormModal(editIdx = -1) {
-            populateJadwalModalMasterHelpers();
-            const title = document.getElementById('jadwal-modal-title');
-            const idxEl = document.getElementById('edit-jadwal-index');
-            const asesorBox = document.getElementById('jadwal-asesor-rows');
-            if (asesorBox) asesorBox.innerHTML = '';
-
-            if (editIdx >= 0 && jadwalRefList[editIdx]) {
-                const sch = jadwalRefList[editIdx];
-                const counts = extractSchemeCountsFromJadwal(sch);
-                if (title) title.textContent = 'Edit Jadwal UJK';
-                if (idxEl) idxEl.value = String(editIdx);
-                document.getElementById('jadwal-field-date').value = sch.date || getIsoOffsetDate(0);
-                document.getElementById('jadwal-field-tuk').value = sch.tuk || '';
-                const listAsr = Array.isArray(sch.assessors) && sch.assessors.length > 0 ? sch.assessors : [''];
-                listAsr.forEach((a) => addJadwalAsesorRow(a));
-                document.getElementById('jadwal-field-hk').value = counts.hk;
-                document.getElementById('jadwal-field-ct').value = counts.ct;
-                document.getElementById('jadwal-field-bs').value = counts.bs;
-            } else {
-                if (title) title.textContent = 'Tambah Jadwal UJK Baru';
-                if (idxEl) idxEl.value = '-1';
-                document.getElementById('jadwal-field-date').value = getIsoOffsetDate(0);
-                document.getElementById('jadwal-field-tuk').value = '';
-                addJadwalAsesorRow('');
-                document.getElementById('jadwal-field-hk').value = 0;
-                document.getElementById('jadwal-field-ct').value = 0;
-                document.getElementById('jadwal-field-bs').value = 0;
-            }
-            document.getElementById('jadwal-form-modal')?.classList.remove('hidden');
-        }
-
-        function closeJadwalFormModal() {
-            document.getElementById('jadwal-form-modal')?.classList.add('hidden');
-        }
-
-        function saveJadwalForm(e) {
-            e.preventDefault();
-            const editIdx = parseInt(document.getElementById('edit-jadwal-index')?.value, 10);
-            const dateVal = document.getElementById('jadwal-field-date').value;
-            const tukVal = document.getElementById('jadwal-field-tuk').value.trim();
-            const assessors = Array.from(document.querySelectorAll('#jadwal-asesor-rows .jadwal-asesor-input'))
-                .map((inp) => inp.value.trim())
-                .filter(Boolean);
-            const hk = parseInt(document.getElementById('jadwal-field-hk').value, 10) || 0;
-            const ct = parseInt(document.getElementById('jadwal-field-ct').value, 10) || 0;
-            const bs = parseInt(document.getElementById('jadwal-field-bs').value, 10) || 0;
-
-            const existingId = editIdx >= 0 && jadwalRefList[editIdx]?.id ? jadwalRefList[editIdx].id : `UJK-${String(Date.now()).slice(-6)}`;
-            const item = {
-                id: existingId,
-                date: dateVal,
-                tuk: tukVal,
-                assessors,
-                schemes: [
-                    { name: 'Housekeeper', asesi: hk },
-                    { name: 'Caretaker 1', asesi: ct },
-                    { name: 'Babysitter 1', asesi: bs }
-                ]
-            };
-
-            if (editIdx >= 0 && jadwalRefList[editIdx]) {
-                jadwalRefList[editIdx] = item;
-            } else {
-                jadwalRefList.unshift(item);
-                selectedJadwalIndices.clear();
-            }
-            appState.jadwalList = jadwalRefList;
-            saveLocalOnly();
-            pushJadwalToAppsScript(false);
-            populateJadwalReferenceDropdowns();
-            renderJadwalUjkTable();
-            closeJadwalFormModal();
-            showToast(`Jadwal UJK "${tukVal}" berhasil disimpan & disinkronkan.`, 'success');
-        }
-
-        function deleteJadwalItem(idx) {
-            if (idx < 0 || idx >= jadwalRefList.length) return;
-            const removed = jadwalRefList.splice(idx, 1)[0];
-            selectedJadwalIndices.clear();
-            const cbAll = document.getElementById('jadwal-cb-all');
-            if (cbAll) cbAll.checked = false;
-            appState.jadwalList = jadwalRefList;
-            saveLocalOnly();
-            pushJadwalToAppsScript(false);
-            populateJadwalReferenceDropdowns();
-            renderJadwalUjkTable();
-            showToast(`Jadwal "${removed?.tuk || ''}" dihapus.`, 'info');
-        }
-
-        function normalizeExcelDateToIso(val) {
-            if (val instanceof Date && !isNaN(val.getTime())) {
-                const yyyy = val.getFullYear();
-                const mm = String(val.getMonth() + 1).padStart(2, '0');
-                const dd = String(val.getDate()).padStart(2, '0');
-                return `${yyyy}-${mm}-${dd}`;
-            }
-            if (typeof val === 'number' && val > 20000) {
-                const utcDays = Math.floor(val - 25569);
-                const d = new Date(utcDays * 86400 * 1000);
-                if (!isNaN(d.getTime())) {
-                    const yyyy = d.getUTCFullYear();
-                    const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
-                    const dd = String(d.getUTCDate()).padStart(2, '0');
-                    return `${yyyy}-${mm}-${dd}`;
-                }
-            }
-            const s = String(val || '').trim();
-            if (!s) return getIsoOffsetDate(0);
-            if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
-            const mDmy = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
-            if (mDmy) {
-                return `${mDmy[3]}-${mDmy[2].padStart(2, '0')}-${mDmy[1].padStart(2, '0')}`;
-            }
-            return getIsoOffsetDate(0);
-        }
-
-        function downloadJadwalExcelTemplate() {
-            if (typeof XLSX === 'undefined') {
-                showToast('Library Excel belum termuat. Periksa koneksi internet.', 'error');
-                return;
-            }
-            const wb = XLSX.utils.book_new();
-            const sampleRows = [
-                {
-                    Tanggal_UJK: getIsoOffsetDate(1),
-                    Nama_TUK: 'Bintang Indo Corpora Kebumen',
-                    Asesor_Kompetensi: 'Siti Romelah',
-                    Housekeeper: 10,
-                    Caretaker_1: 5,
-                    Babysitter_1: 2,
-                    ID_Jadwal: 'UJK-950001'
-                },
-                {
-                    Tanggal_UJK: getIsoOffsetDate(2),
-                    Nama_TUK: 'Bintang Indo Corpora Brebes Larangan',
-                    Asesor_Kompetensi: 'Sri Giyani, Arbi Okti Dewi Nur Cholifatillah',
-                    Housekeeper: 12,
-                    Caretaker_1: 8,
-                    Babysitter_1: 0,
-                    ID_Jadwal: 'UJK-950002'
-                }
-            ];
-            const guideRows = [
-                { Kolom: 'Tanggal_UJK', Keterangan: 'Format YYYY-MM-DD (contoh: 2026-12-06) atau format Tanggal Excel' },
-                { Kolom: 'Nama_TUK', Keterangan: 'Nama TUK sesuai Master TUK' },
-                { Kolom: 'Asesor_Kompetensi', Keterangan: 'Pisahkan dengan koma (,) atau titik koma (;) jika lebih dari 1 asesor' },
-                { Kolom: 'Housekeeper', Keterangan: 'Jumlah asesi skema Housekeeper (angka)' },
-                { Kolom: 'Caretaker_1', Keterangan: 'Jumlah asesi skema Caretaker 1 (angka)' },
-                { Kolom: 'Babysitter_1', Keterangan: 'Jumlah asesi skema Babysitter 1 (angka)' },
-                { Kolom: 'ID_Jadwal', Keterangan: 'Opsional. Kosongkan untuk dibuat otomatis oleh sistem' }
-            ];
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sampleRows), 'Jadwal_UJK');
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(guideRows), 'Petunjuk_Pengisian');
-            XLSX.writeFile(wb, `Template_Jadwal_UJK_LSP_RKI.xlsx`);
-            showToast('Template Excel Jadwal UJK berhasil diunduh.', 'success');
-        }
-
-        function handleJadwalExcelImport(event) {
-            const file = event.target?.files?.[0];
-            if (!file) return;
-            if (typeof XLSX === 'undefined') {
-                showToast('Library pembaca Excel belum termuat.', 'error');
-                event.target.value = '';
-                return;
-            }
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                try {
-                    const data = new Uint8Array(e.target.result);
-                    const wb = XLSX.read(data, { type: 'array', cellDates: true });
-                    const targetSheetName = wb.SheetNames.find((n) => n.toLowerCase().includes('jadwal')) || wb.SheetNames[0];
-                    const rawRows = XLSX.utils.sheet_to_json(wb.Sheets[targetSheetName], { defval: '' });
-                    if (!rawRows || rawRows.length === 0) {
-                        showToast('File Excel kosong atau tidak memiliki baris data.', 'warning');
-                        return;
-                    }
-
-                    let addedCount = 0;
-                    let updatedCount = 0;
-
-                    rawRows.forEach((rawRow, i) => {
-                        const r = {};
-                        Object.keys(rawRow).forEach((k) => {
-                            r[k] = rawRow[k];
-                            r[k.trim().toLowerCase().replace(/\s+/g, '_')] = rawRow[k];
-                        });
-
-                        const tukVal = String(r.nama_tuk || r.tuk || '').trim();
-                        if (!tukVal) return;
-
-                        const dateVal = normalizeExcelDateToIso(r.tanggal_ujk || r.tanggal || r.date);
-                        const asesorRaw = String(r.asesor_kompetensi || r.asesor || r.assessors || '').trim();
-                        const assessors = asesorRaw ? asesorRaw.split(/[,;]/).map((s) => s.trim()).filter(Boolean) : [];
-                        const hk = parseInt(r.housekeeper ?? r.hk ?? 0, 10) || 0;
-                        const ct = parseInt(r.caretaker_1 ?? r.caretaker ?? r.ct ?? 0, 10) || 0;
-                        const bs = parseInt(r.babysitter_1 ?? r.babysitter ?? r.bs ?? 0, 10) || 0;
-                        const idVal = String(r.id_jadwal || r.id || '').trim().replace(/^#/, '') || `UJK-${String(Date.now() + i).slice(-6)}`;
-
-                        const newItem = {
-                            id: idVal,
-                            date: dateVal,
-                            tuk: tukVal,
-                            assessors,
-                            schemes: [
-                                { name: 'Housekeeper', asesi: hk },
-                                { name: 'Caretaker 1', asesi: ct },
-                                { name: 'Babysitter 1', asesi: bs }
-                            ]
-                        };
-
-                        const existingIdx = jadwalRefList.findIndex(
-                            (x) => String(x.date || '').trim() === dateVal && String(x.tuk || '').trim().toLowerCase() === tukVal.toLowerCase()
-                        );
-                        if (existingIdx >= 0) {
-                            jadwalRefList[existingIdx] = { ...jadwalRefList[existingIdx], ...newItem };
-                            updatedCount++;
-                        } else {
-                            jadwalRefList.unshift(newItem);
-                            addedCount++;
-                        }
-                    });
-
-                    selectedJadwalIndices.clear();
-                    const cbAll = document.getElementById('jadwal-cb-all');
-                    if (cbAll) cbAll.checked = false;
-                    appState.jadwalList = jadwalRefList;
-                    saveLocalOnly();
-                    pushJadwalToAppsScript(false);
-                    populateJadwalReferenceDropdowns();
-                    renderJadwalUjkTable();
-                    showToast(`Import Jadwal Excel selesai: +${addedCount} baru, ${updatedCount} diperbarui.`, 'success');
-                } catch (err) {
-                    showToast('Gagal mengimpor Excel jadwal: ' + err.message, 'error');
-                } finally {
-                    event.target.value = '';
-                }
-            };
-            reader.readAsArrayBuffer(file);
-        }
-
-        function exportJadwalToExcel() {
-            if (typeof XLSX === 'undefined') {
-                showToast('Library Excel belum termuat.', 'error');
-                return;
-            }
-            const list = getFilteredJadwalList();
-            if (list.length === 0) {
-                showToast('Tidak ada data jadwal UJK untuk diekspor.', 'warning');
-                return;
-            }
-            const rows = list.map(({ sch, idx }) => {
-                const counts = extractSchemeCountsFromJadwal(sch);
-                const st = getJadwalSessionStatus(sch);
-                return {
-                    ID_Jadwal: getJadwalCode(sch, idx).replace(/^#/, ''),
-                    Tanggal_UJK: sch.date || '',
-                    Nama_TUK: sch.tuk || '',
-                    Asesor_Kompetensi: Array.isArray(sch.assessors) ? sch.assessors.join(', ') : '',
-                    Housekeeper: counts.hk,
-                    Caretaker_1: counts.ct,
-                    Babysitter_1: counts.bs,
-                    Total_Asesi: counts.total,
-                    Status_Sesi: st.label,
-                    Status_Register: isJadwalInRegister(sch) ? 'Sudah di Register' : 'Belum Register'
-                };
-            });
-            const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Jadwal_UJK');
-            XLSX.writeFile(wb, `Rekap_Jadwal_UJK_${getIsoOffsetDate(0)}.xlsx`);
-            showToast(`Berhasil mengekspor ${rows.length} jadwal UJK ke Excel.`, 'success');
-        }
 
         /* --- MASTER ASESOR & TUK + IMPORT EXCEL --- */
         function switchMasterSubTab(sub) {
@@ -4876,7 +3544,7 @@
             if (editIdx >= 0 && appState.masterAsesors[editIdx]) appState.masterAsesors[editIdx] = item;
             else appState.masterAsesors.unshift(item);
             saveLocalOnly();
-            populateJadwalReferenceDropdowns();
+            populateMasterReferenceDropdowns();
             renderMasterAsesorTable();
             closeMasterAsesorModal();
             showToast(`Asesor "${item.nama}" disimpan.`, 'success');
@@ -4885,7 +3553,7 @@
         function deleteMasterAsesor(idx) {
             const rem = appState.masterAsesors.splice(idx, 1)[0];
             saveLocalOnly();
-            populateJadwalReferenceDropdowns();
+            populateMasterReferenceDropdowns();
             renderMasterAsesorTable();
             showToast(`Asesor "${rem?.nama || ''}" dihapus.`, 'info');
         }
@@ -4926,7 +3594,7 @@
             if (editIdx >= 0 && appState.masterTuks[editIdx]) appState.masterTuks[editIdx] = item;
             else appState.masterTuks.unshift(item);
             saveLocalOnly();
-            populateJadwalReferenceDropdowns();
+            populateMasterReferenceDropdowns();
             renderMasterTukTable();
             closeMasterTukModal();
             showToast(`TUK "${item.nama}" disimpan.`, 'success');
@@ -4935,7 +3603,7 @@
         function deleteMasterTuk(idx) {
             const rem = appState.masterTuks.splice(idx, 1)[0];
             saveLocalOnly();
-            populateJadwalReferenceDropdowns();
+            populateMasterReferenceDropdowns();
             renderMasterTukTable();
             showToast(`TUK "${rem?.nama || ''}" dihapus.`, 'info');
         }
@@ -5004,7 +3672,7 @@
                     });
 
                     saveLocalOnly();
-                    populateJadwalReferenceDropdowns();
+                    populateMasterReferenceDropdowns();
                     renderMasterAsesorTable();
                     renderMasterTukTable();
                     showToast(`Import Excel selesai: +${addedAsesor} Asesor, +${addedTuk} TUK (data lama diperbarui).`, 'success');
@@ -5037,10 +3705,9 @@
             }
             renderSummaryCards();
             renderRegisterTable();
-            renderJadwalUjkTable();
             renderMasterAsesorTable();
             renderMasterTukTable();
-            populateJadwalReferenceDropdowns();
+            populateMasterReferenceDropdowns();
             renderMonthlyRecap();
             renderMasterPicList();
         }
@@ -5056,6 +3723,33 @@
             if (found) openFormModal(found.id_berkas);
         }
 
+        let bgSyncTimer = null;
+        function startBackgroundSync() {
+            if (bgSyncTimer) clearInterval(bgSyncTimer);
+            bgSyncTimer = setInterval(() => {
+                if (document.visibilityState === 'visible' && navigator.onLine && appState.storage?.mode === 'gas') {
+                    syncStorageNow(false);
+                }
+            }, 45000);
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && navigator.onLine && appState.storage?.mode === 'gas') {
+                syncStorageNow(false);
+            }
+        });
+
+        window.addEventListener('online', () => {
+            const subEl = document.getElementById('storage-status-sub');
+            if (subEl) subEl.textContent = 'Kembali online, menyinkronkan...';
+            if (appState.storage?.mode === 'gas') syncStorageNow(false);
+        });
+
+        window.addEventListener('offline', () => {
+            const subEl = document.getElementById('storage-status-sub');
+            if (subEl) subEl.textContent = 'Mode Offline (Tersimpan lokal)';
+        });
+
         window.addEventListener('DOMContentLoaded', () => {
             setupDynamicPwaManifest();
             loadAppData();
@@ -5063,18 +3757,16 @@
             const rekapPicker = document.getElementById('rekap-month-picker');
             if (rekapPicker) rekapPicker.value = getIsoOffsetDate(0).slice(0, 7);
             setTopCardsMonth('current');
-            setJadwalPeriodPreset('this_month');
             renderAllViews();
             switchTab('register');
             handleInitialScanQueryParam();
-            pullFromGoogleAppsScript(false);
-            loadJadwalDashboardFromGas(false);
-            startJadwalAutoSyncLoop();
-            document.addEventListener('visibilitychange', () => {
-                if (document.visibilityState === 'visible' && appState.jadwalAutoSync !== false) {
-                    syncJadwalOnlyFromCloud(false);
-                }
-            });
+            if (navigator.onLine) {
+                syncStorageNow(false);
+            } else {
+                const subEl = document.getElementById('storage-status-sub');
+                if (subEl) subEl.textContent = 'Mode Offline (Tersimpan lokal)';
+            }
+            startBackgroundSync();
         });
     </script>
 </body>
