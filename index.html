@@ -4,10 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" content="#E11D48">
+    <meta name="description" content="Aplikasi monitoring kelengkapan, distribusi, dan pengarsipan berkas MUK LSP.">
     <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Arsip MUK">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <title>Arsip Berkas MUK</title>
+    <link rel="manifest" href="manifest.webmanifest">
     <link rel="icon" href="archive_86332.ico">
+    <link rel="apple-touch-icon" href="pwa-icon-192.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -86,7 +91,7 @@
         }
 
         .main-content-pad {
-            padding-bottom: calc(6.25rem + var(--safe-bottom));
+            padding-bottom: calc(6.5rem + var(--safe-bottom));
         }
 
         .tap-scale {
@@ -104,6 +109,18 @@
             transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
         }
 
+        .progress-fill {
+            transition: width 260ms cubic-bezier(0.22, 1, 0.36, 1), background-color 220ms ease;
+        }
+
+        @keyframes slideUpBanner {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-banner {
+            animation: slideUpBanner 220ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after {
                 animation-duration: 0.01ms !important;
@@ -117,25 +134,49 @@
 <body class="min-h-screen flex flex-col antialiased text-[#0F172A] bg-[#F1F5F9]">
 
     <!-- =====================================================================
-         TOP APP BAR (NATIVE ANDROID HEADER)
+         TOP APP BAR (NATIVE PWA HEADER)
     ====================================================================== -->
     <header id="top-app-bar" class="app-header sticky top-0 z-30 bg-[#FFFFFF]/95 backdrop-blur-md border-b border-[#E2E8F0] px-4 pb-3">
         <div class="max-w-xl mx-auto space-y-3">
-            <div class="flex items-center justify-between gap-3">
+            <!-- Offline / Pending Queue Banner (muncul otomatis saat offline atau ada antrean) -->
+            <div id="offline-status-banner" class="hidden rounded-xl bg-[#FEF3C7] border border-[#F59E0B]/40 px-3 py-2 flex items-center justify-between gap-2 text-[12px] font-bold text-[#92400E]">
+                <div class="flex items-center gap-2 min-w-0">
+                    <i id="offline-banner-icon" class="fa-solid fa-wifi text-[#D97706] shrink-0"></i>
+                    <span id="offline-banner-text" class="truncate">Mode offline — perubahan disimpan di perangkat</span>
+                </div>
+                <button type="button" id="offline-banner-retry" onclick="syncStorageNow(true)" class="hidden shrink-0 px-2.5 py-1 rounded-lg bg-[#D97706] text-[#FFFFFF] text-[11px] font-extrabold cursor-pointer">
+                    Kirim
+                </button>
+            </div>
+
+            <div class="flex items-center justify-between gap-2.5">
                 <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-10 h-10 rounded-2xl bg-[#E11D48] text-[#FFFFFF] flex items-center justify-center shrink-0 shadow-xs">
+                    <div class="w-10 h-10 rounded-2xl bg-[#E11D48] text-[#FFFFFF] flex items-center justify-center shrink-0 shadow-sm">
                         <i class="fa-solid fa-folder-tree text-base"></i>
                     </div>
                     <div class="min-w-0">
-                        <h1 class="text-[18px] font-extrabold text-[#0F172A] tracking-[-0.02em] leading-tight truncate">Arsip Berkas MUK</h1>
-                        <p id="sync-status-label" class="text-[13px] font-medium text-[#475569] truncate">Sinkronisasi otomatis aktif</p>
+                        <div class="flex items-center gap-1.5">
+                            <h1 class="text-[18px] font-extrabold text-[#0F172A] tracking-[-0.02em] leading-tight truncate">Arsip Berkas MUK</h1>
+                            <span id="pwa-installed-badge" class="hidden px-1.5 py-0.5 rounded-md bg-[#ECFDF5] text-[#059669] text-[10px] font-extrabold uppercase tracking-wide shrink-0">App</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 mt-0.5">
+                            <span id="connection-dot" class="w-2 h-2 rounded-full bg-[#059669] shrink-0"></span>
+                            <p id="sync-status-label" class="text-[13px] font-medium text-[#475569] truncate">Sinkronisasi otomatis aktif</p>
+                        </div>
                     </div>
                 </div>
 
-                <button type="button" onclick="syncStorageNow(true)" aria-label="Sinkronkan Data" class="tap-scale h-10 px-3.5 rounded-xl bg-[#F8FAFC] hover:bg-[#F1F5F9] text-[#0F172A] border border-[#CBD5E1] text-[13px] font-bold flex items-center gap-2 shrink-0 cursor-pointer">
-                    <i id="sync-btn-icon" class="fa-solid fa-arrows-rotate text-xs text-[#E11D48]"></i>
-                    <span>Sinkron</span>
-                </button>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" id="header-install-btn" onclick="triggerPwaInstall()" aria-label="Pasang Aplikasi" class="hidden tap-scale h-10 px-3 rounded-xl bg-[#FFF1F2] hover:bg-[#FFE4E6] text-[#E11D48] border border-[#FECDD3] text-[13px] font-bold flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-download text-xs"></i>
+                        <span>Pasang</span>
+                    </button>
+
+                    <button type="button" onclick="syncStorageNow(true)" aria-label="Sinkronkan Data" class="tap-scale h-10 px-3.5 rounded-xl bg-[#F8FAFC] hover:bg-[#F1F5F9] text-[#0F172A] border border-[#CBD5E1] text-[13px] font-bold flex items-center gap-2 cursor-pointer">
+                        <i id="sync-btn-icon" class="fa-solid fa-arrows-rotate text-xs text-[#E11D48]"></i>
+                        <span>Sinkron</span>
+                    </button>
+                </div>
             </div>
 
             <!-- Search Input & Filter Bulan dalam Satu Baris Ringkas -->
@@ -158,6 +199,38 @@
          KONTEN UTAMA APLIKASI
     ====================================================================== -->
     <main class="main-content-pad flex-1 max-w-xl w-full mx-auto px-4 pt-4 space-y-4">
+
+        <!-- BANNER INSTALL PWA (BISA DITUTUP, MUNCUL DI BERANDA JIKA BELUM TERPASANG) -->
+        <div id="pwa-install-banner" class="hidden animate-banner bg-[#FFFFFF] border border-[#FECDD3] rounded-2xl p-3.5 shadow-sm flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-[#FFF1F2] text-[#E11D48] flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-mobile-screen-button text-base"></i>
+                </div>
+                <div class="min-w-0">
+                    <div class="text-[14px] font-extrabold text-[#0F172A] truncate">Pasang ke Layar Utama</div>
+                    <p id="pwa-install-subtitle" class="text-[12px] text-[#475569] leading-snug">Buka lebih cepat layaknya aplikasi native &amp; tetap bisa diakses saat offline.</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="triggerPwaInstall()" class="tap-scale h-9 px-3.5 rounded-xl bg-[#E11D48] active:bg-[#BE123C] text-[#FFFFFF] text-[13px] font-bold cursor-pointer">
+                    Pasang
+                </button>
+                <button type="button" onclick="dismissInstallBanner()" aria-label="Tutup banner pasang" class="tap-scale w-8 h-9 rounded-xl text-[#64748B] hover:bg-[#F1F5F9] flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- BANNER UPDATE VERSI PWA BARU -->
+        <div id="pwa-update-banner" class="hidden animate-banner bg-[#0F172A] text-[#FFFFFF] rounded-2xl p-3.5 shadow-md flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <i class="fa-solid fa-sparkles text-[#F43F5E] shrink-0"></i>
+                <span class="text-[13px] font-bold truncate">Pembaruan aplikasi tersedia</span>
+            </div>
+            <button type="button" onclick="applyPwaUpdate()" class="tap-scale shrink-0 h-8 px-3 rounded-lg bg-[#E11D48] text-[#FFFFFF] text-[12px] font-extrabold cursor-pointer">
+                Muat ulang
+            </button>
+        </div>
 
         <!-- TAB 1: BERANDA & REGISTER BERKAS MUK -->
         <section id="panel-register" class="space-y-4">
@@ -199,30 +272,30 @@
                     </div>
                 </div>
 
-                <!-- Ringkasan Status Arsip -->
+                <!-- Ringkasan Status Arsip (Bisa diketuk langsung sebagai filter cepat) -->
                 <div class="grid grid-cols-4 divide-x divide-[#E2E8F0] pt-1 text-center">
-                    <div class="px-1">
+                    <button type="button" onclick="setStatusFilter('Berkas Kurang')" class="tap-scale px-1 py-1 rounded-lg hover:bg-[#FFF1F2] cursor-pointer">
                         <div id="stat-kurang" class="text-[16px] font-extrabold text-[#E11D48] tabular-nums">0</div>
                         <div class="text-[13px] font-medium text-[#475569]">Kurang</div>
-                    </div>
-                    <div class="px-1">
+                    </button>
+                    <button type="button" onclick="setStatusFilter('Belum Datang')" class="tap-scale px-1 py-1 rounded-lg hover:bg-[#F8FAFC] cursor-pointer">
                         <div id="stat-belum" class="text-[16px] font-extrabold text-[#0F172A] tabular-nums">0</div>
                         <div class="text-[13px] font-medium text-[#475569]">Belum</div>
-                    </div>
-                    <div class="px-1">
+                    </button>
+                    <button type="button" onclick="setStatusFilter('Siap Diarsipkan')" class="tap-scale px-1 py-1 rounded-lg hover:bg-[#FFFBEB] cursor-pointer">
                         <div id="stat-siap" class="text-[16px] font-extrabold text-[#D97706] tabular-nums">0</div>
                         <div class="text-[13px] font-medium text-[#475569]">Siap</div>
-                    </div>
-                    <div class="px-1">
+                    </button>
+                    <button type="button" onclick="setStatusFilter('Sudah Terarsip')" class="tap-scale px-1 py-1 rounded-lg hover:bg-[#ECFDF5] cursor-pointer">
                         <div id="stat-arsip" class="text-[16px] font-extrabold text-[#059669] tabular-nums">0</div>
                         <div class="text-[13px] font-medium text-[#475569]">Terarsip</div>
-                    </div>
+                    </button>
                 </div>
             </div>
 
             <!-- Segmented Control Filter Status -->
             <div role="tablist" aria-label="Filter status berkas" class="flex bg-[#E2E8F0]/80 p-1 rounded-xl overflow-x-auto no-scrollbar">
-                <button type="button" role="tab" data-status="all" onclick="setStatusFilter('all')" class="status-seg-btn flex-1 min-w-[68px] py-2 px-2.5 rounded-lg text-[13px] font-bold bg-[#FFFFFF] text-[#0F172A] shadow-2xs cursor-pointer">
+                <button type="button" role="tab" data-status="all" onclick="setStatusFilter('all')" class="status-seg-btn flex-1 min-w-[68px] py-2 px-2.5 rounded-lg text-[13px] font-bold bg-[#FFFFFF] text-[#0F172A] shadow-sm cursor-pointer">
                     Semua
                 </button>
                 <button type="button" role="tab" data-status="Berkas Kurang" onclick="setStatusFilter('Berkas Kurang')" class="status-seg-btn flex-1 min-w-[74px] py-2 px-2.5 rounded-lg text-[13px] font-semibold text-[#475569] cursor-pointer">
@@ -336,8 +409,42 @@
             </div>
         </section>
 
-        <!-- TAB 3: PENGATURAN & SINKRONISASI -->
+        <!-- TAB 3: PENGATURAN, INSTALASI PWA & SINKRONISASI -->
         <section id="panel-settings" class="hidden space-y-4">
+            <!-- Kartu Status Aplikasi PWA -->
+            <div class="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-4 space-y-3.5">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <h2 class="text-[16px] font-extrabold text-[#0F172A] tracking-[-0.02em]">Aplikasi PWA &amp; Mode Offline</h2>
+                        <p class="text-[13px] text-[#475569] mt-1 leading-relaxed">Pasang aplikasi ke layar utama HP/desktop untuk akses instan tanpa bilah browser dan dukungan cache offline penuh.</p>
+                    </div>
+                    <span id="pwa-status-chip" class="px-2.5 py-1 rounded-full bg-[#F1F5F9] text-[#475569] text-[11px] font-extrabold shrink-0">Mode Web</span>
+                </div>
+
+                <button type="button" id="settings-install-btn" onclick="triggerPwaInstall()" class="tap-scale w-full h-12 rounded-xl bg-[#0F172A] active:bg-[#1E293B] text-[#FFFFFF] text-[14px] font-bold flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-mobile-screen-button"></i>
+                    <span id="settings-install-btn-label">Pasang Aplikasi ke Layar Utama</span>
+                </button>
+
+                <div id="ios-install-guide" class="hidden rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-3 text-[13px] text-[#475569] space-y-1">
+                    <div class="font-bold text-[#0F172A]">Cara pasang di iPhone / iPad (Safari):</div>
+                    <div>1. Ketuk ikon <strong class="text-[#0F172A]">Bagikan (Share)</strong> di bilah bawah Safari.</div>
+                    <div>2. Gulir ke bawah dan pilih <strong class="text-[#0F172A]">Tambahkan ke Layar Utama</strong>.</div>
+                </div>
+
+                <div class="pt-2 border-t border-[#E2E8F0] space-y-2 text-[13px] text-[#475569]">
+                    <div class="flex items-center justify-between">
+                        <span>Cache offline (Service Worker)</span>
+                        <span id="sw-status-text" class="font-bold text-[#059669]">Menyiapkan...</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span>Status jaringan saat ini</span>
+                        <span id="network-status-text" class="font-bold text-[#059669]">Online</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kartu Sinkronisasi Cloud -->
             <div class="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-4 space-y-4">
                 <div>
                     <h2 class="text-[16px] font-extrabold text-[#0F172A] tracking-[-0.02em]">Sinkronisasi data otomatis</h2>
@@ -388,9 +495,10 @@
                 </span>
                 <span>Input baru</span>
             </button>
-            <button type="button" id="mnav-settings" onclick="switchTab('settings')" class="tap-scale flex flex-col items-center justify-center py-1.5 rounded-xl text-[#475569] font-medium text-[13px] cursor-pointer">
+            <button type="button" id="mnav-settings" onclick="switchTab('settings')" class="tap-scale relative flex flex-col items-center justify-center py-1.5 rounded-xl text-[#475569] font-medium text-[13px] cursor-pointer">
                 <i class="fa-solid fa-sliders text-lg mb-0.5"></i>
                 <span>Pengaturan</span>
+                <span id="settings-nav-dot" class="hidden absolute top-1.5 right-6 w-2 h-2 rounded-full bg-[#E11D48]"></span>
             </button>
         </div>
     </nav>
@@ -398,7 +506,7 @@
     <!-- =====================================================================
          MODAL TAMBAH / EDIT BERKAS MUK (ANDROID BOTTOM SHEET)
     ====================================================================== -->
-    <div id="form-modal" class="sheet-backdrop hidden fixed inset-0 z-50 bg-[#0F172A]/60 backdrop-blur-xs flex items-end justify-center">
+    <div id="form-modal" onclick="handleBackdropClick(event)" class="sheet-backdrop hidden fixed inset-0 z-50 bg-[#0F172A]/60 backdrop-blur-sm flex items-end justify-center">
         <div class="sheet-panel w-full max-w-xl bg-[#FFFFFF] rounded-t-3xl px-5 pt-3 shadow-2xl max-h-[92vh] overflow-y-auto space-y-4">
             <div class="w-10 h-1 rounded-full bg-[#CBD5E1] mx-auto"></div>
 
@@ -445,41 +553,62 @@
                     <div class="grid grid-cols-3 gap-2.5">
                         <div>
                             <label for="field-hk" class="block text-[13px] font-semibold text-[#2563EB] mb-1">Housekeeper</label>
-                            <input type="number" id="field-hk" min="0" value="0" oninput="updateFormLivePreview()" class="w-full h-11 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl px-3 text-[14px] font-bold text-[#0F172A] tabular-nums focus:outline-none focus:border-[#E11D48] focus:bg-[#FFFFFF]">
+                            <input type="number" id="field-hk" min="0" inputmode="numeric" value="0" oninput="updateFormLivePreview()" onblur="normalizeNumberInput(this)" class="w-full h-11 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl px-3 text-[14px] font-bold text-[#0F172A] tabular-nums focus:outline-none focus:border-[#E11D48] focus:bg-[#FFFFFF]">
                         </div>
                         <div>
                             <label for="field-ct" class="block text-[13px] font-semibold text-[#059669] mb-1">Caretaker</label>
-                            <input type="number" id="field-ct" min="0" value="0" oninput="updateFormLivePreview()" class="w-full h-11 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl px-3 text-[14px] font-bold text-[#0F172A] tabular-nums focus:outline-none focus:border-[#E11D48] focus:bg-[#FFFFFF]">
+                            <input type="number" id="field-ct" min="0" inputmode="numeric" value="0" oninput="updateFormLivePreview()" onblur="normalizeNumberInput(this)" class="w-full h-11 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl px-3 text-[14px] font-bold text-[#0F172A] tabular-nums focus:outline-none focus:border-[#E11D48] focus:bg-[#FFFFFF]">
                         </div>
                         <div>
                             <label for="field-bs" class="block text-[13px] font-semibold text-[#E11D48] mb-1">Babysitter</label>
-                            <input type="number" id="field-bs" min="0" value="0" oninput="updateFormLivePreview()" class="w-full h-11 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl px-3 text-[14px] font-bold text-[#0F172A] tabular-nums focus:outline-none focus:border-[#E11D48] focus:bg-[#FFFFFF]">
+                            <input type="number" id="field-bs" min="0" inputmode="numeric" value="0" oninput="updateFormLivePreview()" onblur="normalizeNumberInput(this)" class="w-full h-11 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl px-3 text-[14px] font-bold text-[#0F172A] tabular-nums focus:outline-none focus:border-[#E11D48] focus:bg-[#FFFFFF]">
                         </div>
                     </div>
                 </div>
 
-                <!-- Kelengkapan 4 Item Wajib -->
+                <!-- Kelengkapan 4 Item Wajib + Indikator Persentase Live -->
                 <div class="pt-3 border-t border-[#E2E8F0] space-y-2.5">
-                    <div class="flex items-center justify-between">
-                        <span class="text-[14px] font-bold text-[#0F172A]">Kelengkapan 4 item wajib</span>
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-[14px] font-bold text-[#0F172A]">Kelengkapan wajib</span>
+                            <span id="form-kel-pct-badge" class="px-2 py-0.5 rounded-full bg-[#FFF1F2] text-[#E11D48] text-[12px] font-extrabold tabular-nums">0% (0/4)</span>
+                        </div>
                         <button type="button" onclick="checkAllRequiredItems()" class="text-[13px] font-bold text-[#059669] hover:underline cursor-pointer">Centang semua</button>
                     </div>
+
+                    <!-- Progress Bar Kelengkapan di Modal -->
+                    <div class="w-full h-2.5 bg-[#E2E8F0] rounded-full overflow-hidden">
+                        <div id="form-kel-progress-bar" class="progress-fill h-full bg-[#E11D48] rounded-full" style="width: 0%"></div>
+                    </div>
+
                     <div class="grid grid-cols-2 gap-2.5">
-                        <label class="flex items-center gap-2.5 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl px-3.5 py-2.5 text-[14px] font-bold text-[#0F172A] cursor-pointer">
-                            <input type="checkbox" id="chk-ktp" onchange="updateFormLivePreview()" class="w-4 h-4 accent-[#059669]">
-                            <span>KTP</span>
+                        <label id="lbl-chk-ktp" class="tap-scale flex items-center justify-between bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl px-3.5 py-2.5 text-[14px] font-bold text-[#0F172A] cursor-pointer">
+                            <span class="flex items-center gap-2.5">
+                                <input type="checkbox" id="chk-ktp" onchange="onFormChecklistToggle()" class="w-4 h-4 accent-[#059669]">
+                                <span>KTP</span>
+                            </span>
+                            <span class="text-[11px] font-bold text-[#64748B] tabular-nums">+25%</span>
                         </label>
-                        <label class="flex items-center gap-2.5 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl px-3.5 py-2.5 text-[14px] font-bold text-[#0F172A] cursor-pointer">
-                            <input type="checkbox" id="chk-foto" onchange="updateFormLivePreview()" class="w-4 h-4 accent-[#059669]">
-                            <span>Pas foto</span>
+                        <label id="lbl-chk-foto" class="tap-scale flex items-center justify-between bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl px-3.5 py-2.5 text-[14px] font-bold text-[#0F172A] cursor-pointer">
+                            <span class="flex items-center gap-2.5">
+                                <input type="checkbox" id="chk-foto" onchange="onFormChecklistToggle()" class="w-4 h-4 accent-[#059669]">
+                                <span>Pas foto</span>
+                            </span>
+                            <span class="text-[11px] font-bold text-[#64748B] tabular-nums">+25%</span>
                         </label>
-                        <label class="flex items-center gap-2.5 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl px-3.5 py-2.5 text-[14px] font-bold text-[#0F172A] cursor-pointer">
-                            <input type="checkbox" id="chk-sk" onchange="updateFormLivePreview()" class="w-4 h-4 accent-[#059669]">
-                            <span>SK</span>
+                        <label id="lbl-chk-sk" class="tap-scale flex items-center justify-between bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl px-3.5 py-2.5 text-[14px] font-bold text-[#0F172A] cursor-pointer">
+                            <span class="flex items-center gap-2.5">
+                                <input type="checkbox" id="chk-sk" onchange="onFormChecklistToggle()" class="w-4 h-4 accent-[#059669]">
+                                <span>SK</span>
+                            </span>
+                            <span class="text-[11px] font-bold text-[#64748B] tabular-nums">+25%</span>
                         </label>
-                        <label class="flex items-center gap-2.5 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl px-3.5 py-2.5 text-[14px] font-bold text-[#0F172A] cursor-pointer">
-                            <input type="checkbox" id="chk-serlok" onchange="updateFormLivePreview()" class="w-4 h-4 accent-[#059669]">
-                            <span>Serlok</span>
+                        <label id="lbl-chk-serlok" class="tap-scale flex items-center justify-between bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl px-3.5 py-2.5 text-[14px] font-bold text-[#0F172A] cursor-pointer">
+                            <span class="flex items-center gap-2.5">
+                                <input type="checkbox" id="chk-serlok" onchange="onFormChecklistToggle()" class="w-4 h-4 accent-[#059669]">
+                                <span>Serlok</span>
+                            </span>
+                            <span class="text-[11px] font-bold text-[#64748B] tabular-nums">+25%</span>
                         </label>
                     </div>
                     <input type="text" id="field-catatan-kurang" placeholder="Catatan kekurangan berkas (opsional)..." class="w-full h-11 bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-3.5 text-[14px] text-[#0F172A] focus:outline-none focus:border-[#E11D48]">
@@ -492,14 +621,22 @@
                         <input type="date" id="field-tgl-datang" onchange="updateFormLivePreview()" class="w-full h-11 bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-3 text-[13px] font-bold text-[#0F172A] tabular-nums focus:outline-none focus:border-[#E11D48]">
                     </div>
                     <div>
-                        <label for="field-tgl-arsip" class="block text-[13px] font-bold text-[#0F172A] mb-1">Tanggal diarsipkan</label>
+                        <div class="flex items-center justify-between mb-1">
+                            <label for="field-tgl-arsip" class="block text-[13px] font-bold text-[#0F172A]">Tanggal diarsipkan</label>
+                            <button type="button" onclick="setArchiveTodayInForm()" class="text-[12px] font-bold text-[#059669] hover:underline cursor-pointer">Hari ini</button>
+                        </div>
                         <input type="date" id="field-tgl-arsip" onchange="updateFormLivePreview()" class="w-full h-11 bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-3 text-[13px] font-bold text-[#0F172A] tabular-nums focus:outline-none focus:border-[#E11D48]">
                     </div>
                 </div>
 
                 <div>
                     <label for="field-pic" class="block text-[13px] font-bold text-[#0F172A] mb-1">Penanggung jawab (PIC)</label>
-                    <input type="text" id="field-pic" placeholder="Nama penanggung jawab" class="w-full h-11 bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-3.5 text-[14px] font-medium text-[#0F172A] focus:outline-none focus:border-[#E11D48]">
+                    <input type="text" id="field-pic" list="pic-suggestions" placeholder="Nama penanggung jawab" class="w-full h-11 bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-3.5 text-[14px] font-medium text-[#0F172A] focus:outline-none focus:border-[#E11D48]">
+                    <datalist id="pic-suggestions">
+                        <option value="Winda Lestari"></option>
+                        <option value="Hayu Aji Septiana"></option>
+                        <option value="Meliana"></option>
+                    </datalist>
                 </div>
 
                 <div class="flex items-center justify-between bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-3.5 py-2.5 text-[13px]">
@@ -526,9 +663,13 @@
     <script>
         const MUK_STORAGE_KEY = 'lsp_arsip_berkas_muk_v1';
         const MUK_PENDING_PUSH_KEY = 'lsp_arsip_berkas_muk_pending_push_v1';
+        const MUK_LAST_PUSH_AT_KEY = 'lsp_arsip_berkas_muk_last_push_at_v1';
+        const PWA_BANNER_DISMISSED_KEY = 'lsp_arsip_muk_pwa_banner_dismissed_v1';
         const LOCKED_MUK_GAS_URL = 'https://script.google.com/macros/s/AKfycbwm1Ytnirup9JNS0DRgPj-PJWA1hQfkoDa4ln8kgMkFwBtczEfescAaeIfwE0gNRfpumQ/exec';
         const JADWAL_GAS_URL = 'https://script.google.com/macros/s/AKfycbynAEXprD9A4bOnbVtbgPeBX7HWbI2tQpNDRDLBosIY8w8TkRrmkd_GaSwbKX5cPA/exec';
         const AUTO_SYNC_INTERVAL_MS = 45000;
+        // Ditingkatkan ke 8500 ms agar doPost di Google Apps Script selesai menulis sebelum GET berjalan
+        const PUSH_SETTLE_DELAY_MS = 8500;
 
         let activeStatusFilter = 'all';
         let statusDonutChart = null;
@@ -537,6 +678,8 @@
         let autoSyncTimerId = null;
         let deleteConfirmArmed = false;
         let deleteConfirmTimerId = null;
+        let deferredInstallPrompt = null;
+        let waitingServiceWorker = null;
 
         let appState = {
             updatedAt: 0,
@@ -555,6 +698,213 @@
             header.classList.toggle('is-scrolled', window.scrollY > 6);
         }, { passive: true });
 
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && isFormModalOpen()) {
+                closeFormModal();
+            }
+        });
+
+        function handleBackdropClick(e) {
+            if (e.target && e.target.id === 'form-modal') {
+                closeFormModal();
+            }
+        }
+
+        function triggerHaptic(ms = 12) {
+            try {
+                if (navigator.vibrate) navigator.vibrate(ms);
+            } catch (e) {}
+        }
+
+        /* =====================================================================
+           PWA: SERVICE WORKER, INSTALL PROMPT & NETWORK STATE
+        ===================================================================== */
+        function isStandalonePwa() {
+            return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        }
+
+        function isIosDevice() {
+            return /iphone|ipad|ipod/i.test(window.navigator.userAgent || '');
+        }
+
+        function updatePwaInstallUI() {
+            const standalone = isStandalonePwa();
+            const headerInstallBtn = document.getElementById('header-install-btn');
+            const banner = document.getElementById('pwa-install-banner');
+            const installedBadge = document.getElementById('pwa-installed-badge');
+            const statusChip = document.getElementById('pwa-status-chip');
+            const settingsBtn = document.getElementById('settings-install-btn');
+            const settingsBtnLbl = document.getElementById('settings-install-btn-label');
+            const iosGuide = document.getElementById('ios-install-guide');
+            const settingsDot = document.getElementById('settings-nav-dot');
+
+            if (standalone) {
+                headerInstallBtn?.classList.add('hidden');
+                banner?.classList.add('hidden');
+                installedBadge?.classList.remove('hidden');
+                settingsDot?.classList.add('hidden');
+                if (statusChip) {
+                    statusChip.textContent = 'Terpasang (PWA)';
+                    statusChip.className = 'px-2.5 py-1 rounded-full bg-[#ECFDF5] text-[#059669] text-[11px] font-extrabold shrink-0';
+                }
+                if (settingsBtn && settingsBtnLbl) {
+                    settingsBtn.disabled = true;
+                    settingsBtn.className = 'w-full h-12 rounded-xl bg-[#F8FAFC] text-[#059669] border border-[#BBF7D0] text-[14px] font-bold flex items-center justify-center gap-2 cursor-default';
+                    settingsBtnLbl.textContent = 'Aplikasi Sudah Terpasang';
+                }
+                return;
+            }
+
+            if (isIosDevice() && iosGuide) {
+                iosGuide.classList.remove('hidden');
+            }
+
+            const dismissed = localStorage.getItem(PWA_BANNER_DISMISSED_KEY) === '1';
+            const canPrompt = Boolean(deferredInstallPrompt);
+
+            if (canPrompt) {
+                headerInstallBtn?.classList.remove('hidden');
+                settingsDot?.classList.remove('hidden');
+                if (!dismissed) banner?.classList.remove('hidden');
+            } else if (isIosDevice() && !dismissed) {
+                const sub = document.getElementById('pwa-install-subtitle');
+                if (sub) sub.textContent = 'Ketuk Bagikan (Share) di Safari lalu pilih Tambahkan ke Layar Utama.';
+                banner?.classList.remove('hidden');
+            }
+        }
+
+        function dismissInstallBanner() {
+            try {
+                localStorage.setItem(PWA_BANNER_DISMISSED_KEY, '1');
+            } catch (e) {}
+            document.getElementById('pwa-install-banner')?.classList.add('hidden');
+        }
+
+        async function triggerPwaInstall() {
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                const choice = await deferredInstallPrompt.userChoice;
+                if (choice && choice.outcome === 'accepted') {
+                    showToast('Aplikasi Arsip MUK sedang dipasang...', 'success');
+                    document.getElementById('pwa-install-banner')?.classList.add('hidden');
+                    document.getElementById('header-install-btn')?.classList.add('hidden');
+                }
+                deferredInstallPrompt = null;
+                return;
+            }
+
+            if (isIosDevice()) {
+                switchTab('settings');
+                showToast('Ikuti panduan pasang Safari di halaman Pengaturan.', 'info');
+                return;
+            }
+
+            showToast('Gunakan menu browser (⋮) lalu pilih "Install app / Tambahkan ke layar utama".', 'info');
+        }
+
+        function registerPwaServiceWorker() {
+            const swStatusEl = document.getElementById('sw-status-text');
+            if (!('serviceWorker' in navigator)) {
+                if (swStatusEl) {
+                    swStatusEl.textContent = 'Tidak didukung browser';
+                    swStatusEl.className = 'font-bold text-[#64748B]';
+                }
+                return;
+            }
+
+            navigator.serviceWorker.register('./sw.js')
+                .then((reg) => {
+                    if (swStatusEl) {
+                        swStatusEl.textContent = 'Aktif (Siap Offline)';
+                        swStatusEl.className = 'font-bold text-[#059669]';
+                    }
+
+                    if (reg.waiting) {
+                        waitingServiceWorker = reg.waiting;
+                        document.getElementById('pwa-update-banner')?.classList.remove('hidden');
+                    }
+
+                    reg.addEventListener('updatefound', () => {
+                        const newWorker = reg.installing;
+                        if (!newWorker) return;
+                        newWorker.addEventListener('statechange', () => {
+                            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                                waitingServiceWorker = newWorker;
+                                document.getElementById('pwa-update-banner')?.classList.remove('hidden');
+                            }
+                        });
+                    });
+                })
+                .catch(() => {
+                    if (swStatusEl) {
+                        swStatusEl.textContent = 'Mode standar';
+                        swStatusEl.className = 'font-bold text-[#475569]';
+                    }
+                });
+
+            let refreshing = false;
+            navigator.serviceWorker.addEventListener('controllerchange', () => {
+                if (refreshing) return;
+                refreshing = true;
+                window.location.reload();
+            });
+        }
+
+        function applyPwaUpdate() {
+            if (waitingServiceWorker) {
+                waitingServiceWorker.postMessage({ type: 'SKIP_WAITING' });
+            } else {
+                window.location.reload();
+            }
+        }
+
+        function updateConnectionUI() {
+            const online = navigator.onLine;
+            const pending = hasPendingLocalChanges();
+            const dot = document.getElementById('connection-dot');
+            const netText = document.getElementById('network-status-text');
+            const banner = document.getElementById('offline-status-banner');
+            const bannerText = document.getElementById('offline-banner-text');
+            const bannerRetry = document.getElementById('offline-banner-retry');
+
+            if (dot) {
+                dot.className = online
+                    ? 'w-2 h-2 rounded-full bg-[#059669] shrink-0'
+                    : 'w-2 h-2 rounded-full bg-[#D97706] shrink-0';
+            }
+            if (netText) {
+                netText.textContent = online ? 'Online' : 'Offline';
+                netText.className = online ? 'font-bold text-[#059669]' : 'font-bold text-[#D97706]';
+            }
+
+            if (!online) {
+                banner?.classList.remove('hidden');
+                if (bannerText) bannerText.textContent = 'Mode offline — perubahan disimpan lokal di perangkat';
+                bannerRetry?.classList.add('hidden');
+            } else if (pending) {
+                banner?.classList.remove('hidden');
+                if (bannerText) bannerText.textContent = 'Ada perubahan lokal yang belum terkirim ke server';
+                bannerRetry?.classList.remove('hidden');
+            } else {
+                banner?.classList.add('hidden');
+            }
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            updatePwaInstallUI();
+        });
+
+        window.addEventListener('appinstalled', () => {
+            deferredInstallPrompt = null;
+            updatePwaInstallUI();
+            showToast('Aplikasi Arsip Berkas MUK berhasil dipasang!', 'success');
+        });
+
+        /* =====================================================================
+           UTILITAS DATA, PERSENTASE KELENGKAPAN & TANGGAL
+        ===================================================================== */
         function getCurrentYearMonth() {
             const now = new Date();
             return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
@@ -597,10 +947,17 @@
             return `MUK-${cleanDate}-${seq}`;
         }
 
+        function getKelengkapanMetrics(kelengkapan) {
+            const k = kelengkapan || {};
+            const checkedCount = (k.ktp ? 1 : 0) + (k.foto ? 1 : 0) + (k.sk ? 1 : 0) + (k.serlok ? 1 : 0);
+            const pct = checkedCount * 25;
+            return { checkedCount, total: 4, pct };
+        }
+
         function computeDerivedFields(raw) {
-            const hk = parseInt(raw.housekeeper, 10) || 0;
-            const ct = parseInt(raw.caretaker, 10) || 0;
-            const bs = parseInt(raw.babysitter, 10) || 0;
+            const hk = Math.max(0, parseInt(raw.housekeeper, 10) || 0);
+            const ct = Math.max(0, parseInt(raw.caretaker, 10) || 0);
+            const bs = Math.max(0, parseInt(raw.babysitter, 10) || 0);
             const kel = {
                 ktp: Boolean(raw.kelengkapan?.ktp),
                 foto: Boolean(raw.kelengkapan?.foto),
@@ -644,9 +1001,24 @@
             } catch (e) {}
             const statusEl = document.getElementById('offline-queue-status');
             if (statusEl) {
-                statusEl.textContent = flag ? 'Menunggu koneksi internet' : 'Terkirim semua';
+                statusEl.textContent = flag ? 'Menunggu sinkronisasi ke server' : 'Terkirim semua';
                 statusEl.className = flag ? 'font-bold text-[#D97706]' : 'font-bold text-[#059669]';
             }
+            updateConnectionUI();
+        }
+
+        function getLastPushTimestamp() {
+            try {
+                return Number(localStorage.getItem(MUK_LAST_PUSH_AT_KEY)) || 0;
+            } catch (e) {
+                return 0;
+            }
+        }
+
+        function setLastPushTimestamp(ts) {
+            try {
+                localStorage.setItem(MUK_LAST_PUSH_AT_KEY, String(ts || 0));
+            } catch (e) {}
         }
 
         function saveLocalOnly() {
@@ -766,12 +1138,40 @@
 
         function buildRecordsSignature(list) {
             return (list || [])
-                .map((r) => `${r.id_berkas}|${r.status_arsip}|${r.total_asesi}|${r.tgl_datang}|${r.tgl_arsip}|${r.catatan_kurang}`)
+                .map((r) => {
+                    const kel = r.kelengkapan || {};
+                    const kelFlags = `${kel.ktp ? 1 : 0}${kel.foto ? 1 : 0}${kel.sk ? 1 : 0}${kel.serlok ? 1 : 0}`;
+                    return [
+                        r.id_berkas || '',
+                        r.no_urut || 0,
+                        r.tanggal_uji || '',
+                        r.tuk || '',
+                        r.asesor || '',
+                        r.housekeeper || 0,
+                        r.caretaker || 0,
+                        r.babysitter || 0,
+                        r.total_asesi || 0,
+                        kelFlags,
+                        r.status_arsip || '',
+                        r.tgl_datang || '',
+                        r.tgl_arsip || '',
+                        r.catatan_kurang || '',
+                        r.penanggung_jawab || ''
+                    ].join('|');
+                })
                 .sort()
                 .join(';;');
         }
 
         async function pullFromGoogleAppsScript(mode = 'silent') {
+            if (hasPendingLocalChanges()) return;
+
+            const elapsedSincePush = Date.now() - getLastPushTimestamp();
+            if (elapsedSincePush < PUSH_SETTLE_DELAY_MS) {
+                await new Promise((resolve) => setTimeout(resolve, PUSH_SETTLE_DELAY_MS - elapsedSincePush));
+            }
+            if (hasPendingLocalChanges()) return;
+
             try {
                 let data = null;
                 try {
@@ -781,6 +1181,11 @@
                 } catch (e) {
                     data = await fetchMukJsonp(LOCKED_MUK_GAS_URL);
                 }
+
+                if (hasPendingLocalChanges()) return;
+                // Pastikan tidak ada push baru yang terjadi selama request GET berjalan
+                if (Date.now() - getLastPushTimestamp() < PUSH_SETTLE_DELAY_MS) return;
+
                 if (data && data.ok && Array.isArray(data.records)) {
                     const prevIds = new Set(appState.records.map((r) => r.id_berkas));
                     const prevSig = buildRecordsSignature(appState.records);
@@ -805,7 +1210,7 @@
                         if (newBerkasCount > 0) {
                             showToast(`${newBerkasCount} berkas MUK baru masuk.`, 'info');
                         } else {
-                            showToast('Status berkas MUK diperbarui.', 'info');
+                            showToast('Data berkas MUK diperbarui.', 'info');
                         }
                     }
                 }
@@ -821,6 +1226,8 @@
                 setPendingLocalChanges(true);
                 return false;
             }
+            const lbl = document.getElementById('sync-status-label');
+            if (lbl) lbl.textContent = 'Menyimpan ke Google Sheet...';
             try {
                 await fetch(LOCKED_MUK_GAS_URL, {
                     method: 'POST',
@@ -829,9 +1236,12 @@
                     body: JSON.stringify({ updatedAt: Date.now(), records: appState.records })
                 });
                 setPendingLocalChanges(false);
+                setLastPushTimestamp(Date.now());
+                if (lbl) lbl.textContent = `Tersimpan ${new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}`;
                 return true;
             } catch (e) {
                 setPendingLocalChanges(true);
+                if (lbl) lbl.textContent = 'Tertunda - Menunggu jaringan';
                 return false;
             }
         }
@@ -864,7 +1274,7 @@
                     const schDate = String(sch.date || '').trim();
                     const schTuk = String(sch.tuk || '').trim();
                     const exists = appState.records.some(
-                        (r) => r.tanggal_uji === schDate && r.tuk.toLowerCase() === schTuk.toLowerCase()
+                        (r) => r.tanggal_uji === schDate && (r.tuk || '').toLowerCase() === schTuk.toLowerCase()
                     );
                     if (!exists && schTuk) {
                         let hk = 0, ct = 0, bs = 0;
@@ -931,6 +1341,7 @@
             } finally {
                 if (icon) icon.classList.remove('fa-spin');
                 isSyncInProgress = false;
+                updateConnectionUI();
             }
         }
 
@@ -953,12 +1364,15 @@
             });
 
             window.addEventListener('online', () => {
+                updateConnectionUI();
+                showToast('Koneksi internet kembali terhubung.', 'success');
                 if (!isFormModalOpen()) {
                     syncStorageNow(false);
                 }
             });
 
             window.addEventListener('offline', () => {
+                updateConnectionUI();
                 const lbl = document.getElementById('sync-status-label');
                 if (lbl) lbl.textContent = 'Offline - Perubahan tersimpan lokal';
             });
@@ -980,13 +1394,14 @@
         }
 
         function switchTab(tab) {
+            triggerHaptic(8);
             ['register', 'rekap', 'settings'].forEach((t) => {
                 document.getElementById('panel-' + t)?.classList.toggle('hidden', t !== tab);
                 const btn = document.getElementById('mnav-' + t);
                 if (btn) {
                     btn.className = t === tab
-                        ? 'tap-scale flex flex-col items-center justify-center py-1.5 rounded-xl text-[#E11D48] font-bold text-[13px] cursor-pointer'
-                        : 'tap-scale flex flex-col items-center justify-center py-1.5 rounded-xl text-[#475569] font-medium text-[13px] cursor-pointer';
+                        ? 'tap-scale relative flex flex-col items-center justify-center py-1.5 rounded-xl text-[#E11D48] font-bold text-[13px] cursor-pointer'
+                        : 'tap-scale relative flex flex-col items-center justify-center py-1.5 rounded-xl text-[#475569] font-medium text-[13px] cursor-pointer';
                 }
             });
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -995,6 +1410,10 @@
                 const rekapPicker = document.getElementById('rekap-month-picker');
                 if (rekapPicker && filterYm) rekapPicker.value = filterYm;
                 renderMonthlyRecap();
+                requestAnimationFrame(() => {
+                    statusDonutChart?.resize();
+                    skemaBarChart?.resize();
+                });
             }
         }
 
@@ -1002,7 +1421,7 @@
             document.querySelectorAll('.status-seg-btn').forEach((btn) => {
                 const isSelected = btn.getAttribute('data-status') === activeStatusFilter;
                 if (isSelected) {
-                    btn.className = 'status-seg-btn flex-1 min-w-[68px] py-2 px-2.5 rounded-lg text-[13px] font-bold bg-[#FFFFFF] text-[#0F172A] shadow-2xs cursor-pointer';
+                    btn.className = 'status-seg-btn flex-1 min-w-[68px] py-2 px-2.5 rounded-lg text-[13px] font-bold bg-[#FFFFFF] text-[#0F172A] shadow-sm cursor-pointer';
                 } else {
                     btn.className = 'status-seg-btn flex-1 min-w-[68px] py-2 px-2.5 rounded-lg text-[13px] font-semibold text-[#475569] cursor-pointer';
                 }
@@ -1010,6 +1429,7 @@
         }
 
         function setStatusFilter(st) {
+            triggerHaptic(8);
             activeStatusFilter = st;
             document.getElementById('filter-status').value = st;
             updateSegmentedControlUI();
@@ -1089,10 +1509,59 @@
         }
 
         function getStatusTextDisplay(status) {
-            if (status === 'Sudah Terarsip') return `<span class="text-[13px] font-extrabold text-[#059669] shrink-0">Sudah terarsip</span>`;
-            if (status === 'Siap Diarsipkan') return `<span class="text-[13px] font-extrabold text-[#D97706] shrink-0">Siap arsip</span>`;
-            if (status === 'Berkas Kurang') return `<span class="text-[13px] font-extrabold text-[#E11D48] shrink-0">Berkas kurang</span>`;
-            return `<span class="text-[13px] font-bold text-[#475569] shrink-0">Belum datang</span>`;
+            if (status === 'Sudah Terarsip') return `<span class="px-2.5 py-1 rounded-full bg-[#ECFDF5] text-[12px] font-extrabold text-[#059669] shrink-0">Sudah terarsip</span>`;
+            if (status === 'Siap Diarsipkan') return `<span class="px-2.5 py-1 rounded-full bg-[#FFFBEB] text-[12px] font-extrabold text-[#D97706] shrink-0">Siap arsip</span>`;
+            if (status === 'Berkas Kurang') return `<span class="px-2.5 py-1 rounded-full bg-[#FFF1F2] text-[12px] font-extrabold text-[#E11D48] shrink-0">Berkas kurang</span>`;
+            return `<span class="px-2.5 py-1 rounded-full bg-[#F1F5F9] text-[12px] font-bold text-[#475569] shrink-0">Belum datang</span>`;
+        }
+
+        function getProgressBarColorClass(pct) {
+            if (pct >= 100) return 'bg-[#059669]';
+            if (pct >= 50) return 'bg-[#D97706]';
+            return 'bg-[#E11D48]';
+        }
+
+        function getProgressBadgeClass(pct) {
+            if (pct >= 100) return 'bg-[#ECFDF5] text-[#059669]';
+            if (pct >= 50) return 'bg-[#FFFBEB] text-[#D97706]';
+            return 'bg-[#FFF1F2] text-[#E11D48]';
+        }
+
+        /* =====================================================================
+           QUICK TOGGLE KELENGKAPAN LANGSUNG DARI KARTU BERANDA (1 KETUKAN + AUTO-SAVE)
+        ===================================================================== */
+        async function toggleCardChecklistItem(idBerkas, itemKey) {
+            const idx = appState.records.findIndex((r) => r.id_berkas === idBerkas);
+            if (idx < 0) return;
+
+            triggerHaptic(14);
+            const cur = appState.records[idx];
+            const prevKel = cur.kelengkapan || { ktp: false, foto: false, sk: false, serlok: false };
+            const nextVal = !Boolean(prevKel[itemKey]);
+            const nextKel = { ...prevKel, [itemKey]: nextVal };
+            const today = getIsoOffsetDate(0);
+
+            // Jika user mulai mencentang item saat tgl_datang masih kosong, otomatis isi tgl_datang = hari ini
+            const nextTglDatang = nextVal && !cur.tgl_datang ? today : cur.tgl_datang;
+            // Jika salah satu item dibatalkan saat status sebelumnya Sudah Terarsip, buka kembali tgl_arsip agar status akurat
+            const allFourComplete = nextKel.ktp && nextKel.foto && nextKel.sk && nextKel.serlok;
+            const nextTglArsip = !allFourComplete ? '' : cur.tgl_arsip;
+
+            const updated = computeDerivedFields({
+                ...cur,
+                kelengkapan: nextKel,
+                tgl_datang: nextTglDatang,
+                tgl_arsip: nextTglArsip
+            });
+
+            appState.records[idx] = updated;
+            renderAllViews();
+
+            const itemLabels = { ktp: 'KTP', foto: 'Foto', sk: 'SK', serlok: 'Serlok' };
+            const { pct } = getKelengkapanMetrics(updated.kelengkapan);
+            showToast(`${itemLabels[itemKey]} ${nextVal ? 'lengkap' : 'belum lengkap'} · Kelengkapan ${pct}%`, nextVal ? 'success' : 'info');
+
+            await persistData();
         }
 
         function renderMobileList() {
@@ -1134,15 +1603,25 @@
 
             box.innerHTML = filtered.map((r) => {
                 const kel = r.kelengkapan || {};
-                const checklistLine = [
-                    { l: 'KTP', ok: kel.ktp },
-                    { l: 'Foto', ok: kel.foto },
-                    { l: 'SK', ok: kel.sk },
-                    { l: 'Serlok', ok: kel.serlok }
+                const { checkedCount, pct } = getKelengkapanMetrics(kel);
+                const barColor = getProgressBarColorClass(pct);
+                const badgeColor = getProgressBadgeClass(pct);
+
+                const checklistButtons = [
+                    { key: 'ktp', label: 'KTP', ok: Boolean(kel.ktp) },
+                    { key: 'foto', label: 'Foto', ok: Boolean(kel.foto) },
+                    { key: 'sk', label: 'SK', ok: Boolean(kel.sk) },
+                    { key: 'serlok', label: 'Serlok', ok: Boolean(kel.serlok) }
                 ].map((it) => it.ok
-                    ? `<span class="text-[13px] font-bold text-[#059669]"><i class="fa-solid fa-check mr-1"></i>${it.l}</span>`
-                    : `<span class="text-[13px] font-medium text-[#64748B]"><i class="fa-solid fa-xmark mr-1 text-[#E11D48]"></i>${it.l}</span>`
-                ).join('<span class="text-[#CBD5E1] mx-1">·</span>');
+                    ? `<button type="button" onclick="toggleCardChecklistItem('${escapeHtml(r.id_berkas)}', '${it.key}')" aria-pressed="true" class="tap-scale py-2 px-2 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] text-[#059669] text-[12px] font-extrabold flex items-center justify-center gap-1 cursor-pointer">
+                           <i class="fa-solid fa-circle-check text-xs"></i>
+                           <span>${it.label}</span>
+                       </button>`
+                    : `<button type="button" onclick="toggleCardChecklistItem('${escapeHtml(r.id_berkas)}', '${it.key}')" aria-pressed="false" class="tap-scale py-2 px-2 rounded-xl bg-[#F8FAFC] border border-[#CBD5E1] text-[#64748B] text-[12px] font-bold flex items-center justify-center gap-1 cursor-pointer">
+                           <i class="fa-regular fa-circle text-xs text-[#94A3B8]"></i>
+                           <span>${it.label}</span>
+                       </button>`
+                ).join('');
 
                 const hkVal = Number(r.housekeeper) || 0;
                 const ctVal = Number(r.caretaker) || 0;
@@ -1182,8 +1661,18 @@
                             </div>
                         </div>
 
-                        <div class="flex flex-wrap items-center">
-                            ${checklistLine}
+                        <!-- Indikator Persentase & Chip Interaktif Kelengkapan 4 Item Wajib -->
+                        <div class="space-y-2 pt-0.5">
+                            <div class="flex items-center justify-between text-[12px]">
+                                <span class="font-semibold text-[#475569]">Kelengkapan berkas (ketuk untuk ubah)</span>
+                                <span class="px-2 py-0.5 rounded-full font-extrabold tabular-nums ${badgeColor}">${pct}% (${checkedCount}/4)</span>
+                            </div>
+                            <div class="w-full h-2 bg-[#E2E8F0] rounded-full overflow-hidden">
+                                <div class="progress-fill h-full rounded-full ${barColor}" style="width: ${pct}%"></div>
+                            </div>
+                            <div class="grid grid-cols-4 gap-1.5 pt-0.5">
+                                ${checklistButtons}
+                            </div>
                         </div>
 
                         ${r.catatan_kurang ? `<div class="pl-3 border-l-2 border-[#D97706] text-[13px] font-semibold text-[#92400E]">${escapeHtml(r.catatan_kurang)}</div>` : ''}
@@ -1213,6 +1702,7 @@
                 if (statusDonutChart) {
                     statusDonutChart.data.datasets[0].data = chartValues;
                     statusDonutChart.data.datasets[0].backgroundColor = chartColors;
+                    statusDonutChart.options.plugins.tooltip.enabled = hasData;
                     statusDonutChart.update();
                 } else {
                     statusDonutChart = new Chart(statusCanvas, {
@@ -1354,31 +1844,107 @@
             }
         }
 
+        function onFormChecklistToggle() {
+            triggerHaptic(10);
+            const anyChecked =
+                document.getElementById('chk-ktp')?.checked ||
+                document.getElementById('chk-foto')?.checked ||
+                document.getElementById('chk-sk')?.checked ||
+                document.getElementById('chk-serlok')?.checked;
+            const tglDatangEl = document.getElementById('field-tgl-datang');
+            if (anyChecked && tglDatangEl && !tglDatangEl.value) {
+                tglDatangEl.value = getIsoOffsetDate(0);
+            }
+            updateFormLivePreview();
+        }
+
         function checkAllRequiredItems() {
+            triggerHaptic(10);
             ['chk-ktp', 'chk-foto', 'chk-sk', 'chk-serlok'].forEach((id) => {
                 const el = document.getElementById(id);
                 if (el) el.checked = true;
             });
+            const tglDatangEl = document.getElementById('field-tgl-datang');
+            if (tglDatangEl && !tglDatangEl.value) {
+                tglDatangEl.value = getIsoOffsetDate(0);
+            }
             updateFormLivePreview();
         }
 
+        function setArchiveTodayInForm() {
+            triggerHaptic(10);
+            const today = getIsoOffsetDate(0);
+            const tglDatangEl = document.getElementById('field-tgl-datang');
+            const tglArsipEl = document.getElementById('field-tgl-arsip');
+            if (tglDatangEl && !tglDatangEl.value) tglDatangEl.value = today;
+            if (tglArsipEl) tglArsipEl.value = today;
+            checkAllRequiredItems();
+        }
+
+        function normalizeNumberInput(el) {
+            if (!el) return;
+            const parsed = Math.max(0, parseInt(el.value, 10) || 0);
+            el.value = parsed;
+            updateFormLivePreview();
+        }
+
+        function updateFormChecklistStyling() {
+            const items = [
+                { chkId: 'chk-ktp', lblId: 'lbl-chk-ktp' },
+                { chkId: 'chk-foto', lblId: 'lbl-chk-foto' },
+                { chkId: 'chk-sk', lblId: 'lbl-chk-sk' },
+                { chkId: 'chk-serlok', lblId: 'lbl-chk-serlok' }
+            ];
+            items.forEach(({ chkId, lblId }) => {
+                const checked = Boolean(document.getElementById(chkId)?.checked);
+                const lbl = document.getElementById(lblId);
+                if (!lbl) return;
+                lbl.className = checked
+                    ? 'tap-scale flex items-center justify-between bg-[#ECFDF5] border border-[#059669] rounded-xl px-3.5 py-2.5 text-[14px] font-bold text-[#065F46] cursor-pointer'
+                    : 'tap-scale flex items-center justify-between bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl px-3.5 py-2.5 text-[14px] font-bold text-[#0F172A] cursor-pointer';
+            });
+        }
+
         function updateFormLivePreview() {
-            const hk = parseInt(document.getElementById('field-hk')?.value, 10) || 0;
-            const ct = parseInt(document.getElementById('field-ct')?.value, 10) || 0;
-            const bs = parseInt(document.getElementById('field-bs')?.value, 10) || 0;
+            const hk = Math.max(0, parseInt(document.getElementById('field-hk')?.value, 10) || 0);
+            const ct = Math.max(0, parseInt(document.getElementById('field-ct')?.value, 10) || 0);
+            const bs = Math.max(0, parseInt(document.getElementById('field-bs')?.value, 10) || 0);
             document.getElementById('preview-total-asesi').textContent = hk + ct + bs;
 
+            const kel = {
+                ktp: document.getElementById('chk-ktp')?.checked,
+                foto: document.getElementById('chk-foto')?.checked,
+                sk: document.getElementById('chk-sk')?.checked,
+                serlok: document.getElementById('chk-serlok')?.checked
+            };
+
+            const { checkedCount, pct } = getKelengkapanMetrics(kel);
+            const pctBadge = document.getElementById('form-kel-pct-badge');
+            const progressBar = document.getElementById('form-kel-progress-bar');
+            if (pctBadge) {
+                pctBadge.textContent = `${pct}% (${checkedCount}/4)`;
+                pctBadge.className = `px-2 py-0.5 rounded-full text-[12px] font-extrabold tabular-nums ${getProgressBadgeClass(pct)}`;
+            }
+            if (progressBar) {
+                progressBar.style.width = `${pct}%`;
+                progressBar.className = `progress-fill h-full rounded-full ${getProgressBarColorClass(pct)}`;
+            }
+
+            updateFormChecklistStyling();
+
             const d = computeDerivedFields({
-                kelengkapan: {
-                    ktp: document.getElementById('chk-ktp')?.checked,
-                    foto: document.getElementById('chk-foto')?.checked,
-                    sk: document.getElementById('chk-sk')?.checked,
-                    serlok: document.getElementById('chk-serlok')?.checked
-                },
+                kelengkapan: kel,
                 tgl_datang: document.getElementById('field-tgl-datang')?.value || '',
                 tgl_arsip: document.getElementById('field-tgl-arsip')?.value || ''
             });
-            document.getElementById('preview-status-badge').textContent = d.status_arsip;
+            const statusBadge = document.getElementById('preview-status-badge');
+            if (statusBadge) {
+                statusBadge.textContent = d.status_arsip;
+                if (d.status_arsip === 'Sudah Terarsip') statusBadge.className = 'font-extrabold text-[#059669]';
+                else if (d.status_arsip === 'Siap Diarsipkan') statusBadge.className = 'font-extrabold text-[#D97706]';
+                else if (d.status_arsip === 'Berkas Kurang') statusBadge.className = 'font-extrabold text-[#E11D48]';
+                else statusBadge.className = 'font-extrabold text-[#475569]';
+            }
         }
 
         function resetDeleteButtonState() {
@@ -1392,6 +1958,7 @@
         }
 
         function openFormModal(editId = '') {
+            triggerHaptic(10);
             const title = document.getElementById('form-modal-title');
             const origEl = document.getElementById('edit-record-original-id');
             const deleteBtn = document.getElementById('btn-delete-berkas');
@@ -1399,7 +1966,10 @@
 
             if (editId) {
                 const r = appState.records.find((x) => x.id_berkas === editId);
-                if (!r) return;
+                if (!r) {
+                    showToast('Data berkas tidak ditemukan atau sudah diperbarui.', 'info');
+                    return;
+                }
                 title.textContent = `Edit ${r.id_berkas}`;
                 origEl.value = r.id_berkas;
                 deleteBtn?.classList.remove('hidden');
@@ -1453,6 +2023,7 @@
             if (!origId) return;
 
             if (!deleteConfirmArmed) {
+                triggerHaptic(18);
                 deleteConfirmArmed = true;
                 const lbl = document.getElementById('btn-delete-berkas-label');
                 if (lbl) lbl.textContent = 'Ketuk sekali lagi untuk hapus permanen';
@@ -1460,6 +2031,7 @@
                 return;
             }
 
+            triggerHaptic(25);
             resetDeleteButtonState();
             appState.records = appState.records.filter((r) => r.id_berkas !== origId);
             await persistData();
@@ -1470,6 +2042,7 @@
 
         async function saveBerkasForm(e) {
             e.preventDefault();
+            triggerHaptic(15);
             const origId = document.getElementById('edit-record-original-id')?.value || '';
             const existing = appState.records.find((r) => r.id_berkas === origId);
             const nextNo = existing ? existing.no_urut : appState.records.reduce((m, x) => Math.max(m, Number(x.no_urut) || 0), 0) + 1;
@@ -1510,6 +2083,7 @@
         }
 
         async function quickMarkArchived(idBerkas) {
+            triggerHaptic(15);
             const idx = appState.records.findIndex((r) => r.id_berkas === idBerkas);
             if (idx < 0) return;
             const today = getIsoOffsetDate(0);
@@ -1533,8 +2107,9 @@
                 const idFound = match[0].toUpperCase();
                 e.target.value = idFound;
                 renderMobileList();
-                const rec = appState.records.find((r) => r.id_berkas.toUpperCase() === idFound);
+                const rec = appState.records.find((r) => (r.id_berkas || '').toUpperCase() === idFound);
                 if (rec) openFormModal(rec.id_berkas);
+                else showToast(`Berkas ${idFound} tidak ditemukan.`, 'info');
             }
         }
 
@@ -1544,6 +2119,20 @@
             renderMonthlyRecap();
         }
 
+        function handleUrlShortcuts() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const action = params.get('action');
+                const tab = params.get('tab');
+                if (tab === 'rekap' || tab === 'settings') {
+                    switchTab(tab);
+                }
+                if (action === 'new') {
+                    openFormModal();
+                }
+            } catch (e) {}
+        }
+
         window.addEventListener('DOMContentLoaded', async () => {
             const currentYm = getCurrentYearMonth();
             const filterMonthEl = document.getElementById('filter-month');
@@ -1551,8 +2140,12 @@
             if (filterMonthEl && !filterMonthEl.value) filterMonthEl.value = currentYm;
             if (rekapMonthEl && !rekapMonthEl.value) rekapMonthEl.value = currentYm;
 
+            registerPwaServiceWorker();
+            updatePwaInstallUI();
             loadAppData();
+            updateConnectionUI();
             renderAllViews();
+            handleUrlShortcuts();
             startBackgroundAutoSync();
             await syncStorageNow(false);
         });
