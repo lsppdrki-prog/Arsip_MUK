@@ -1,4 +1,4 @@
-const CACHE_NAME = 'arsip-muk-pwa-v2';
+const CACHE_NAME = 'arsip-muk-pwa-v9';
 const PRECACHE_URLS = [
   './',
   './index.html',

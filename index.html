@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#E11D48">
+    <meta name="theme-color" content="#6D28D9">
     <meta name="description" content="Aplikasi monitoring kelengkapan, distribusi, dan pengarsipan berkas MUK LSP.">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -117,6 +117,15 @@
             from { opacity: 0; transform: translateY(10px); }
             to { opacity: 1; transform: translateY(0); }
         }
+        .app-bottom-nav button {
+            outline: none !important;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .app-bottom-nav button:focus,
+        .app-bottom-nav button:focus-visible {
+            outline: none !important;
+            box-shadow: none;
+        }
         .animate-banner {
             animation: slideUpBanner 220ms cubic-bezier(0.22, 1, 0.36, 1);
         }
@@ -179,29 +188,45 @@
                 </div>
             </div>
 
-            <!-- Search Input & Tombol Filter -->
-            <div class="flex items-center gap-2">
-                <div class="relative flex-1">
-                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-[#64748B] text-sm"></i>
-                    <input type="text" id="filter-search" oninput="renderMobileList()" onkeydown="handleScanEnterKey(event)" placeholder="Ketik nama PIC, TUK, asesor, atau ID..." class="w-full h-11 bg-[#F3F2F8] border border-[#E4E2F0] rounded-2xl pl-10 pr-10 text-[14px] font-medium text-[#0F172A] placeholder:text-[#64748B] focus:outline-none focus:border-[#6D28D9] focus:bg-[#FFFFFF]">
-                    <button type="button" onclick="clearSearchInput()" id="btn-clear-search" aria-label="Hapus pencarian" class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full text-[#64748B] hover:text-[#0F172A] flex items-center justify-center cursor-pointer">
-                        <i class="fa-solid fa-circle-xmark text-sm"></i>
+            <div id="header-berkas-controls" class="space-y-3">
+                <!-- Search Input & Tombol Filter -->
+                <div class="flex items-center gap-2">
+                    <div class="relative flex-1">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-[#64748B] text-sm"></i>
+                        <input type="text" id="filter-search" oninput="renderMobileList()" onkeydown="handleScanEnterKey(event)" placeholder="Ketik nama PIC, TUK, asesor, atau ID..." class="w-full h-11 bg-[#F3F2F8] border border-[#E4E2F0] rounded-2xl pl-10 pr-10 text-[14px] font-medium text-[#0F172A] placeholder:text-[#64748B] focus:outline-none focus:border-[#6D28D9] focus:bg-[#FFFFFF]">
+                        <button type="button" onclick="clearSearchInput()" id="btn-clear-search" aria-label="Hapus pencarian" class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full text-[#64748B] hover:text-[#0F172A] flex items-center justify-center cursor-pointer">
+                            <i class="fa-solid fa-circle-xmark text-sm"></i>
+                        </button>
+                    </div>
+                    <button type="button" onclick="resetFilters()" title="Atur ulang filter" class="tap-scale w-11 h-11 rounded-2xl bg-[#6D28D9] hover:bg-[#5B21B6] text-[#FFFFFF] flex items-center justify-center shrink-0 shadow-xs cursor-pointer">
+                        <i class="fa-solid fa-sliders text-sm"></i>
                     </button>
                 </div>
-                <button type="button" onclick="resetFilters()" title="Reset Filter" class="tap-scale w-11 h-11 rounded-2xl bg-[#6D28D9] hover:bg-[#5B21B6] text-[#FFFFFF] flex items-center justify-center shrink-0 shadow-xs cursor-pointer">
-                    <i class="fa-solid fa-sliders text-sm"></i>
-                </button>
-            </div>
 
-            <!-- Baris Pilih Bulan & Atur Ulang -->
-            <div class="flex items-center justify-between gap-2">
-                <div class="relative inline-flex items-center">
-                    <input type="month" id="filter-month" onchange="onFilterMonthChange()" aria-label="Filter Bulan" class="h-9 min-w-[168px] bg-[#FFFFFF] border border-[#E4E2F0] rounded-xl px-3 text-[13px] font-bold text-[#0F172A] tabular-nums focus:outline-none focus:border-[#6D28D9]">
+                <!-- Baris Pilih Bulan, Tanggal & Atur Ulang -->
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <div class="relative inline-flex items-center gap-2 h-9 min-w-[152px] bg-[#FFFFFF] border border-[#E4E2F0] rounded-xl px-3 text-[13px] font-bold text-[#0F172A] shadow-2xs">
+                            <i class="fa-regular fa-calendar text-[#6D28D9] text-xs shrink-0"></i>
+                            <span id="filter-month-display" class="flex-1 truncate">Desember 2026</span>
+                            <i class="fa-solid fa-chevron-down text-[10px] text-[#64748B] shrink-0"></i>
+                            <input type="month" id="filter-month" onchange="onFilterMonthChange()" aria-label="Filter Bulan" class="opacity-0 absolute inset-0 w-full h-full cursor-pointer">
+                        </div>
+                        <div class="relative inline-flex items-center gap-1.5 h-9 bg-[#FFFFFF] border border-[#E4E2F0] rounded-xl px-2.5 text-[13px] font-bold text-[#0F172A] shadow-2xs">
+                            <i class="fa-regular fa-calendar-check text-[#6D28D9] text-xs shrink-0"></i>
+                            <span id="filter-date-display" class="truncate">Semua tgl</span>
+                            <i class="fa-solid fa-chevron-down text-[10px] text-[#64748B] shrink-0"></i>
+                            <input type="date" id="filter-date" onchange="onFilterDateChange()" aria-label="Filter Tanggal Uji" class="opacity-0 absolute inset-0 w-full h-full cursor-pointer">
+                        </div>
+                        <button type="button" id="btn-clear-date" onclick="clearFilterDate()" aria-label="Hapus filter tanggal" title="Hapus filter tanggal" class="hidden tap-scale w-8 h-9 rounded-xl bg-[#EDE9FE] text-[#6D28D9] hover:bg-[#DDD6FE] flex items-center justify-center cursor-pointer">
+                            <i class="fa-solid fa-xmark text-xs"></i>
+                        </button>
+                    </div>
+                    <button type="button" onclick="resetFilters()" class="tap-scale inline-flex items-center gap-1.5 text-[13px] font-bold text-[#6D28D9] py-1 px-2 rounded-lg hover:bg-[#EDE9FE] cursor-pointer">
+                        <i class="fa-solid fa-rotate-left text-xs"></i>
+                        <span>Atur ulang</span>
+                    </button>
                 </div>
-                <button type="button" onclick="resetFilters()" class="tap-scale inline-flex items-center gap-1.5 text-[13px] font-bold text-[#6D28D9] py-1 px-2.5 rounded-lg hover:bg-[#EDE9FE] cursor-pointer">
-                    <i class="fa-solid fa-rotate-left text-xs"></i>
-                    <span>Atur ulang</span>
-                </button>
             </div>
         </div>
     </header>
@@ -214,7 +239,7 @@
         <!-- BANNER INSTALL PWA (BISA DITUTUP, MUNCUL DI BERANDA JIKA BELUM TERPASANG) -->
         <div id="pwa-install-banner" class="hidden animate-banner bg-[#FFFFFF] border border-[#FECDD3] rounded-2xl p-3.5 shadow-sm flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
-                <div class="w-10 h-10 rounded-xl bg-[#FFF1F2] text-[#E11D48] flex items-center justify-center shrink-0">
+                <div class="w-10 h-10 rounded-xl bg-[#F5F3FF] text-[#6D28D9] flex items-center justify-center shrink-0">
                     <i class="fa-solid fa-mobile-screen-button text-base"></i>
                 </div>
                 <div class="min-w-0">
@@ -223,7 +248,7 @@
                 </div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" onclick="triggerPwaInstall()" class="tap-scale h-9 px-3.5 rounded-xl bg-[#E11D48] active:bg-[#BE123C] text-[#FFFFFF] text-[13px] font-bold cursor-pointer">
+                <button type="button" onclick="triggerPwaInstall()" class="tap-scale h-9 px-3.5 rounded-xl bg-[#6D28D9] active:bg-[#5B21B6] text-[#FFFFFF] text-[13px] font-bold cursor-pointer">
                     Pasang
                 </button>
                 <button type="button" onclick="dismissInstallBanner()" aria-label="Tutup banner pasang" class="tap-scale w-8 h-9 rounded-xl text-[#64748B] hover:bg-[#F1F5F9] flex items-center justify-center cursor-pointer">
@@ -238,7 +263,7 @@
                 <i class="fa-solid fa-sparkles text-[#F43F5E] shrink-0"></i>
                 <span class="text-[13px] font-bold truncate">Pembaruan aplikasi tersedia</span>
             </div>
-            <button type="button" onclick="applyPwaUpdate()" class="tap-scale shrink-0 h-8 px-3 rounded-lg bg-[#E11D48] text-[#FFFFFF] text-[12px] font-extrabold cursor-pointer">
+            <button type="button" onclick="applyPwaUpdate()" class="tap-scale shrink-0 h-8 px-3 rounded-lg bg-[#6D28D9] text-[#FFFFFF] text-[12px] font-extrabold cursor-pointer">
                 Muat ulang
             </button>
         </div>
@@ -354,7 +379,12 @@
                         <h2 class="text-[16px] font-extrabold text-[#0F172A] tracking-[-0.02em]">Rekap bulanan MUK</h2>
                         <p class="text-[13px] text-[#475569]">Ringkasan grafik berkas dan asesi</p>
                     </div>
-                    <input type="month" id="rekap-month-picker" onchange="renderMonthlyRecap()" aria-label="Bulan rekap" class="h-10 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl px-3 text-[13px] font-bold text-[#0F172A] tabular-nums">
+                    <div class="relative inline-flex items-center gap-2 h-10 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl px-3 text-[13px] font-bold text-[#0F172A] shrink-0">
+                        <i class="fa-regular fa-calendar text-[#6D28D9] text-xs shrink-0"></i>
+                        <span id="rekap-month-display" class="truncate">Desember 2026</span>
+                        <i class="fa-solid fa-chevron-down text-[10px] text-[#64748B] shrink-0"></i>
+                        <input type="month" id="rekap-month-picker" onchange="renderMonthlyRecap()" aria-label="Bulan rekap" class="opacity-0 absolute inset-0 w-full h-full cursor-pointer">
+                    </div>
                 </div>
 
                 <!-- Ringkasan Total Paket & Grafik Donat Status Arsip -->
@@ -363,7 +393,7 @@
                         <div>
                             <div class="text-[13px] font-medium text-[#475569]">Total paket uji</div>
                             <div id="rekap-paket" class="text-[28px] font-extrabold text-[#0F172A] tabular-nums mt-0.5 leading-none">0</div>
-                            <div id="rekap-asesi" class="text-[13px] font-bold text-[#E11D48] tabular-nums mt-1">0 total asesi</div>
+                            <div id="rekap-asesi" class="text-[13px] font-bold text-[#6D28D9] tabular-nums mt-1">0 total asesi</div>
                         </div>
                         <div class="pt-2 border-t border-[#E2E8F0] space-y-1">
                             <div class="flex items-center justify-between text-[13px]">
@@ -414,6 +444,31 @@
                         <div class="px-2">
                             <div class="text-[13px] font-semibold text-[#E11D48]">Babysitter</div>
                             <div id="rekap-bs" class="text-[16px] font-extrabold text-[#0F172A] tabular-nums mt-0.5">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Grafik Batang Horizontal: Bintang Indo Corpora vs Non Bintang Indo Corpora -->
+                <div class="pt-3 border-t border-[#E2E8F0] space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 class="text-[14px] font-bold text-[#0F172A]">Total asesi Bintang Indo Corpora</h3>
+                        <span id="rekap-bic-total-lbl" class="text-[13px] font-bold text-[#475569] tabular-nums shrink-0">0 asesi</span>
+                    </div>
+
+                    <div class="h-[104px] w-full">
+                        <canvas id="chart-tuk-bintang"></canvas>
+                    </div>
+
+                    <div class="grid grid-cols-2 divide-x divide-[#E2E8F0] bg-[#F8FAFC] rounded-xl py-2.5 text-center">
+                        <div class="px-2">
+                            <div class="text-[12.5px] font-semibold text-[#6D28D9]">Bintang Indo Corpora</div>
+                            <div id="rekap-bic-asesi" class="text-[16px] font-extrabold text-[#0F172A] tabular-nums mt-0.5">0</div>
+                            <div id="rekap-bic-paket" class="text-[11.5px] font-medium text-[#64748B] tabular-nums">0 paket</div>
+                        </div>
+                        <div class="px-2">
+                            <div class="text-[12.5px] font-semibold text-[#0284C7]">Non Bintang Indo Corpora</div>
+                            <div id="rekap-non-bic-asesi" class="text-[16px] font-extrabold text-[#0F172A] tabular-nums mt-0.5">0</div>
+                            <div id="rekap-non-bic-paket" class="text-[11.5px] font-medium text-[#64748B] tabular-nums">0 paket</div>
                         </div>
                     </div>
                 </div>
@@ -469,7 +524,7 @@
                 </div>
 
                 <div class="space-y-2.5 pt-1">
-                    <button type="button" onclick="syncStorageNow(true)" class="tap-scale w-full h-12 rounded-xl bg-[#E11D48] active:bg-[#BE123C] text-[#FFFFFF] text-[14px] font-bold flex items-center justify-center gap-2 cursor-pointer">
+                    <button type="button" onclick="syncStorageNow(true)" class="tap-scale w-full h-12 rounded-xl bg-[#6D28D9] active:bg-[#5B21B6] text-[#FFFFFF] text-[14px] font-bold flex items-center justify-center gap-2 cursor-pointer">
                         <i class="fa-solid fa-arrows-rotate"></i>
                         <span>Sinkronkan seluruh data sekarang</span>
                     </button>
@@ -494,18 +549,18 @@
     ====================================================================== -->
     <nav aria-label="Navigasi utama" class="app-bottom-nav fixed bottom-0 inset-x-0 z-30 bg-[#FFFFFF]/95 backdrop-blur-md border-t border-[#EBEAF2] px-3 pt-2 shadow-[0_-6px_24px_rgba(109,40,217,0.08)]">
         <div class="max-w-xl mx-auto grid grid-cols-3 items-center gap-1">
-            <button type="button" id="mnav-register" onclick="switchTab('register')" class="tap-scale flex flex-col items-center justify-center py-1 rounded-xl text-[#6D28D9] font-bold text-[12px] cursor-pointer">
+            <button type="button" id="mnav-register" onclick="switchTab('register')" class="tap-scale flex flex-col items-center justify-center py-1.5 px-3 mx-1 rounded-2xl bg-[#EDE9FE] text-[#6D28D9] font-bold text-[12px] cursor-pointer transition-colors">
                 <i class="fa-solid fa-folder-open text-lg mb-0.5"></i>
                 <span>Berkas</span>
             </button>
-            <button type="button" id="mnav-rekap" onclick="switchTab('rekap')" class="tap-scale flex flex-col items-center justify-center py-1 rounded-xl text-[#64748B] font-medium text-[12px] cursor-pointer">
+            <button type="button" id="mnav-rekap" onclick="switchTab('rekap')" class="tap-scale flex flex-col items-center justify-center py-1.5 px-3 mx-1 rounded-2xl text-[#64748B] hover:bg-[#F5F3FF]/60 font-medium text-[12px] cursor-pointer transition-colors">
                 <i class="fa-solid fa-chart-column text-lg mb-0.5"></i>
                 <span>Rekap</span>
             </button>
-            <button type="button" id="mnav-settings" onclick="switchTab('settings')" class="tap-scale relative flex flex-col items-center justify-center py-1 rounded-xl text-[#64748B] font-medium text-[12px] cursor-pointer">
+            <button type="button" id="mnav-settings" onclick="switchTab('settings')" class="tap-scale relative flex flex-col items-center justify-center py-1.5 px-3 mx-1 rounded-2xl text-[#64748B] hover:bg-[#F5F3FF]/60 font-medium text-[12px] cursor-pointer transition-colors">
                 <i class="fa-solid fa-gear text-lg mb-0.5"></i>
                 <span>Pengaturan</span>
-                <span id="settings-nav-dot" class="hidden absolute top-1 right-10 w-2 h-2 rounded-full bg-[#E11D48]"></span>
+                <span id="settings-nav-dot" class="hidden absolute top-1.5 right-10 w-2 h-2 rounded-full bg-[#E11D48]"></span>
             </button>
         </div>
     </nav>
@@ -537,38 +592,38 @@
                     </div>
                     <div>
                         <label for="field-tanggal-uji" class="block text-[13px] font-bold text-[#0F172A] mb-1">Tanggal uji</label>
-                        <input type="date" id="field-tanggal-uji" required onchange="updateFormLivePreview()" class="w-full h-11 bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-3 text-[13px] font-bold text-[#0F172A] tabular-nums focus:outline-none focus:border-[#E11D48]">
+                        <input type="date" id="field-tanggal-uji" required onchange="updateFormLivePreview()" class="w-full h-11 bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-3 text-[13px] font-bold text-[#0F172A] tabular-nums focus:outline-none focus:border-[#6D28D9]">
                     </div>
                 </div>
 
                 <div>
                     <label for="field-tuk" class="block text-[13px] font-bold text-[#0F172A] mb-1">Nama TUK</label>
-                    <input type="text" id="field-tuk" required placeholder="Contoh: TUK Sewaktu Ruang Praktik 01" class="w-full h-11 bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-3.5 text-[14px] font-medium text-[#0F172A] focus:outline-none focus:border-[#E11D48]">
+                    <input type="text" id="field-tuk" required placeholder="Contoh: TUK Sewaktu Ruang Praktik 01" class="w-full h-11 bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-3.5 text-[14px] font-medium text-[#0F172A] focus:outline-none focus:border-[#6D28D9]">
                 </div>
 
                 <div>
                     <label for="field-asesor" class="block text-[13px] font-bold text-[#0F172A] mb-1">Nama asesor</label>
-                    <input type="text" id="field-asesor" placeholder="Nama asesor kompetensi" class="w-full h-11 bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-3.5 text-[14px] font-medium text-[#0F172A] focus:outline-none focus:border-[#E11D48]">
+                    <input type="text" id="field-asesor" placeholder="Nama asesor kompetensi" class="w-full h-11 bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-3.5 text-[14px] font-medium text-[#0F172A] focus:outline-none focus:border-[#6D28D9]">
                 </div>
 
                 <!-- Jumlah Asesi per Skema -->
                 <div class="pt-3 border-t border-[#E2E8F0] space-y-2.5">
                     <div class="flex items-center justify-between">
                         <span class="text-[14px] font-bold text-[#0F172A]">Jumlah asesi</span>
-                        <span class="text-[13px] font-bold text-[#E11D48] tabular-nums">Total: <span id="preview-total-asesi">0</span></span>
+                        <span class="text-[13px] font-bold text-[#6D28D9] tabular-nums">Total: <span id="preview-total-asesi">0</span></span>
                     </div>
                     <div class="grid grid-cols-3 gap-2.5">
                         <div>
                             <label for="field-hk" class="block text-[13px] font-semibold text-[#2563EB] mb-1">Housekeeper</label>
-                            <input type="number" id="field-hk" min="0" inputmode="numeric" value="0" oninput="updateFormLivePreview()" onblur="normalizeNumberInput(this)" class="w-full h-11 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl px-3 text-[14px] font-bold text-[#0F172A] tabular-nums focus:outline-none focus:border-[#E11D48] focus:bg-[#FFFFFF]">
+                            <input type="number" id="field-hk" min="0" inputmode="numeric" value="0" oninput="updateFormLivePreview()" onblur="normalizeNumberInput(this)" class="w-full h-11 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl px-3 text-[14px] font-bold text-[#0F172A] tabular-nums focus:outline-none focus:border-[#6D28D9] focus:bg-[#FFFFFF]">
                         </div>
                         <div>
                             <label for="field-ct" class="block text-[13px] font-semibold text-[#059669] mb-1">Caretaker</label>
-                            <input type="number" id="field-ct" min="0" inputmode="numeric" value="0" oninput="updateFormLivePreview()" onblur="normalizeNumberInput(this)" class="w-full h-11 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl px-3 text-[14px] font-bold text-[#0F172A] tabular-nums focus:outline-none focus:border-[#E11D48] focus:bg-[#FFFFFF]">
+                            <input type="number" id="field-ct" min="0" inputmode="numeric" value="0" oninput="updateFormLivePreview()" onblur="normalizeNumberInput(this)" class="w-full h-11 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl px-3 text-[14px] font-bold text-[#0F172A] tabular-nums focus:outline-none focus:border-[#6D28D9] focus:bg-[#FFFFFF]">
                         </div>
                         <div>
                             <label for="field-bs" class="block text-[13px] font-semibold text-[#E11D48] mb-1">Babysitter</label>
-                            <input type="number" id="field-bs" min="0" inputmode="numeric" value="0" oninput="updateFormLivePreview()" onblur="normalizeNumberInput(this)" class="w-full h-11 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl px-3 text-[14px] font-bold text-[#0F172A] tabular-nums focus:outline-none focus:border-[#E11D48] focus:bg-[#FFFFFF]">
+                            <input type="number" id="field-bs" min="0" inputmode="numeric" value="0" oninput="updateFormLivePreview()" onblur="normalizeNumberInput(this)" class="w-full h-11 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl px-3 text-[14px] font-bold text-[#0F172A] tabular-nums focus:outline-none focus:border-[#6D28D9] focus:bg-[#FFFFFF]">
                         </div>
                     </div>
                 </div>
@@ -618,32 +673,30 @@
                             <span class="text-[11px] font-bold text-[#64748B] tabular-nums">+25%</span>
                         </label>
                     </div>
-                    <input type="text" id="field-catatan-kurang" placeholder="Catatan kekurangan berkas (opsional)..." class="w-full h-11 bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-3.5 text-[14px] text-[#0F172A] focus:outline-none focus:border-[#E11D48]">
+                    <input type="text" id="field-catatan-kurang" placeholder="Catatan kekurangan berkas (opsional)..." class="w-full h-11 bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-3.5 text-[14px] text-[#0F172A] focus:outline-none focus:border-[#6D28D9]">
                 </div>
 
                 <!-- Tanggal Datang & Arsip -->
                 <div class="grid grid-cols-2 gap-3 pt-2 border-t border-[#E2E8F0]">
                     <div>
                         <label for="field-tgl-datang" class="block text-[13px] font-bold text-[#0F172A] mb-1">Tanggal datang</label>
-                        <input type="date" id="field-tgl-datang" onchange="updateFormLivePreview()" class="w-full h-11 bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-3 text-[13px] font-bold text-[#0F172A] tabular-nums focus:outline-none focus:border-[#E11D48]">
+                        <input type="date" id="field-tgl-datang" onchange="updateFormLivePreview()" class="w-full h-11 bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-3 text-[13px] font-bold text-[#0F172A] tabular-nums focus:outline-none focus:border-[#6D28D9]">
                     </div>
                     <div>
                         <div class="flex items-center justify-between mb-1">
                             <label for="field-tgl-arsip" class="block text-[13px] font-bold text-[#0F172A]">Tanggal diarsipkan</label>
                             <button type="button" onclick="setArchiveTodayInForm()" class="text-[12px] font-bold text-[#059669] hover:underline cursor-pointer">Hari ini</button>
                         </div>
-                        <input type="date" id="field-tgl-arsip" onchange="updateFormLivePreview()" class="w-full h-11 bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-3 text-[13px] font-bold text-[#0F172A] tabular-nums focus:outline-none focus:border-[#E11D48]">
+                        <input type="date" id="field-tgl-arsip" onchange="updateFormLivePreview()" class="w-full h-11 bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-3 text-[13px] font-bold text-[#0F172A] tabular-nums focus:outline-none focus:border-[#6D28D9]">
                     </div>
                 </div>
 
                 <div>
                     <label for="field-pic" class="block text-[13px] font-bold text-[#0F172A] mb-1">Penanggung jawab (PIC)</label>
-                    <input type="text" id="field-pic" list="pic-suggestions" placeholder="Nama penanggung jawab" class="w-full h-11 bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-3.5 text-[14px] font-medium text-[#0F172A] focus:outline-none focus:border-[#E11D48]">
-                    <datalist id="pic-suggestions">
-                        <option value="Winda Lestari"></option>
-                        <option value="Hayu Aji Septiana"></option>
-                        <option value="Meliana"></option>
-                    </datalist>
+                    <select id="field-pic" onchange="handlePicSelectChange()" class="w-full h-11 bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-3.5 text-[14px] font-medium text-[#0F172A] focus:outline-none focus:border-[#6D28D9]">
+                        <option value="">— Belum ada PIC —</option>
+                    </select>
+                    <input type="text" id="field-pic-custom" placeholder="Ketik nama PIC baru..." class="hidden mt-2 w-full h-11 bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-3.5 text-[14px] font-medium text-[#0F172A] focus:outline-none focus:border-[#6D28D9]">
                 </div>
 
                 <div class="flex items-center justify-between bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-3.5 py-2.5 text-[13px]">
@@ -652,7 +705,7 @@
                 </div>
 
                 <div class="space-y-2.5 pt-1">
-                    <button type="submit" class="tap-scale w-full h-12 rounded-xl bg-[#E11D48] active:bg-[#BE123C] text-[#FFFFFF] text-[14px] font-bold cursor-pointer">
+                    <button type="submit" class="tap-scale w-full h-12 rounded-xl bg-[#6D28D9] active:bg-[#5B21B6] text-[#FFFFFF] text-[14px] font-bold cursor-pointer">
                         Simpan berkas
                     </button>
                     <button type="button" id="btn-delete-berkas" onclick="deleteBerkasFromModal()" class="hidden tap-scale w-full h-11 rounded-xl bg-[#FFF1F2] active:bg-[#FFE4E6] text-[#DC2626] text-[13px] font-bold flex items-center justify-center gap-2 cursor-pointer">
@@ -681,6 +734,7 @@
         let picCorrectionOnly = true;
         let statusDonutChart = null;
         let skemaBarChart = null;
+        let tukBintangBarChart = null;
         let isSyncInProgress = false;
         let autoSyncTimerId = null;
         let deleteConfirmArmed = false;
@@ -936,6 +990,28 @@
             if (Number.isNaN(dt.getTime())) return `${p[2]}/${p[1]}/${p[0]}`;
             const hari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'][dt.getDay()];
             return `${hari}, ${p[2]}/${p[1]}/${p[0]}`;
+        }
+
+        function formatShortDate(isoDate) {
+            if (!isoDate) return '';
+            const p = String(isoDate).split('-');
+            if (p.length !== 3) return isoDate;
+            return `${p[2]}/${p[1]}/${p[0]}`;
+        }
+
+        function syncMonthDisplays() {
+            const fVal = document.getElementById('filter-month')?.value || '';
+            const fDisp = document.getElementById('filter-month-display');
+            if (fDisp) fDisp.textContent = formatMonthLabel(fVal);
+
+            const dVal = document.getElementById('filter-date')?.value || '';
+            const dDisp = document.getElementById('filter-date-display');
+            if (dDisp) dDisp.textContent = dVal ? formatShortDate(dVal) : 'Semua tgl';
+            document.getElementById('btn-clear-date')?.classList.toggle('hidden', !dVal);
+
+            const rVal = document.getElementById('rekap-month-picker')?.value || '';
+            const rDisp = document.getElementById('rekap-month-display');
+            if (rDisp) rDisp.textContent = formatMonthLabel(rVal);
         }
 
         function formatMonthLabel(ym) {
@@ -1365,13 +1441,14 @@
 
         function switchTab(tab) {
             triggerHaptic(8);
+            document.getElementById('header-berkas-controls')?.classList.toggle('hidden', tab !== 'register');
             ['register', 'rekap', 'settings'].forEach((t) => {
                 document.getElementById('panel-' + t)?.classList.toggle('hidden', t !== tab);
                 const btn = document.getElementById('mnav-' + t);
                 if (btn) {
                     btn.className = t === tab
-                        ? 'tap-scale relative flex flex-col items-center justify-center py-1 rounded-xl text-[#6D28D9] font-bold text-[12px] cursor-pointer'
-                        : 'tap-scale relative flex flex-col items-center justify-center py-1 rounded-xl text-[#64748B] font-medium text-[12px] cursor-pointer';
+                        ? 'tap-scale relative flex flex-col items-center justify-center py-1.5 px-3 mx-1 rounded-2xl bg-[#EDE9FE] text-[#6D28D9] font-bold text-[12px] cursor-pointer transition-colors'
+                        : 'tap-scale relative flex flex-col items-center justify-center py-1.5 px-3 mx-1 rounded-2xl text-[#64748B] hover:bg-[#F5F3FF]/60 font-medium text-[12px] cursor-pointer transition-colors';
                 }
             });
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1379,10 +1456,12 @@
                 const filterYm = document.getElementById('filter-month')?.value;
                 const rekapPicker = document.getElementById('rekap-month-picker');
                 if (rekapPicker && filterYm) rekapPicker.value = filterYm;
+                syncMonthDisplays();
                 renderMonthlyRecap();
                 requestAnimationFrame(() => {
                     statusDonutChart?.resize();
                     skemaBarChart?.resize();
+                    tukBintangBarChart?.resize();
                 });
             }
         }
@@ -1414,8 +1493,32 @@
 
         function onFilterMonthChange() {
             const ym = document.getElementById('filter-month')?.value || '';
+            const dateEl = document.getElementById('filter-date');
+            if (dateEl && dateEl.value && ym && !dateEl.value.startsWith(ym)) {
+                dateEl.value = '';
+            }
+            syncMonthDisplays();
             const rekapPicker = document.getElementById('rekap-month-picker');
             if (rekapPicker && ym) rekapPicker.value = ym;
+            renderSummaryStats();
+            renderPicQuickMenu();
+            renderMobileList();
+        }
+
+        function onFilterDateChange() {
+            const dt = document.getElementById('filter-date')?.value || '';
+            const monthEl = document.getElementById('filter-month');
+            if (dt && monthEl) monthEl.value = dt.slice(0, 7);
+            syncMonthDisplays();
+            renderSummaryStats();
+            renderPicQuickMenu();
+            renderMobileList();
+        }
+
+        function clearFilterDate() {
+            const dateEl = document.getElementById('filter-date');
+            if (dateEl) dateEl.value = '';
+            syncMonthDisplays();
             renderSummaryStats();
             renderPicQuickMenu();
             renderMobileList();
@@ -1425,6 +1528,9 @@
             const currentYm = getCurrentYearMonth();
             document.getElementById('filter-search').value = '';
             document.getElementById('filter-month').value = currentYm;
+            const dateEl = document.getElementById('filter-date');
+            if (dateEl) dateEl.value = '';
+            syncMonthDisplays();
             document.getElementById('filter-status').value = 'all';
             document.getElementById('btn-clear-search')?.classList.add('hidden');
             activeStatusFilter = 'all';
@@ -1451,9 +1557,12 @@
 
         function renderSummaryStats() {
             const ym = document.getElementById('filter-month')?.value || '';
-            const scopedRecords = ym
-                ? appState.records.filter((r) => String(r.tanggal_uji || '').startsWith(ym))
-                : appState.records;
+            const dt = document.getElementById('filter-date')?.value || '';
+            const scopedRecords = appState.records.filter((r) => {
+                if (ym && !String(r.tanggal_uji || '').startsWith(ym)) return false;
+                if (dt && String(r.tanggal_uji || '') !== dt) return false;
+                return true;
+            });
 
             let totalAsesi = 0, hk = 0, ct = 0, bs = 0, kurang = 0, belum = 0, siap = 0, arsip = 0;
             scopedRecords.forEach((r) => {
@@ -1575,12 +1684,15 @@
             if (!chipsEl) return;
 
             const ym = document.getElementById('filter-month')?.value || '';
-            const monthLabel = formatMonthLabel(ym);
+            const dt = document.getElementById('filter-date')?.value || '';
+            const monthLabel = dt ? formatDisplayDate(dt) : formatMonthLabel(ym);
             if (monthBadge) monthBadge.textContent = monthLabel;
 
-            const monthRecords = ym
-                ? appState.records.filter((r) => String(r.tanggal_uji || '').startsWith(ym))
-                : appState.records;
+            const monthRecords = appState.records.filter((r) => {
+                if (ym && !String(r.tanggal_uji || '').startsWith(ym)) return false;
+                if (dt && String(r.tanggal_uji || '') !== dt) return false;
+                return true;
+            });
 
             const noPicCount = monthRecords.filter((r) => !String(r.penanggung_jawab || '').trim()).length;
             const picNames = getAllKnownPicNames();
@@ -1636,6 +1748,7 @@
             const kw = (document.getElementById('filter-search')?.value || '').trim().toLowerCase();
             document.getElementById('btn-clear-search')?.classList.toggle('hidden', kw.length === 0);
             const ym = document.getElementById('filter-month')?.value || '';
+            const dt = document.getElementById('filter-date')?.value || '';
             const st = document.getElementById('filter-status')?.value || 'all';
 
             const picNames = getAllKnownPicNames();
@@ -1647,6 +1760,7 @@
             const filtered = appState.records
                 .filter((r) => {
                     if (ym && !String(r.tanggal_uji || '').startsWith(ym)) return false;
+                    if (dt && String(r.tanggal_uji || '') !== dt) return false;
 
                     if (activePicFilter === '__NO_PIC__') {
                         if (String(r.penanggung_jawab || '').trim() !== '') return false;
@@ -1698,7 +1812,7 @@
             const cntEl = document.getElementById('list-counter-text');
             if (cntEl) cntEl.textContent = `${filtered.length} berkas`;
             const mBadgeEl = document.getElementById('list-counter-month');
-            if (mBadgeEl) mBadgeEl.textContent = formatMonthLabel(ym);
+            if (mBadgeEl) mBadgeEl.textContent = dt ? formatDisplayDate(dt) : formatMonthLabel(ym);
             const box = document.getElementById('mobile-cards-container');
             if (!box) return;
 
@@ -1745,10 +1859,23 @@
                                 <h3 class="text-[16px] font-extrabold text-[#0F172A] leading-snug">${escapeHtml(r.tuk)}</h3>
                                 <div class="flex items-center gap-1.5 text-[12.5px] font-medium text-[#64748B] tabular-nums mt-1">
                                     <i class="fa-regular fa-file-lines text-[#94A3B8]"></i>
-                                    <span>${escapeHtml(r.id_berkas)} · Uji ${escapeHtml(formatDisplayDate(r.tanggal_uji))}</span>
+                                    <span>${escapeHtml(r.id_berkas)}</span>
                                 </div>
                             </div>
                             ${getStatusTextDisplay(r.status_arsip)}
+                        </div>
+
+                        <div class="rounded-xl bg-[#F8FAFC] border border-[#EBEAF2] px-3 py-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[12px]">
+                            <div class="inline-flex items-center gap-1.5 min-w-0">
+                                <i class="fa-regular fa-calendar text-[#6D28D9] shrink-0"></i>
+                                <span class="text-[#64748B] font-medium">Tgl Uji:</span>
+                                <span class="font-bold text-[#0F172A] tabular-nums">${escapeHtml(formatDisplayDate(r.tanggal_uji))}</span>
+                            </div>
+                            <div class="inline-flex items-center gap-1.5 shrink-0">
+                                <i class="fa-solid fa-box ${r.tgl_datang ? 'text-[#10B981]' : 'text-[#94A3B8]'} shrink-0"></i>
+                                <span class="text-[#64748B] font-medium">Datang:</span>
+                                <span class="tabular-nums ${r.tgl_datang ? 'font-bold text-[#0F172A]' : 'font-semibold text-[#94A3B8]'}">${r.tgl_datang ? escapeHtml(formatShortDate(r.tgl_datang)) : 'Belum'}</span>
+                            </div>
                         </div>
 
                         <div class="flex items-center gap-2.5 pt-0.5">
@@ -1821,7 +1948,11 @@
                                 </div>
                             </div>
                             <div class="flex items-center gap-2 shrink-0">
-                                ${r.status_arsip !== 'Sudah Terarsip' ? `<button type="button" onclick="quickMarkArchived(${safeJsArg(r.id_berkas)})" class="tap-scale h-9 px-3.5 rounded-xl bg-[#10B981] hover:bg-[#059669] text-[#FFFFFF] text-[12.5px] font-bold inline-flex items-center gap-1.5 cursor-pointer"><i class="fa-solid fa-box-archive text-xs"></i><span>Arsipkan</span></button>` : ''}
+                                ${r.status_arsip !== 'Sudah Terarsip'
+                                    ? (((r.status_arsip === 'Siap Diarsipkan' || r.status_arsip === 'Siap Arsip') && checkedCount === 4 && Boolean(r.tgl_datang))
+                                        ? `<button type="button" onclick="quickMarkArchived(${safeJsArg(r.id_berkas)})" class="tap-scale h-9 px-3.5 rounded-xl bg-[#10B981] hover:bg-[#059669] text-[#FFFFFF] text-[12.5px] font-bold inline-flex items-center gap-1.5 cursor-pointer"><i class="fa-solid fa-box-archive text-xs"></i><span>Arsipkan</span></button>`
+                                        : `<button type="button" disabled aria-disabled="true" title="Lengkapi 4/4 dokumen dan tanggal datang terlebih dahulu" class="h-9 px-3.5 rounded-xl bg-[#E2E8F0] text-[#94A3B8] border border-[#CBD5E1]/70 text-[12.5px] font-bold inline-flex items-center gap-1.5 cursor-not-allowed opacity-80"><i class="fa-solid fa-lock text-[11px]"></i><span>Arsipkan</span></button>`)
+                                    : ''}
                                 <button type="button" onclick="openFormModal(${safeJsArg(r.id_berkas)})" aria-label="Edit berkas" class="tap-scale w-9 h-9 rounded-xl bg-[#FFFFFF] hover:bg-[#F5F3FF] text-[#6D28D9] border border-[#DDD6FE] flex items-center justify-center cursor-pointer">
                                     <i class="fa-solid fa-pen text-xs"></i>
                                 </button>
@@ -1831,7 +1962,7 @@
             }).join('');
         }
 
-        function updateRecapCharts(sudah, belum, hk, ct, bs) {
+        function updateRecapCharts(sudah, belum, hk, ct, bs, bicAsesi = 0, nonBicAsesi = 0) {
             if (typeof Chart === 'undefined') return;
 
             const statusCanvas = document.getElementById('chart-status-arsip');
@@ -1884,6 +2015,24 @@
                     skemaBarChart.data.datasets[0].data = skemaValues;
                     skemaBarChart.update();
                 } else {
+                    const barValueLabelsPlugin = {
+                        id: 'barValueLabels',
+                        afterDatasetsDraw(chart) {
+                            const { ctx } = chart;
+                            const meta = chart.getDatasetMeta(0);
+                            if (!meta || !meta.data) return;
+                            ctx.save();
+                            ctx.font = '700 12px "Plus Jakarta Sans", sans-serif';
+                            ctx.fillStyle = '#0F172A';
+                            ctx.textAlign = 'left';
+                            ctx.textBaseline = 'middle';
+                            meta.data.forEach((bar, i) => {
+                                const val = chart.data.datasets[0].data[i] ?? 0;
+                                ctx.fillText(String(val), bar.x + 6, bar.y);
+                            });
+                            ctx.restore();
+                        }
+                    };
                     skemaBarChart = new Chart(skemaCanvas, {
                         type: 'bar',
                         data: {
@@ -1896,10 +2045,14 @@
                                 barThickness: 20
                             }]
                         },
+                        plugins: [barValueLabelsPlugin],
                         options: {
                             indexAxis: 'y',
                             responsive: true,
                             maintainAspectRatio: false,
+                            layout: {
+                                padding: { right: 28 }
+                            },
                             plugins: {
                                 legend: { display: false },
                                 tooltip: {
@@ -1913,20 +2066,99 @@
                             scales: {
                                 x: {
                                     beginAtZero: true,
+                                    grace: '12%',
                                     ticks: {
                                         precision: 0,
-                                        stepSize: 1,
+                                        maxTicksLimit: 5,
+                                        autoSkip: true,
                                         color: '#475569',
-                                        font: { family: 'Plus Jakarta Sans', size: 13, weight: '600' }
+                                        font: { family: 'Plus Jakarta Sans', size: 12, weight: '600' }
                                     },
                                     grid: { color: '#E2E8F0' },
                                     border: { display: false }
                                 },
                                 y: {
+                                    ticks: { display: false },
+                                    grid: { display: false },
+                                    border: { display: false }
+                                }
+                            }
+                        }
+                    });
+                }
+            }
+
+            const bicCanvas = document.getElementById('chart-tuk-bintang');
+            if (bicCanvas) {
+                const bicValues = [bicAsesi, nonBicAsesi];
+                if (tukBintangBarChart) {
+                    tukBintangBarChart.data.datasets[0].data = bicValues;
+                    tukBintangBarChart.update();
+                } else {
+                    const bicValueLabelsPlugin = {
+                        id: 'bicValueLabels',
+                        afterDatasetsDraw(chart) {
+                            const { ctx } = chart;
+                            const meta = chart.getDatasetMeta(0);
+                            if (!meta || !meta.data) return;
+                            ctx.save();
+                            ctx.font = '700 12px "Plus Jakarta Sans", sans-serif';
+                            ctx.fillStyle = '#0F172A';
+                            ctx.textAlign = 'left';
+                            ctx.textBaseline = 'middle';
+                            meta.data.forEach((bar, i) => {
+                                const val = chart.data.datasets[0].data[i] ?? 0;
+                                ctx.fillText(String(val), bar.x + 6, bar.y);
+                            });
+                            ctx.restore();
+                        }
+                    };
+                    tukBintangBarChart = new Chart(bicCanvas, {
+                        type: 'bar',
+                        data: {
+                            labels: ['Bintang Indo Corpora', 'Non Bintang Indo Corpora'],
+                            datasets: [{
+                                label: 'Total asesi',
+                                data: bicValues,
+                                backgroundColor: ['#6D28D9', '#0284C7'],
+                                borderRadius: 8,
+                                barThickness: 22
+                            }]
+                        },
+                        plugins: [bicValueLabelsPlugin],
+                        options: {
+                            indexAxis: 'y',
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            layout: {
+                                padding: { right: 32 }
+                            },
+                            plugins: {
+                                legend: { display: false },
+                                tooltip: {
+                                    backgroundColor: '#0F172A',
+                                    padding: 10,
+                                    cornerRadius: 10,
+                                    titleFont: { family: 'Plus Jakarta Sans', size: 13, weight: '700' },
+                                    bodyFont: { family: 'Plus Jakarta Sans', size: 13, weight: '600' }
+                                }
+                            },
+                            scales: {
+                                x: {
+                                    beginAtZero: true,
+                                    grace: '12%',
                                     ticks: {
-                                        color: '#0F172A',
-                                        font: { family: 'Plus Jakarta Sans', size: 13, weight: '700' }
+                                        precision: 0,
+                                        maxTicksLimit: 5,
+                                        autoSkip: true,
+                                        color: '#475569',
+                                        font: { family: 'Plus Jakarta Sans', size: 12, weight: '600' }
                                     },
+                                    grid: { color: '#E2E8F0' },
+                                    border: { display: false }
+                                },
+                                y: {
+                                    ticks: { display: false },
                                     grid: { display: false },
                                     border: { display: false }
                                 }
@@ -1940,10 +2172,12 @@
         function renderMonthlyRecap() {
             const picker = document.getElementById('rekap-month-picker');
             if (picker && !picker.value) picker.value = getCurrentYearMonth();
+            syncMonthDisplays();
             const ym = picker?.value || getCurrentYearMonth();
             const list = appState.records.filter((r) => String(r.tanggal_uji || '').startsWith(ym));
 
             let asesi = 0, hk = 0, ct = 0, bs = 0, sudah = 0, belum = 0;
+            let bicAsesi = 0, bicPaket = 0, nonBicAsesi = 0, nonBicPaket = 0;
             const byTuk = {};
             list.forEach((r) => {
                 const a = Number(r.total_asesi) || 0;
@@ -1953,6 +2187,13 @@
                 bs += Number(r.babysitter) || 0;
                 if (r.status_arsip === 'Sudah Terarsip') sudah++; else belum++;
                 const k = r.tuk || 'TUK';
+                if (k.toLowerCase().includes('bintang indo corpora')) {
+                    bicAsesi += a;
+                    bicPaket++;
+                } else {
+                    nonBicAsesi += a;
+                    nonBicPaket++;
+                }
                 if (!byTuk[k]) byTuk[k] = { count: 0, asesi: 0, arsip: 0 };
                 byTuk[k].count++;
                 byTuk[k].asesi += a;
@@ -1970,19 +2211,29 @@
             document.getElementById('rekap-hk').textContent = hk;
             document.getElementById('rekap-ct').textContent = ct;
             document.getElementById('rekap-bs').textContent = bs;
+            document.getElementById('rekap-bic-total-lbl').textContent = `${asesi} asesi`;
+            document.getElementById('rekap-bic-asesi').textContent = bicAsesi;
+            document.getElementById('rekap-bic-paket').textContent = `${bicPaket} paket`;
+            document.getElementById('rekap-non-bic-asesi').textContent = nonBicAsesi;
+            document.getElementById('rekap-non-bic-paket').textContent = `${nonBicPaket} paket`;
 
-            updateRecapCharts(sudah, belum, hk, ct, bs);
+            updateRecapCharts(sudah, belum, hk, ct, bs, bicAsesi, nonBicAsesi);
 
             const tukList = document.getElementById('rekap-tuk-list');
             if (tukList) {
                 const entries = Object.entries(byTuk);
                 tukList.innerHTML = entries.length === 0
                     ? `<div class="text-[14px] text-[#475569] py-4 text-center">Belum ada data pada bulan ini.</div>`
-                    : entries.map(([name, d]) => `
+                    : entries.map(([name, d]) => {
+                        const tukColor = d.arsip === 0
+                            ? 'text-[#64748B]'
+                            : (d.arsip >= d.count ? 'text-[#059669]' : 'text-[#D97706]');
+                        return `
                         <div class="py-3 flex items-center justify-between gap-3 text-[14px]">
                             <div class="font-bold text-[#0F172A] truncate">${escapeHtml(name)}</div>
-                            <div class="font-extrabold text-[#059669] tabular-nums shrink-0">${d.arsip}/${d.count} · ${d.asesi} asesi</div>
-                        </div>`).join('');
+                            <div class="font-extrabold ${tukColor} tabular-nums shrink-0">${d.arsip}/${d.count} · ${d.asesi} asesi</div>
+                        </div>`;
+                    }).join('');
             }
         }
 
@@ -2110,6 +2361,50 @@
             if (lbl) lbl.textContent = 'Hapus berkas ini';
         }
 
+        function populatePicSelectOptions(selectedValue = '') {
+            const sel = document.getElementById('field-pic');
+            const customInput = document.getElementById('field-pic-custom');
+            if (!sel) return;
+
+            const current = String(selectedValue || '').trim();
+            const names = getAllKnownPicNames();
+            if (current && !names.some((n) => n.toLowerCase() === current.toLowerCase())) {
+                names.push(current);
+                names.sort((a, b) => a.localeCompare(b, 'id', { sensitivity: 'base' }));
+            }
+
+            sel.innerHTML = [
+                '<option value="">— Belum ada PIC —</option>',
+                ...names.map((n) => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`),
+                '<option value="__CUSTOM__">+ Ketik nama PIC baru...</option>'
+            ].join('');
+
+            if (current) {
+                const matched = names.find((n) => n.toLowerCase() === current.toLowerCase());
+                sel.value = matched || current;
+            } else {
+                sel.value = '';
+            }
+
+            if (customInput) {
+                customInput.value = '';
+                customInput.classList.add('hidden');
+            }
+        }
+
+        function handlePicSelectChange() {
+            const sel = document.getElementById('field-pic');
+            const customInput = document.getElementById('field-pic-custom');
+            if (!sel || !customInput) return;
+            if (sel.value === '__CUSTOM__') {
+                customInput.classList.remove('hidden');
+                customInput.focus();
+            } else {
+                customInput.classList.add('hidden');
+                customInput.value = '';
+            }
+        }
+
         function openFormModal(editId = '') {
             triggerHaptic(10);
             const title = document.getElementById('form-modal-title');
@@ -2141,7 +2436,7 @@
                 document.getElementById('field-catatan-kurang').value = r.catatan_kurang || '';
                 document.getElementById('field-tgl-datang').value = r.tgl_datang || '';
                 document.getElementById('field-tgl-arsip').value = r.tgl_arsip || '';
-                document.getElementById('field-pic').value = r.penanggung_jawab || '';
+                populatePicSelectOptions(r.penanggung_jawab || '');
             } else {
                 const nextNo = appState.records.reduce((m, x) => Math.max(m, Number(x.no_urut) || 0), 0) + 1;
                 const today = getIsoOffsetDate(0);
@@ -2160,7 +2455,7 @@
                 document.getElementById('field-catatan-kurang').value = '';
                 document.getElementById('field-tgl-datang').value = today;
                 document.getElementById('field-tgl-arsip').value = '';
-                document.getElementById('field-pic').value = appState.masterPics[0]?.name || '';
+                populatePicSelectOptions(appState.masterPics[0]?.name || '');
             }
             updateFormLivePreview();
             document.getElementById('form-modal')?.classList.remove('hidden');
@@ -2218,7 +2513,12 @@
                 catatan_kurang: document.getElementById('field-catatan-kurang').value.trim(),
                 tgl_datang: document.getElementById('field-tgl-datang').value,
                 tgl_arsip: document.getElementById('field-tgl-arsip').value,
-                penanggung_jawab: document.getElementById('field-pic').value.trim()
+                penanggung_jawab: (() => {
+                    const selVal = (document.getElementById('field-pic')?.value || '').trim();
+                    return selVal === '__CUSTOM__'
+                        ? (document.getElementById('field-pic-custom')?.value || '').trim()
+                        : selVal;
+                })()
             });
 
             let idAdjusted = false;
@@ -2306,6 +2606,7 @@
             const rekapMonthEl = document.getElementById('rekap-month-picker');
             if (filterMonthEl && !filterMonthEl.value) filterMonthEl.value = currentYm;
             if (rekapMonthEl && !rekapMonthEl.value) rekapMonthEl.value = currentYm;
+            syncMonthDisplays();
 
             registerPwaServiceWorker();
             updatePwaInstallUI();
