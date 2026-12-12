@@ -493,7 +493,7 @@
          BOTTOM NAVIGATION BAR (NATIVE ANDROID NAVIGATION)
     ====================================================================== -->
     <nav aria-label="Navigasi utama" class="app-bottom-nav fixed bottom-0 inset-x-0 z-30 bg-[#FFFFFF]/95 backdrop-blur-md border-t border-[#EBEAF2] px-3 pt-2 shadow-[0_-6px_24px_rgba(109,40,217,0.08)]">
-        <div class="max-w-xl mx-auto grid grid-cols-4 items-center gap-1">
+        <div class="max-w-xl mx-auto grid grid-cols-3 items-center gap-1">
             <button type="button" id="mnav-register" onclick="switchTab('register')" class="tap-scale flex flex-col items-center justify-center py-1 rounded-xl text-[#6D28D9] font-bold text-[12px] cursor-pointer">
                 <i class="fa-solid fa-folder-open text-lg mb-0.5"></i>
                 <span>Berkas</span>
@@ -502,16 +502,10 @@
                 <i class="fa-solid fa-chart-column text-lg mb-0.5"></i>
                 <span>Rekap</span>
             </button>
-            <button type="button" onclick="openFormModal()" class="tap-scale flex flex-col items-center justify-center -mt-6 cursor-pointer">
-                <span class="w-12 h-12 rounded-full bg-[#6D28D9] hover:bg-[#5B21B6] text-[#FFFFFF] flex items-center justify-center shadow-lg border-4 border-[#FFFFFF]">
-                    <i class="fa-solid fa-plus text-lg"></i>
-                </span>
-                <span class="text-[11.5px] font-bold text-[#0F172A] mt-0.5">Input baru</span>
-            </button>
             <button type="button" id="mnav-settings" onclick="switchTab('settings')" class="tap-scale relative flex flex-col items-center justify-center py-1 rounded-xl text-[#64748B] font-medium text-[12px] cursor-pointer">
                 <i class="fa-solid fa-gear text-lg mb-0.5"></i>
                 <span>Pengaturan</span>
-                <span id="settings-nav-dot" class="hidden absolute top-1 right-6 w-2 h-2 rounded-full bg-[#E11D48]"></span>
+                <span id="settings-nav-dot" class="hidden absolute top-1 right-10 w-2 h-2 rounded-full bg-[#E11D48]"></span>
             </button>
         </div>
     </nav>
@@ -1710,13 +1704,8 @@
 
             if (filtered.length === 0) {
                 box.innerHTML = `
-                    <div class="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-6 text-center space-y-3">
+                    <div class="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-6 text-center">
                         <p class="text-[14px] text-[#475569]">Tidak ada berkas MUK pada ${escapeHtml(formatMonthLabel(ym))}.</p>
-                        <div class="flex flex-wrap items-center justify-center gap-2">
-                            <button type="button" onclick="openFormModal()" class="tap-scale h-10 px-4 rounded-xl bg-[#E11D48] text-[#FFFFFF] text-[13px] font-bold cursor-pointer">
-                                Input berkas baru
-                            </button>
-                        </div>
                     </div>`;
                 return;
             }
@@ -2304,13 +2293,9 @@
         function handleUrlShortcuts() {
             try {
                 const params = new URLSearchParams(window.location.search);
-                const action = params.get('action');
                 const tab = params.get('tab');
                 if (tab === 'rekap' || tab === 'settings') {
                     switchTab(tab);
-                }
-                if (action === 'new') {
-                    openFormModal();
                 }
             } catch (e) {}
         }
