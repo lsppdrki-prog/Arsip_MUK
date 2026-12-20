@@ -144,6 +144,26 @@
                 color: #000000 !important;
             }
         }
+    
+        .modal-date-native-input::-webkit-calendar-picker-indicator {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+        .modal-date-native-input {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+            z-index: 2;
+        }
     </style>
 </head>
 <body class="min-h-screen flex font-sans antialiased text-[#0F172A] bg-[#F4F6FA]">
@@ -1044,10 +1064,10 @@
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-[#334155] mb-1">Tanggal Uji Kompetensi</label>
-                        <div class="relative flex items-center justify-between w-full min-h-[40px] bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-3 py-1.5 text-xs font-bold text-[#0F172A] focus-within:border-[#7C3AED]">
-                            <span id="field-tanggal-uji-display" class="tabular-nums">dd/mm/yyyy</span>
-                            <i class="fa-regular fa-calendar text-[#64748B] text-xs pointer-events-none"></i>
-                            <input type="date" id="field-tanggal-uji" required onchange="syncModalDateDisplays(); updateFormLivePreview()" oninput="syncModalDateDisplays()" class="opacity-0 absolute inset-0 w-full h-full cursor-pointer">
+                        <div onclick="openNativeDatePicker('field-tanggal-uji')" class="relative flex items-center justify-between w-full min-h-[40px] bg-[#FFFFFF] border border-[#CBD5E1] hover:border-[#7C3AED] rounded-xl px-3 py-1.5 text-xs font-bold text-[#0F172A] focus-within:border-[#7C3AED] cursor-pointer">
+                            <span id="field-tanggal-uji-display" class="tabular-nums pointer-events-none">dd/mm/yyyy</span>
+                            <i class="fa-regular fa-calendar text-[#7C3AED] text-xs pointer-events-none"></i>
+                            <input type="date" id="field-tanggal-uji" required onchange="syncModalDateDisplays(); updateFormLivePreview()" oninput="syncModalDateDisplays()" class="modal-date-native-input">
                         </div>
                     </div>
                 </div>
@@ -1136,18 +1156,18 @@
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-[#334155] mb-1">Tgl Berkas Datang</label>
-                        <div class="relative flex items-center justify-between w-full min-h-[40px] bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-3 py-1.5 text-xs font-bold text-[#0F172A] focus-within:border-[#7C3AED]">
-                            <span id="field-tgl-datang-display" class="tabular-nums text-[#64748B]">dd/mm/yyyy</span>
-                            <i class="fa-regular fa-calendar text-[#64748B] text-xs pointer-events-none"></i>
-                            <input type="date" id="field-tgl-datang" onchange="syncModalDateDisplays(); updateFormLivePreview()" oninput="syncModalDateDisplays()" class="opacity-0 absolute inset-0 w-full h-full cursor-pointer">
+                        <div onclick="openNativeDatePicker('field-tgl-datang')" class="relative flex items-center justify-between w-full min-h-[40px] bg-[#FFFFFF] border border-[#CBD5E1] hover:border-[#7C3AED] rounded-xl px-3 py-1.5 text-xs font-bold text-[#0F172A] focus-within:border-[#7C3AED] cursor-pointer">
+                            <span id="field-tgl-datang-display" class="tabular-nums text-[#64748B] pointer-events-none">dd/mm/yyyy</span>
+                            <i class="fa-regular fa-calendar text-[#7C3AED] text-xs pointer-events-none"></i>
+                            <input type="date" id="field-tgl-datang" onchange="syncModalDateDisplays(); updateFormLivePreview()" oninput="syncModalDateDisplays()" class="modal-date-native-input">
                         </div>
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-[#334155] mb-1">Tgl Selesai Diarsipkan</label>
-                        <div class="relative flex items-center justify-between w-full min-h-[40px] bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-3 py-1.5 text-xs font-bold text-[#0F172A] focus-within:border-[#7C3AED]">
-                            <span id="field-tgl-arsip-display" class="tabular-nums text-[#64748B]">dd/mm/yyyy</span>
-                            <i class="fa-regular fa-calendar text-[#64748B] text-xs pointer-events-none"></i>
-                            <input type="date" id="field-tgl-arsip" onchange="syncModalDateDisplays(); updateFormLivePreview()" oninput="syncModalDateDisplays()" class="opacity-0 absolute inset-0 w-full h-full cursor-pointer">
+                        <div onclick="openNativeDatePicker('field-tgl-arsip')" class="relative flex items-center justify-between w-full min-h-[40px] bg-[#FFFFFF] border border-[#CBD5E1] hover:border-[#7C3AED] rounded-xl px-3 py-1.5 text-xs font-bold text-[#0F172A] focus-within:border-[#7C3AED] cursor-pointer">
+                            <span id="field-tgl-arsip-display" class="tabular-nums text-[#64748B] pointer-events-none">dd/mm/yyyy</span>
+                            <i class="fa-regular fa-calendar text-[#7C3AED] text-xs pointer-events-none"></i>
+                            <input type="date" id="field-tgl-arsip" onchange="syncModalDateDisplays(); updateFormLivePreview()" oninput="syncModalDateDisplays()" class="modal-date-native-input">
                         </div>
                     </div>
                     <div>
@@ -2323,6 +2343,19 @@
                 if (cb) cb.checked = true;
             });
             updateFormLivePreview();
+        }
+
+        function openNativeDatePicker(inputId) {
+            const inp = document.getElementById(inputId);
+            if (!inp) return;
+            try {
+                if (typeof inp.showPicker === 'function') {
+                    inp.showPicker();
+                    return;
+                }
+            } catch (e) {}
+            inp.focus();
+            try { inp.click(); } catch (e) {}
         }
 
         function formatIsoToDdMmYyyy(iso) {
